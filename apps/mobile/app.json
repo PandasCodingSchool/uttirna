@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Uttirna",
+    "slug": "uttirna",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.uttirna.mobile"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E1F1EF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.uttirna.mobile"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#F6F9FA",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0E1A24"
+          }
+        }
+      ]
+    ],
+    "scheme": "uttirna"
+  }
+}
