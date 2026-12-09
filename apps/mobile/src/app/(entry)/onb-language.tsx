@@ -1,16 +1,104 @@
 import { useState } from 'react';
+import { ActivityIndicator, ScrollView } from 'react-native';
+import { router } from 'expo-router';
+import { ApiError } from '../../api/client';
+import { useAuth } from '../../auth/AuthProvider';
+import { useOnboarding } from '../../auth/onboarding';
+import { StepHeader } from '../../ui/StepHeader';
 import { makeStyles, useTheme } from '../../theme';
 import { Screen, Press, T, V } from '../../ui/primitives';
-import { back, go } from '../../ui/nav';
-import { Art_34f6c7, Art_37d227 } from '../../ui/art';
+import { Art_37d227 } from '../../ui/art';
+
+const LANGUAGES = [
+  { code: 'hi', glyph: 'अ', name: 'हिंदी', sub: 'Hindi', preview: 'हिं', question: 'ऊपर दिए गए कथनों में से कौन-से सही हैं?' },
+  { code: 'mr', glyph: 'म', name: 'मराठी', sub: 'Marathi · best for MPSC', preview: 'मरा', question: 'वरील विधानांपैकी कोणती बरोबर आहेत?' },
+  { code: 'en', glyph: 'Aa', name: 'English only', sub: '', preview: '', question: '' },
+];
 
 export default function OnbLanguageScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
-  const [g0, set_g0] = useState(0);
+  const { draft, patch } = useOnboarding();
+  const { completeOnboarding } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const pick = LANGUAGES.find((l) => l.code === draft.language) ?? LANGUAGES[2];
+
+  const finish = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await completeOnboarding({
+        target_exam: draft.exam,
+        target_year: draft.year,
+        weekly_hours: draft.hours,
+        preferred_language: draft.language,
+      });
+      router.replace('/home');
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) return void router.replace('/home'); // already onboarded elsewhere
+      setError(e instanceof ApiError ? e.message : 'Something went wrong. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Screen top="bg" bottom="bg">
-      <V style={s.s40}><V style={s.s7}><Press style={s.s0} onPress={back('onb-goal')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press><V style={s.s5} accessibilityLabel={"Step 4 of 4"}><V style={s.s1} /><V style={s.s2} /><V style={s.s3} /><V style={s.s4} /></V><T style={s.s6}>{"4 of 4"}</T></V><V style={s.s10}><T style={s.s8}>{"Add a second language?"}</T><T style={s.s9}>{"English stays your main language. The second one is a tap away on every question and solution."}</T></V><V style={s.s27} accessibilityLabel={"Second language"}>{g0 === 0 ? (<Press onPress={() => set_g0(0)} style={s.s16} accessibilityRole="radio" accessibilityState={{ checked: true }}><V style={s.s11}><T style={s.s12}>{"अ"}</T></V><V style={s.s15}><V><T style={s.s13}>{"हिंदी"}</T></V><V><T style={s.s14}>{"Hindi · all UPSC PYQs available"}</T></V></V><Art_37d227 /></Press>) : (<Press onPress={() => set_g0(0)} style={s.s20} accessibilityRole="radio" accessibilityState={{ checked: false }}><V style={s.s17}><T style={s.s18}>{"अ"}</T></V><V style={s.s15}><V><T style={s.s13}>{"हिंदी"}</T></V><V><T style={s.s19}>{"Hindi · all UPSC PYQs available"}</T></V></V></Press>)}{g0 === 1 ? (<Press onPress={() => set_g0(1)} style={s.s16} accessibilityRole="radio" accessibilityState={{ checked: true }}><V style={s.s11}><T style={s.s12}>{"म"}</T></V><V style={s.s15}><V><T style={s.s13}>{"मराठी"}</T></V><V><T style={s.s14}>{"Marathi · best for MPSC"}</T></V></V><V style={s.s21} /><Art_37d227 /></Press>) : (<Press onPress={() => set_g0(1)} style={s.s20} accessibilityRole="radio" accessibilityState={{ checked: false }}><V style={s.s17}><T style={s.s18}>{"म"}</T></V><V style={s.s15}><V><T style={s.s13}>{"मराठी"}</T></V><V><T style={s.s19}>{"Marathi · best for MPSC"}</T></V></V><V style={s.s21} /></Press>)}{g0 === 2 ? (<Press onPress={() => set_g0(2)} style={s.s16} accessibilityRole="radio" accessibilityState={{ checked: true }}><V style={s.s11}><T style={s.s22}>{"Aa"}</T></V><T style={s.s23}>{"English only"}</T><V style={s.s21} /><Art_37d227 /></Press>) : (<Press onPress={() => set_g0(2)} style={s.s26} accessibilityRole="radio" accessibilityState={{ checked: false }}><V style={s.s17}><T style={s.s24}>{"Aa"}</T></V><T style={s.s25}>{"English only"}</T><V style={s.s21} /></Press>)}</V><V style={s.s36} accessibilityLabel={"Preview"}><V style={s.s34}><T style={s.s28}>{"Preview"}</T><V style={s.s33}><V style={s.s29}><T style={s.s30}>{"EN"}</T></V><V style={s.s31}><T style={s.s32}>{"हिं"}</T></V></V></V><T style={s.s35}>{"ऊपर दिए गए कथनों में से कौन-से सही हैं?"}</T></V><V style={s.s15} /><V style={s.s39}><Press style={s.s37} onPress={go('home')}><T style={s.s38}>{"Build my first week"}</T></Press></V></V>
+      <ScrollView style={s.s40} contentContainerStyle={{ flexGrow: 1 }}>
+        <StepHeader step={4} backTo="onb-goal" />
+        <V style={s.s10}>
+          <T style={s.s8}>{"Add a second language?"}</T>
+          <T style={s.s9}>{"English stays your main language. The second one is a tap away on every question and solution."}</T>
+        </V>
+        <V style={s.s27} accessibilityLabel={"Second language"}>
+          {LANGUAGES.map((l) => {
+            const on = draft.language === l.code;
+            const plain = l.code === 'en';
+            return (
+              <Press key={l.code} onPress={() => patch({ language: l.code })} style={on ? s.s16 : plain ? s.s26 : s.s20} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+                <V style={on ? s.s11 : s.s17}>
+                  <T style={plain ? (on ? s.s22 : s.s24) : on ? s.s12 : s.s18}>{l.glyph}</T>
+                </V>
+                {plain ? (
+                  <T style={on ? s.s23 : s.s25}>{l.name}</T>
+                ) : (
+                  <V style={s.s15}>
+                    <T style={s.s13}>{l.name}</T>
+                    <T style={on ? s.s14 : s.s19}>{l.sub}</T>
+                  </V>
+                )}
+                {plain ? <V style={s.s21} /> : null}
+                {on ? <Art_37d227 /> : null}
+              </Press>
+            );
+          })}
+        </V>
+        {pick.code !== 'en' ? (
+          <V style={s.s36} accessibilityLabel={"Preview"}>
+            <V style={s.s34}>
+              <T style={s.s28}>{"Preview"}</T>
+              <V style={s.s33}>
+                <V style={s.s29}>
+                  <T style={s.s30}>{"EN"}</T>
+                </V>
+                <V style={s.s31}>
+                  <T style={s.s32}>{pick.preview}</T>
+                </V>
+              </V>
+            </V>
+            <T style={s.s35}>{pick.question}</T>
+          </V>
+        ) : null}
+        <V style={s.s15} />
+        <V style={s.s39}>
+          {error ? <T style={{ fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.bad, marginBottom: 10 }} accessibilityRole="alert">{error}</T> : null}
+          <Press style={[s.s37, busy && { opacity: 0.6 }]} onPress={finish} disabled={busy}>
+            {busy ? <ActivityIndicator color={c.onPri} /> : <T style={s.s38}>{"Build my first week"}</T>}
+          </Press>
+        </V>
+      </ScrollView>
     </Screen>
   );
 }

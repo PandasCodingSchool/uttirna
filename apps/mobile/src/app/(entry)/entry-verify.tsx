@@ -1,14 +1,44 @@
+import { Linking } from 'react-native';
+import { router } from 'expo-router';
+import { useAuth } from '../../auth/AuthProvider';
 import { makeStyles, useTheme } from '../../theme';
 import { Screen, Press, T, V } from '../../ui/primitives';
-import { back, go } from '../../ui/nav';
 import { Art_34f6c7, Art_ac10df } from '../../ui/art';
 
 export default function EntryVerifyScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
+  const { user, signOut } = useAuth();
   return (
     <Screen top="bg" bottom="bg">
-      <V style={s.s17}><V style={s.s1}><Press style={s.s0} onPress={back('entry-signup')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press></V><V style={s.s8}><V style={s.s3}><Art_ac10df /><V style={s.s2} /></V><T style={s.s4}>{"Check your inbox"}</T><T style={s.s5}>{"We sent a link to"}{"\n"}<T style={s.s6}>{"aarti.kulkarni@gmail.com"}</T>{"\n"}{"Tap it to verify your email. It works for 24 hours."}</T><T style={s.s7}>{"Not there? Check Spam or Promotions."}</T></V><V style={s.s9} /><V style={s.s16}><Press style={s.s10} onPress={go('onb-exam')}><T style={s.s11}>{"Open email app"}</T></Press><Press style={s.s12}><T style={s.s13}>{"Resend link in 0:42"}</T></Press><Press style={s.s14} onPress={go('entry-signup')}><T style={s.s15}>{"Use a different email"}</T></Press></V></V>
+      <V style={s.s17}>
+        <V style={s.s1}>
+          <Press style={s.s0} onPress={() => signOut().then(() => router.replace('/entry-signup'))} accessibilityLabel={"Back"}>
+            <Art_34f6c7 color={c.ink} />
+          </Press>
+        </V>
+        <V style={s.s8}>
+          <V style={s.s3}>
+            <Art_ac10df />
+            <V style={s.s2} />
+          </V>
+          <T style={s.s4}>{"Check your inbox"}</T>
+          <T style={s.s5}>{"We sent a link to"}{"\n"}<T style={s.s6}>{user?.email ?? 'your email'}</T>{"\n"}{"Tap it to verify your email. It works for 24 hours."}</T>
+          <T style={s.s7}>{"Not there? Check Spam or Promotions."}</T>
+        </V>
+        <V style={s.s9} />
+        <V style={s.s16}>
+          <Press style={s.s10} onPress={() => router.replace('/onb-exam')}>
+            <T style={s.s11}>{"Continue setting up"}</T>
+          </Press>
+          <Press style={s.s12} onPress={() => Linking.openURL('mailto:').catch(() => undefined)}>
+            <T style={s.s13}>{"Open email app"}</T>
+          </Press>
+          <Press style={s.s14} onPress={() => signOut().then(() => router.replace('/entry-signup'))}>
+            <T style={s.s15}>{"Use a different email"}</T>
+          </Press>
+        </V>
+      </V>
     </Screen>
   );
 }

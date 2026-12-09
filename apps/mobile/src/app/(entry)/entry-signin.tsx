@@ -1,14 +1,107 @@
+import { useState } from 'react';
+import { ActivityIndicator, ScrollView } from 'react-native';
+import { router } from 'expo-router';
+import { ApiError } from '../../api/client';
+import { homeFor, useAuth } from '../../auth/AuthProvider';
 import { makeStyles, useTheme } from '../../theme';
 import { Screen, Field, Press, T, V } from '../../ui/primitives';
 import { back, go } from '../../ui/nav';
-import { Art_34f6c7, Art_585c04, Art_911a19, Art_d02ca9 } from '../../ui/art';
+import { Art_34f6c7, Art_585c04, Art_911a19 } from '../../ui/art';
 
 export default function EntrySigninScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
+  const { signIn } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async () => {
+    if (busy) return;
+    if (!email.trim() || !password) return setError('Enter your email and password.');
+    setBusy(true);
+    setError(null);
+    try {
+      const user = await signIn(email.trim(), password);
+      router.replace(homeFor(user));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Something went wrong. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Screen top="bg" bottom="bg">
-      <V style={s.s32}><V style={s.s1}><Press style={s.s0} onPress={back('entry-welcome')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press></V><V style={s.s4}><T style={s.s2}>{"Welcome back"}</T><T style={s.s3}>{"Pick up where you left off."}</T></V><V style={s.s9}><Press style={s.s8} onPress={go('home')}><V style={s.s5}><T style={s.s6}>{"G"}</T></V><T style={s.s7}>{"Continue with Google"}</T></Press></V><V style={s.s12}><V style={s.s10} /><T style={s.s11}>{"or with email"}</T><V style={s.s10} /></V><V style={s.s25}><V style={s.s15}><V style={s.s13}><Art_585c04 color={c.badInk} /></V><T style={s.s14}>{"That password doesn’t match this email. Try again, or reset it below."}</T></V><V style={s.s18}><T style={s.s16}>{"Email"}</T><Field style={s.s17} defaultValue={"aarti.kulkarni@gmail.com"} keyboardType="email-address" autoCapitalize="none" /></V><V style={s.s18}><T style={s.s16}>{"Password"}</T><V><Field style={s.s19} defaultValue={"prelims2026"} secureTextEntry /><Press style={s.s20} accessibilityLabel={"Show password"}><Art_911a19 color={c.ink2} /></Press></V><V style={s.s22}><Art_d02ca9 color={c.bad} /><T style={s.s21}>{"Incorrect password"}</T></V></V><Press style={s.s23} onPress={go('entry-forgot')}><T style={s.s24}>{"Forgot password?"}</T></Press></V><V style={s.s26} /><V style={s.s31}><Press style={s.s27} onPress={go('home')}><T style={s.s28}>{"Sign in"}</T></Press><T style={s.s29}>{"New here? "}<T style={s.s30} onPress={go('entry-auth')}>{"Create an account"}</T></T></V></V>
+      <ScrollView style={s.s32} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+        <V style={s.s1}>
+          <Press style={s.s0} onPress={back('entry-welcome')} accessibilityLabel={"Back"}>
+            <Art_34f6c7 color={c.ink} />
+          </Press>
+        </V>
+        <V style={s.s4}>
+          <T style={s.s2}>{"Welcome back"}</T>
+          <T style={s.s3}>{"Pick up where you left off."}</T>
+        </V>
+        <V style={s.s9}>
+          <Press style={s.s8} onPress={() => setError('Google sign-in is coming soon. Use your email for now.')}>
+            <V style={s.s5}>
+              <T style={s.s6}>{"G"}</T>
+            </V>
+            <T style={s.s7}>{"Continue with Google"}</T>
+          </Press>
+        </V>
+        <V style={s.s12}>
+          <V style={s.s10} />
+          <T style={s.s11}>{"or with email"}</T>
+          <V style={s.s10} />
+        </V>
+        <V style={s.s25}>
+          {error ? (
+            <V style={s.s15} accessibilityRole="alert">
+              <V style={s.s13}>
+                <Art_585c04 color={c.badInk} />
+              </V>
+              <T style={s.s14}>{error}</T>
+            </V>
+          ) : null}
+          <V style={s.s18}>
+            <T style={s.s16}>{"Email"}</T>
+            <Field style={s.s17} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="username" />
+          </V>
+          <V style={s.s18}>
+            <T style={s.s16}>{"Password"}</T>
+            <V>
+              <Field
+                style={[s.s19, !error && { borderWidth: 1, borderColor: c.ln2 }]}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!show}
+                autoCapitalize="none"
+                autoComplete="current-password"
+                textContentType="password"
+                onSubmitEditing={submit}
+              />
+              <Press style={s.s20} onPress={() => setShow((v) => !v)} accessibilityLabel={show ? 'Hide password' : 'Show password'}>
+                <Art_911a19 color={c.ink2} />
+              </Press>
+            </V>
+          </V>
+          <Press style={s.s23} onPress={go('entry-forgot')}>
+            <T style={s.s24}>{"Forgot password?"}</T>
+          </Press>
+        </V>
+        <V style={s.s26} />
+        <V style={s.s31}>
+          <Press style={[s.s27, busy && { opacity: 0.6 }]} onPress={submit} disabled={busy}>
+            {busy ? <ActivityIndicator color={c.onPri} /> : <T style={s.s28}>{"Sign in"}</T>}
+          </Press>
+          <T style={s.s29}>{"New here? "}<T style={s.s30} onPress={go('entry-auth')}>{"Create an account"}</T>
+          </T>
+        </V>
+      </ScrollView>
     </Screen>
   );
 }

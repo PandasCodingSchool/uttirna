@@ -1,16 +1,68 @@
-import { useState } from 'react';
-import { makeStyles, useTheme } from '../../theme';
+import { useOnboarding } from '../../auth/onboarding';
+import { StepHeader } from '../../ui/StepHeader';
+import { makeStyles } from '../../theme';
 import { Screen, Press, T, V } from '../../ui/primitives';
-import { back, go } from '../../ui/nav';
-import { Art_34f6c7, Art_71aef6, Art_f3b6e9 } from '../../ui/art';
+import { go } from '../../ui/nav';
+import { Art_71aef6, Art_f3b6e9 } from '../../ui/art';
+
+const THIS_YEAR = new Date().getFullYear();
+const YEARS = [THIS_YEAR + 1, THIS_YEAR + 2, THIS_YEAR + 3].map(String);
+const HINTS = ['next year', 'a longer runway', 'starting early'];
+const NOT_SURE = 'Not sure yet';
 
 export default function OnbYearScreen() {
   const s = useStyles();
-  const { colors: c } = useTheme();
-  const [g0, set_g0] = useState(0);
+  const { draft, patch } = useOnboarding();
+  const options = [...YEARS, NOT_SURE];
+  // The server needs a year, so "Not sure yet" is stored as the nearest one and can be changed later.
+  const picked = draft.year === '' ? '' : draft.year === YEARS[0] && draft.yearUnsure ? NOT_SURE : draft.year;
+
+  const tile = (label: string, i: number) => {
+    const on = picked === label;
+    const hint = label === NOT_SURE ? 'decide later' : HINTS[i];
+    return (
+      <V key={label} style={s.s18}>
+        <Press
+          onPress={() => patch(label === NOT_SURE ? { year: YEARS[0], yearUnsure: true } : { year: label, yearUnsure: false })}
+          style={on ? s.s14 : s.s16}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: on }}
+        >
+          <T style={label === NOT_SURE ? s.s17 : s.s11}>{label}</T>
+          <T style={on ? s.s12 : s.s15}>{hint}</T>
+          {on ? (
+            <V style={s.s13}>
+              <Art_71aef6 />
+            </V>
+          ) : null}
+        </Press>
+      </V>
+    );
+  };
+
   return (
     <Screen top="bg" bottom="bg">
-      <V style={s.s27}><V style={s.s7}><Press style={s.s0} onPress={back('onb-exam')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press><V style={s.s5} accessibilityLabel={"Step 2 of 4"}><V style={s.s1} /><V style={s.s2} /><V style={s.s3} /><V style={s.s4} /></V><T style={s.s6}>{"2 of 4"}</T></V><V style={s.s10}><T style={s.s8}>{"Which year are you attempting UPSC Prelims?"}</T><T style={s.s9}>{"We use this to pace your plan and count down the days."}</T></V><V style={s.s20} accessibilityLabel={"Attempt year"}><V style={s.s19}><V style={s.s18}>{g0 === 0 ? (<Press onPress={() => set_g0(0)} style={s.s14} accessibilityRole="radio" accessibilityState={{ checked: true }}><T style={s.s11}>{"2027"}</T><T style={s.s12}>{"about 24 weeks away"}</T><V style={s.s13}><Art_71aef6 /></V></Press>) : (<Press onPress={() => set_g0(0)} style={s.s16} accessibilityRole="radio" accessibilityState={{ checked: false }}><T style={s.s11}>{"2027"}</T><T style={s.s15}>{"about 24 weeks away"}</T></Press>)}</V><V style={s.s18}>{g0 === 1 ? (<Press onPress={() => set_g0(1)} style={s.s14} accessibilityRole="radio" accessibilityState={{ checked: true }}><T style={s.s11}>{"2028"}</T><T style={s.s12}>{"a longer runway"}</T><V style={s.s13}><Art_71aef6 /></V></Press>) : (<Press onPress={() => set_g0(1)} style={s.s16} accessibilityRole="radio" accessibilityState={{ checked: false }}><T style={s.s11}>{"2028"}</T><T style={s.s15}>{"a longer runway"}</T></Press>)}</V></V><V style={s.s19}><V style={s.s18}>{g0 === 2 ? (<Press onPress={() => set_g0(2)} style={s.s14} accessibilityRole="radio" accessibilityState={{ checked: true }}><T style={s.s11}>{"2029"}</T><T style={s.s12}>{"starting early"}</T><V style={s.s13}><Art_71aef6 /></V></Press>) : (<Press onPress={() => set_g0(2)} style={s.s16} accessibilityRole="radio" accessibilityState={{ checked: false }}><T style={s.s11}>{"2029"}</T><T style={s.s15}>{"starting early"}</T></Press>)}</V><V style={s.s18}>{g0 === 3 ? (<Press onPress={() => set_g0(3)} style={s.s14} accessibilityRole="radio" accessibilityState={{ checked: true }}><T style={s.s11}>{"Not sure yet"}</T><T style={s.s12}>{"decide later"}</T><V style={s.s13}><Art_71aef6 /></V></Press>) : (<Press onPress={() => set_g0(3)} style={s.s16} accessibilityRole="radio" accessibilityState={{ checked: false }}><T style={s.s17}>{"Not sure yet"}</T><T style={s.s15}>{"decide later"}</T></Press>)}</V></V></V><V style={s.s22}><Art_f3b6e9 /><T style={s.s21}>{"The date updates once UPSC publishes its calendar. Until then we plan to late May."}</T></V><V style={s.s23} /><V style={s.s26}><Press style={s.s24} onPress={go('onb-goal')}><T style={s.s25}>{"Continue"}</T></Press></V></V>
+      <V style={s.s27}>
+        <StepHeader step={2} backTo="onb-exam" />
+        <V style={s.s10}>
+          <T style={s.s8}>{`Which year are you attempting ${draft.exam || 'your exam'}?`}</T>
+          <T style={s.s9}>{"We use this to pace your plan and count down the days."}</T>
+        </V>
+        <V style={s.s20} accessibilityLabel={"Attempt year"}>
+          <V style={s.s19}>{[0, 1].map((i) => tile(options[i], i))}</V>
+          <V style={s.s19}>{[2, 3].map((i) => tile(options[i], i))}</V>
+        </V>
+        <V style={s.s22}>
+          <Art_f3b6e9 />
+          <T style={s.s21}>{"The date updates once the exam calendar is published."}</T>
+        </V>
+        <V style={s.s23} />
+        <V style={s.s26}>
+          <Press style={[s.s24, !draft.year && { opacity: 0.4 }]} disabled={!draft.year} onPress={go('onb-goal')}>
+            <T style={s.s25}>{"Continue"}</T>
+          </Press>
+        </V>
+      </V>
     </Screen>
   );
 }

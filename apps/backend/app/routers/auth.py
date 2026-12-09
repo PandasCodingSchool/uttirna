@@ -191,6 +191,24 @@ def _set_refresh_cookie(response: Response, request: Request, token: str) -> Non
     )
 
 
+def _include_refresh_token(
+    token_response: TokenResponse, request: Request, refresh_token: Optional[str], *, allowed: bool = True
+) -> TokenResponse:
+    """Put the refresh token in the body for the mobile app only.
+
+    `allowed` is False when the caller presented the token as a browser cookie: a script injected into the
+    website must not be able to read the httpOnly token back out by asking for it. Super Admins never get it.
+    """
+    from app.core.session_policy import is_mobile_client
+
+    user = token_response.user
+    if not (allowed and refresh_token and is_mobile_client(request)):
+        return token_response
+    if user is not None and getattr(user, "role", None) == UserRole.SUPER_ADMIN:
+        return token_response
+    return token_response.model_copy(update={"refresh_token": refresh_token})
+
+
 @router.post(
     "/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED
 )
@@ -205,7 +223,7 @@ async def register(
 
     if refresh_token:
         _set_refresh_cookie(response, request, refresh_token)
-    return token_response
+    return _include_refresh_token(token_response, request, refresh_token)
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -219,7 +237,7 @@ async def login(
     token_response, refresh_token = await auth_service.authenticate_user(user_in, request)
 
     _set_refresh_cookie(response, request, refresh_token)
-    return token_response
+    return _include_refresh_token(token_response, request, refresh_token)
 
 
 @router.post("/clerk-exchange", response_model=TokenResponse)
@@ -258,7 +276,7 @@ async def clerk_exchange(
     token_response, refresh_token = await auth_service.exchange_clerk_token(user)
 
     _set_refresh_cookie(response, request, refresh_token)
-    return token_response
+    return _include_refresh_token(token_response, request, refresh_token)
 
 
 @router.post("/refresh", response_model=TokenResponse, status_code=status.HTTP_200_OK)
@@ -269,7 +287,8 @@ async def refresh_token(
     session: AsyncSession = Depends(get_async_session),
 ):
     token = None
-    if request.cookies.get("refresh_token"):
+    from_cookie = bool(request.cookies.get("refresh_token"))
+    if from_cookie:
         token = request.cookies.get("refresh_token")
     elif body and body.refresh_token:
         token = body.refresh_token
@@ -284,7 +303,8 @@ async def refresh_token(
     token_response, new_refresh_token = await auth_service.refresh_access_token(token, request)
 
     _set_refresh_cookie(response, request, new_refresh_token)
-    return token_response
+    # The rotated token goes back in the body only to a client that sent the old one in the body.
+    return _include_refresh_token(token_response, request, new_refresh_token, allowed=not from_cookie)
 
 
 @router.post("/logout", status_code=status.HTTP_200_OK)

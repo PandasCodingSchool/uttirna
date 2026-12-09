@@ -38,7 +38,8 @@
             "backgroundColor": "#0E1A24"
           }
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "scheme": "uttirna"
   }
