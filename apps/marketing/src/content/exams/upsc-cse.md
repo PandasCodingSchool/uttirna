@@ -16,7 +16,7 @@ faqs:
     a: No. CSAT (Paper II) is qualifying – you need at least 33% in it. The Prelims cut-off is decided on GS Paper I marks alone.
   - q: Why should I start UPSC preparation with PYQs?
     a: Previous year questions show which themes UPSC returns to, how deep it goes into a topic and how questions link static subjects with current affairs. Starting with PYQs lets you prioritise the syllabus instead of reading everything with equal weight.
-  - q: Can I practise UPSC PYQs for free on ExamPlanner?
+  - q: Can I practise UPSC PYQs for free on Uttirna?
     a: Yes. You can start a free practice test without signing up, and a free account unlocks topic-wise PYQ practice, analytics and a study planner.
 ---
 
@@ -73,10 +73,10 @@ The final merit list is based on **2025 marks** (Mains 1750 + Interview 275).
 - **Age:** 21–32 years for the general category, with relaxation for OBC, SC/ST, PwBD and other notified categories.
 - **Attempts:** 6 for the general category, 9 for OBC, and unlimited (within the age limit) for SC/ST.
 
-## How to prepare for UPSC with PYQs on ExamPlanner
+## How to prepare for UPSC with PYQs on Uttirna
 
 1. **Start with PYQs, not books.** Solve topic-wise PYQs to see which areas UPSC returns to year after year.
-2. **Analyse trends.** ExamPlanner breaks 25+ years of questions down by subject and topic, so you can see how the pattern has shifted.
+2. **Analyse trends.** Uttirna breaks 25+ years of questions down by subject and topic, so you can see how the pattern has shifted.
 3. **Connect static with current.** Use [daily current affairs](/current-affairs) to link news with the static topics PYQs keep testing.
 4. **Practise under exam conditions.** Take full-length and sectional mock tests with UPSC's marking scheme, including negative marking.
 5. **Fix mistakes, don't repeat them.** Track accuracy, attempt patterns and weak topics, then let the study planner schedule your revision.

@@ -123,7 +123,7 @@ export function DashboardPage() {
   };
 
   useEffect(() => {
-    document.title = 'Dashboard - Exam Planner';
+    document.title = 'Dashboard - Uttirna';
 
     const loadDashboard = async () => {
       // Acquire token once — reused by all parallel requests
@@ -318,7 +318,7 @@ export function DashboardPage() {
               }
               supportingText="Completed practice tests"
               icon={<Ico.Trophy size={18} />}
-              accentColor="#F2B623"
+              accentColor="#F2B84B"
               onClick={() => navigate('/pyq')}
             />
 
@@ -331,7 +331,7 @@ export function DashboardPage() {
               }
               supportingText="Average correctness score"
               icon={<Ico.Chart size={18} />}
-              accentColor="#3A8B53"
+              accentColor="#1E7A4C"
               onClick={() => navigate('/analytics')}
             />
 
@@ -386,9 +386,9 @@ export function DashboardPage() {
             backgroundColor: 'var(--bg-card)',
             padding: '22px 24px',
             borderRadius: 'var(--radius)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02)',
-            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+            fontFamily: "'Manrope', 'Mukta', system-ui, sans-serif",
           }}
         >
           <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -419,7 +419,7 @@ export function DashboardPage() {
                       if (active && payload && payload.length) {
                         const data = payload[0].payload;
                         return (
-                          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid #E2E8F0', padding: '10px 14px', borderRadius: 'var(--radius)', boxShadow: '0 4px 12px rgba(15,23,42,0.08)' }}>
+                          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid #DCE5EA', padding: '10px 14px', borderRadius: 'var(--radius)', boxShadow: '0 4px 12px rgba(15,23,42,0.08)' }}>
                             <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--deep-navy)', marginBottom: 4 }}>{formatEnum(data.subject)}</div>
                             <div style={{ fontSize: 12, color: 'var(--primary-red)', fontWeight: 600 }}>Accuracy: {data.accuracy}%</div>
                             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
@@ -435,7 +435,7 @@ export function DashboardPage() {
                     {chartSubjects.map((entry: any, index: number) => (
                       <Cell
                         key={`cell-${index}`}
-                        fill={entry.total_attempted === 0 ? 'var(--border-color)' : entry.accuracy >= 75 ? '#3A8B53' : entry.accuracy >= 60 ? 'var(--primary-red)' : '#F2B623'}
+                        fill={entry.total_attempted === 0 ? 'var(--border-color)' : entry.accuracy >= 75 ? '#1E7A4C' : entry.accuracy >= 60 ? 'var(--primary-red)' : '#F2B84B'}
                       />
                     ))}
                   </Bar>
@@ -451,9 +451,9 @@ export function DashboardPage() {
             backgroundColor: 'var(--bg-card)',
             padding: '22px 24px',
             borderRadius: 'var(--radius)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02)',
-            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+            fontFamily: "'Manrope', 'Mukta', system-ui, sans-serif",
           }}
         >
           <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
@@ -806,7 +806,7 @@ export function DashboardPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <div style={{
                               width: 36, height: 36, borderRadius: 'var(--radius)',
-                              backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#3A8B53',
+                              backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#1E7A4C',
                               display: 'flex', alignItems: 'center', justifyContent: 'center',
                               fontWeight: 800, fontSize: 14
                             }}>
@@ -896,11 +896,11 @@ export function DashboardPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                     <div>
                       <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 2px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <RefreshCw size={18} color="#3A8B53" /> Synced Guest Sessions
+                        <RefreshCw size={18} color="#1E7A4C" /> Synced Guest Sessions
                       </h3>
                       <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: 0 }}>Auto-synced guest tests</p>
                     </div>
-                    <span style={{ fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 'var(--radius)', backgroundColor: '#ECFDF5', color: '#3A8B53', border: '1px solid #A7F3D0' }}>
+                    <span style={{ fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 'var(--radius)', backgroundColor: '#ECFDF5', color: '#1E7A4C', border: '1px solid #A7F3D0' }}>
                       {syncedGuestAttempts.length} Synced
                     </span>
                   </div>
@@ -966,7 +966,7 @@ export function DashboardPage() {
                               Score: {attempt.score} / {attempt.totalMarksPossible}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <div style={{ fontSize: 11, color: attempt.accuracy >= 70 ? '#3A8B53' : '#F2B623', fontWeight: 700 }}>
+                              <div style={{ fontSize: 11, color: attempt.accuracy >= 70 ? '#1E7A4C' : '#F2B84B', fontWeight: 700 }}>
                                 {attempt.accuracy}% Acc
                               </div>
                               <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent-primary)', textDecoration: 'underline' }}>

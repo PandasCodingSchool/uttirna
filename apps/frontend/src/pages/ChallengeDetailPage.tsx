@@ -216,7 +216,7 @@ export function ChallengeDetailPage() {
               <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0', lineHeight: 1.5 }}>
                 {isPublic
                   ? 'Anyone with this link can sign in, take it once and join the leaderboard.'
-                  : 'Only the people you invite can take it. Invite them with the email they use on ExamPlanner; they get a notification.'}
+                  : 'Only the people you invite can take it. Invite them with the email they use on Uttirna; they get a notification.'}
               </p>
             </div>
 
@@ -228,7 +228,7 @@ export function ChallengeDetailPage() {
                     {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy link'}
                   </button>
                   <a
-                    href={`https://wa.me/?text=${encodeURIComponent(`Can you beat me? "${challenge.title}" on ExamPlanner: ${challenge.question_count} questions in ${challenge.time_limit_minutes} minutes. ${shareUrl}`)}`}
+                    href={`https://wa.me/?text=${encodeURIComponent(`Can you beat me? "${challenge.title}" on Uttirna: ${challenge.question_count} questions in ${challenge.time_limit_minutes} minutes. ${shareUrl}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ ...btn, flex: isMobile ? 1 : undefined, textDecoration: 'none', backgroundColor: '#25D366', color: '#fff', border: 'none' }}
@@ -246,7 +246,7 @@ export function ChallengeDetailPage() {
                     type="email"
                     required
                     aria-label="Invite by email"
-                    placeholder={isPublic ? 'Or invite someone by email' : "Friend's ExamPlanner email"}
+                    placeholder={isPublic ? 'Or invite someone by email' : "Friend's Uttirna email"}
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
                     style={inputStyle}

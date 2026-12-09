@@ -274,7 +274,7 @@ export function AddMissingQuestionModal({
         <div
           style={{
             padding: '18px 24px',
-            backgroundColor: '#1E293B',
+            backgroundColor: '#1B2D3A',
             color: 'var(--bg-card)',
             display: 'flex',
             alignItems: 'center',
@@ -463,7 +463,7 @@ export function AddMissingQuestionModal({
 
             {/* Question Statement */}
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#1E293B', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#1B2D3A', marginBottom: 6 }}>
                 Question Statement / Text <span style={{ color: '#DC2626' }}>*</span>
               </label>
               <textarea
@@ -477,7 +477,7 @@ export function AddMissingQuestionModal({
                   borderRadius: 'var(--radius)',
                   border: '1px solid #CBD5E1',
                   fontSize: 14,
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: 'Manrope, Mukta, sans-serif',
                   outline: 'none',
                 }}
                 required
@@ -498,9 +498,9 @@ export function AddMissingQuestionModal({
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: 'var(--radius)',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #DCE5EA',
                   fontSize: 13,
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: 'Manrope, Mukta, sans-serif',
                 }}
               />
             </div>
@@ -508,7 +508,7 @@ export function AddMissingQuestionModal({
             {/* Answer Options A, B, C, D */}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                <label style={{ fontSize: 14, fontWeight: 600, color: '#1E293B' }}>
+                <label style={{ fontSize: 14, fontWeight: 600, color: '#1B2D3A' }}>
                   Answer Options & Correct Key <span style={{ color: '#DC2626' }}>*</span>
                 </label>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Select the radio button for the correct option</span>
@@ -521,7 +521,7 @@ export function AddMissingQuestionModal({
                     style={{
                       padding: 12,
                       borderRadius: 'var(--radius)',
-                      border: opt.is_correct ? '1.5px solid #10B981' : '1px solid #E2E8F0',
+                      border: opt.is_correct ? '1.5px solid #10B981' : '1px solid #DCE5EA',
                       backgroundColor: opt.is_correct ? '#F0FDF4' : 'var(--bg-subtle)',
                       display: 'flex',
                       alignItems: 'flex-start',
@@ -575,7 +575,7 @@ export function AddMissingQuestionModal({
             </div>
 
             {/* Master Syllabus Hierarchy Selector */}
-            <div style={{ padding: 16, borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-hover)', border: '1px solid #E2E8F0' }}>
+            <div style={{ padding: 16, borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-hover)', border: '1px solid #DCE5EA' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <BookOpen size={16} color="var(--text-secondary)" />
@@ -661,7 +661,7 @@ export function AddMissingQuestionModal({
 
             {/* 4 Solution Parameters */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <h4 style={{ fontSize: 14, fontWeight: 600, color: '#1E293B', margin: '8px 0 0 0' }}>
+              <h4 style={{ fontSize: 14, fontWeight: 600, color: '#1B2D3A', margin: '8px 0 0 0' }}>
                 Solutions & Explanations
               </h4>
 
@@ -729,7 +729,7 @@ export function AddMissingQuestionModal({
             style={{
               padding: '16px 24px',
               backgroundColor: 'var(--bg-subtle)',
-              borderTop: '1px solid #E2E8F0',
+              borderTop: '1px solid #DCE5EA',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-end',

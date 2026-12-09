@@ -14,9 +14,9 @@ interface ThemePreset {
 const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'crimson',
-    label: 'Crimson',
-    description: 'The original red & black palette.',
-    swatchColors: ['#e31b23', 'var(--deep-navy)', '#111111'],
+    label: 'Uttirna',
+    description: 'The default Uttirna teal palette.',
+    swatchColors: ['#1F7F77', 'var(--deep-navy)', '#10222C'],
   },
   {
     id: 'ocean',
@@ -71,7 +71,7 @@ export function ThemeSettingsView() {
         borderRadius: 'var(--radius)',
         padding: isMobile ? '20px 16px' : 32,
         boxShadow: '0 12px 36px -10px rgba(15, 29, 56, 0.08)',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'Manrope, Mukta, sans-serif',
       }}
     >
       <div style={{ marginBottom: 24 }}>
@@ -91,9 +91,9 @@ export function ThemeSettingsView() {
             borderRadius: 'var(--radius)',
             fontSize: 13.5,
             fontWeight: 600,
-            background: toast.isError ? 'rgba(227, 27, 35, 0.12)' : 'rgba(16, 185, 129, 0.12)',
-            color: toast.isError ? 'var(--primary-red)' : '#3A8B53',
-            border: `1px solid ${toast.isError ? 'rgba(227,27,35,0.3)' : 'rgba(16,185,129,0.3)'}`,
+            background: toast.isError ? 'rgba(31, 127, 119, 0.12)' : 'rgba(16, 185, 129, 0.12)',
+            color: toast.isError ? 'var(--primary-red)' : '#1E7A4C',
+            border: `1px solid ${toast.isError ? 'rgba(31, 127, 119,0.3)' : 'rgba(16,185,129,0.3)'}`,
           }}
         >
           {toast.text}
@@ -119,7 +119,7 @@ export function ThemeSettingsView() {
                 textAlign: 'left',
                 cursor: isSaving ? 'wait' : 'pointer',
                 borderRadius: 'var(--radius)',
-                border: isActive ? '2px solid var(--accent-primary, #e31b23)' : '1px solid var(--border-color)',
+                border: isActive ? '2px solid var(--accent-primary, #1F7F77)' : '1px solid var(--border-color)',
                 background: 'var(--bg-body, #ffffff)',
                 padding: 18,
                 display: 'flex',
@@ -135,7 +135,7 @@ export function ThemeSettingsView() {
                     position: 'absolute',
                     top: 10,
                     right: 10,
-                    background: 'var(--accent-primary, #e31b23)',
+                    background: 'var(--accent-primary, #1F7F77)',
                     color: '#fff',
                     borderRadius: '50%',
                     width: 20,

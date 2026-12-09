@@ -76,8 +76,8 @@ export function ExamFooterBar({
             style={{
               padding: '7px 10px',
               borderRadius: 'var(--radius)',
-              border: '1px solid #E2E8F0',
-              backgroundColor: '#F8FAFC',
+              border: '1px solid #DCE5EA',
+              backgroundColor: '#F6F9FA',
               color: 'var(--primary-red)',
               fontSize: 12.5,
               fontWeight: 700,
@@ -133,7 +133,7 @@ export function ExamFooterBar({
               borderRadius: 'var(--radius)',
               border: `1px solid ${isMarkedForReview ? '#FCD34D' : 'var(--border-color)'}`,
               backgroundColor: isMarkedForReview ? 'var(--status-warning-bg)' : 'var(--bg-card)',
-              color: isMarkedForReview ? '#F2B623' : 'var(--text-secondary)',
+              color: isMarkedForReview ? '#F2B84B' : 'var(--text-secondary)',
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
@@ -146,8 +146,8 @@ export function ExamFooterBar({
           >
             <Flag
               size={13}
-              fill={isMarkedForReview ? '#F2B623' : 'none'}
-              color={isMarkedForReview ? '#F2B623' : 'var(--text-muted)'}
+              fill={isMarkedForReview ? '#F2B84B' : 'none'}
+              color={isMarkedForReview ? '#F2B84B' : 'var(--text-muted)'}
             />
             {!isMobile && <span>{isMarkedForReview ? t('marked') : t('mark')}</span>}
           </button>
@@ -169,9 +169,9 @@ export function ExamFooterBar({
             style={{
               padding: isMobile ? '7px 10px' : '9px 16px',
               borderRadius: 'var(--radius)',
-              border: '1px solid #3A8B53',
-              backgroundColor: isAnswered ? '#3A8B53' : '#F0FDF4',
-              color: isAnswered ? 'var(--bg-card)' : '#3A8B53',
+              border: '1px solid #1E7A4C',
+              backgroundColor: isAnswered ? '#1E7A4C' : '#F0FDF4',
+              color: isAnswered ? 'var(--bg-card)' : '#1E7A4C',
               fontSize: 'clamp(11.5px, 2vw, 13px)',
               fontWeight: 700,
               cursor: isAnswered ? 'pointer' : 'not-allowed',
@@ -256,7 +256,7 @@ export function ExamFooterBar({
               padding: isMobile ? '7px 12px' : '9px 20px',
               borderRadius: 'var(--radius)',
               border: 'none',
-              backgroundColor: '#3A8B53',
+              backgroundColor: '#1E7A4C',
               color: 'var(--bg-card)',
               fontSize: 'clamp(12px, 2vw, 13.5px)',
               fontWeight: 700,
@@ -268,11 +268,11 @@ export function ExamFooterBar({
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#3A8B53';
+              e.currentTarget.style.backgroundColor = '#1E7A4C';
               e.currentTarget.style.transform = 'translateY(-1px)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#3A8B53';
+              e.currentTarget.style.backgroundColor = '#1E7A4C';
               e.currentTarget.style.transform = 'translateY(0)';
             }}
           >

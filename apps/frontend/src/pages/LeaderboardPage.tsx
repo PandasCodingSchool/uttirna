@@ -39,7 +39,7 @@ export function LeaderboardPage(): React.ReactElement {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Leaderboard - ExamPlanner';
+    document.title = 'Leaderboard - Uttirna';
   }, []);
 
   useEffect(() => {

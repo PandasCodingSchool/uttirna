@@ -80,12 +80,12 @@ export function ChangePasswordPage() {
     <div
       style={{
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%)',
+        background: 'linear-gradient(135deg, #F6F9FA 0%, #EEF2FF 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 24,
-        fontFamily: "'Inter', 'Outfit', sans-serif",
+        fontFamily: "'Manrope', 'Mukta', sans-serif",
       }}
     >
       <div
@@ -93,7 +93,7 @@ export function ChangePasswordPage() {
           width: '100%',
           maxWidth: 440,
           background: 'var(--bg-card)',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #DCE5EA',
           boxShadow: '0 20px 60px rgba(15, 23, 42, 0.08)',
           padding: '40px 36px',
         }}
@@ -186,7 +186,7 @@ export function ChangePasswordPage() {
           </button>
         </form>
 
-        <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid #F1F5F9', textAlign: 'center', fontSize: 13 }}>
+        <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid #EEF3F5', textAlign: 'center', fontSize: 13 }}>
           <button
             type="button"
             onClick={handleSignOut}

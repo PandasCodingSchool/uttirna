@@ -112,11 +112,11 @@ export function ExamSubmitModal({
           }}
         >
           <div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#3A8B53' }}>{ans}</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: '#1E7A4C' }}>{ans}</div>
             <div style={{ fontSize: 11, color: isDark ? 'rgba(255,255,255,0.5)' : 'var(--text-muted)' }}>{t('answered')}</div>
           </div>
           <div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#F2B623' }}>{mrk}</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: '#F2B84B' }}>{mrk}</div>
             <div style={{ fontSize: 11, color: isDark ? 'rgba(255,255,255,0.5)' : 'var(--text-muted)' }}>{t('forReview')}</div>
           </div>
           <div>
@@ -154,7 +154,7 @@ export function ExamSubmitModal({
               padding: 12,
               borderRadius: 'var(--radius)',
               border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1'}`,
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f8fafc',
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F6F9FA',
               color: isDark ? '#ffffff' : 'var(--deep-navy)',
               fontSize: 14,
               fontWeight: 600,

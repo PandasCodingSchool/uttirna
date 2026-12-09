@@ -65,7 +65,7 @@ function MetricCard({
       title={onClick ? `Open ${title}` : undefined}
       style={{
         background: 'var(--bg-card)',
-        border: isHovered && onClick ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+        border: isHovered && onClick ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
         borderRadius: 'var(--radius)',
         position: 'relative',
         overflow: 'hidden',
@@ -270,7 +270,7 @@ function TableRowItem({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        borderBottom: isLast ? 'none' : '1px solid #E2E8F0',
+        borderBottom: isLast ? 'none' : '1px solid #DCE5EA',
         backgroundColor: hovered ? 'var(--bg-subtle)' : 'var(--bg-card)',
         transition: 'background-color 150ms ease-out',
       }}
@@ -355,7 +355,7 @@ function TableRowItem({
                   fontWeight: 600,
                   color: 'var(--text-disabled)',
                   background: 'var(--bg-hover)',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #DCE5EA',
                   borderRadius: 'var(--radius)',
                   cursor: 'not-allowed',
                   display: 'inline-flex',
@@ -391,7 +391,7 @@ function TableRowItem({
                   fontWeight: 600,
                   color: hovered ? 'var(--primary-red)' : 'var(--deep-navy)',
                   background: 'var(--bg-card)',
-                  border: hovered ? '1px solid #93C5FD' : '1px solid #E2E8F0',
+                  border: hovered ? '1px solid #93C5FD' : '1px solid #DCE5EA',
                   borderRadius: 'var(--radius)',
                   cursor: 'pointer',
                   boxShadow: hovered ? '0 1px 2px rgba(var(--primary-red-rgb), 0.1)' : 'none',
@@ -411,7 +411,7 @@ function TableRowItem({
                 fontWeight: 500,
                 padding: '4px 8px',
                 background: 'var(--bg-hover)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
               }}
             >
               In Pipeline
@@ -496,7 +496,7 @@ function SubjectDistributionRow({
             fontSize: 11.5,
             color: 'var(--text-secondary)',
             backgroundColor: 'var(--bg-card)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             borderRadius: 'var(--radius)',
             padding: '4px 8px',
             boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
@@ -553,7 +553,7 @@ export function AdminOverviewView({ onNavigate, permissions }: AdminOverviewView
   const subjectsList = stats?.subject_breakdown ?? [];
 
   return (
-    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Manrope, Mukta, sans-serif' }}>
       {/* 1. Page Header Hero Banner (Gradual Dark-to-Light Blue Fade) */}
       <div
         style={{
@@ -765,7 +765,7 @@ export function AdminOverviewView({ onNavigate, permissions }: AdminOverviewView
         <div
           style={{
             background: 'var(--bg-card)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             borderRadius: 'var(--radius)',
             padding: isMobile ? '16px' : '24px',
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
@@ -828,7 +828,7 @@ export function AdminOverviewView({ onNavigate, permissions }: AdminOverviewView
               }}
             >
               <thead>
-                <tr style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: 'var(--bg-subtle)' }}>
+                <tr style={{ borderBottom: '1px solid #DCE5EA', backgroundColor: 'var(--bg-subtle)' }}>
                   <th style={{ padding: '10px 16px', fontWeight: 600, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.04em' }}>
                     EXAM PAPER
                   </th>
@@ -849,7 +849,7 @@ export function AdminOverviewView({ onNavigate, permissions }: AdminOverviewView
               <tbody>
                 {isDataLoading ? (
                   Array.from({ length: 3 }).map((_, idx) => (
-                    <tr key={idx} style={{ borderBottom: '1px solid #E2E8F0' }}>
+                    <tr key={idx} style={{ borderBottom: '1px solid #DCE5EA' }}>
                       <td style={{ padding: '14px 16px' }}>
                         <div style={{ height: 16, width: 140, backgroundColor: 'var(--bg-hover)', borderRadius: 3, animation: 'pulse 1.5s ease-in-out infinite', marginBottom: 6 }} />
                         <div style={{ height: 12, width: 90, backgroundColor: 'var(--bg-subtle)', borderRadius: 3, animation: 'pulse 1.5s ease-in-out infinite' }} />
@@ -893,7 +893,7 @@ export function AdminOverviewView({ onNavigate, permissions }: AdminOverviewView
         <div
           style={{
             background: 'var(--bg-card)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             borderRadius: 'var(--radius)',
             padding: 24,
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',

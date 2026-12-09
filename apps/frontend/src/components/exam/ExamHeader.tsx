@@ -90,7 +90,7 @@ export function ExamHeader({
         alignItems: 'center',
         padding: '0 clamp(12px, 3vw, 24px)',
         boxSizing: 'border-box',
-        fontFamily: "'IBM Plex Sans', -apple-system, system-ui, sans-serif",
+        fontFamily: "'Manrope', 'Mukta', -apple-system, system-ui, sans-serif",
       }}
     >
       {/* Left: Brand Logo & Paper Metadata */}
@@ -104,8 +104,8 @@ export function ExamHeader({
         }}
       >
         <img
-          src="/logo.jpeg"
-          alt="ExamPlanner"
+          src="/logo.svg"
+          alt="Uttirna"
           style={{
             width: 32,
             height: 32,
@@ -125,7 +125,7 @@ export function ExamHeader({
                 fontSize: 'clamp(12px, 2.5vw, 14px)',
                 color: 'rgba(255, 255, 255, 0.75)',
                 fontWeight: 500,
-                fontFamily: "'IBM Plex Sans', sans-serif",
+                fontFamily: "'Manrope', 'Mukta', sans-serif",
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
@@ -143,7 +143,7 @@ export function ExamHeader({
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontSize: 'inherit',
-                  fontFamily: "'IBM Plex Sans', sans-serif",
+                  fontFamily: "'Manrope', 'Mukta', sans-serif",
                   textDecoration: 'none',
                   transition: 'opacity 0.2s ease',
                 }}
@@ -281,7 +281,7 @@ export function ExamHeader({
                     color: active ? 'var(--deep-navy)' : 'rgba(255, 255, 255, 0.85)',
                     fontSize: 'clamp(11px, 2vw, 12.5px)',
                     fontWeight: 700,
-                    fontFamily: "'IBM Plex Sans', sans-serif",
+                    fontFamily: "'Manrope', 'Mukta', sans-serif",
                     cursor: active ? 'default' : 'pointer',
                     transition: 'all 0.15s ease',
                   }}
@@ -309,7 +309,7 @@ export function ExamHeader({
               flexShrink: 0,
               fontSize: 'clamp(11px, 2vw, 12.5px)',
               fontWeight: 600,
-              fontFamily: "'IBM Plex Sans', sans-serif",
+              fontFamily: "'Manrope', 'Mukta', sans-serif",
             }}
             title={onLanguageChange ? 'Set a secondary language in your Profile to switch languages here.' : 'Language for this session.'}
           >

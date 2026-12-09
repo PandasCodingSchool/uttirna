@@ -67,7 +67,7 @@ export function RecommendedQuestionsPanel({
         flexWrap: 'wrap',
         padding: '6px 8px',
         backgroundColor: 'var(--bg-subtle)',
-        border: '1px solid #E2E8F0',
+        border: '1px solid #DCE5EA',
         borderRadius: 4,
         marginTop: 6,
       }}
@@ -102,7 +102,7 @@ export function RecommendedQuestionsPanel({
               borderRadius: 4,
               border: isActive ? '1px solid var(--primary-red)' : '1px solid #CBD5E1',
               backgroundColor: isActive ? '#EFF6FF' : '#FFFFFF',
-              color: isActive ? 'var(--primary-red)' : '#64748B',
+              color: isActive ? 'var(--primary-red)' : '#5B6E7B',
               fontSize: 10.5,
               fontWeight: 700,
               cursor: 'pointer',

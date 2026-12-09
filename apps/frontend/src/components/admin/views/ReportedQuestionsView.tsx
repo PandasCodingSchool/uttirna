@@ -200,7 +200,7 @@ export function ReportedQuestionsView({ onNavigate, onChanged }: ReportedQuestio
 
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
                   {Object.entries(q.reasons).map(([reason, n]) => (
-                    <span key={reason} style={chip('#334155', '#f1f5f9')}>
+                    <span key={reason} style={chip('#3E5260', '#EEF3F5')}>
                       {reasonLabel(reason)} · {n}
                     </span>
                   ))}
@@ -214,14 +214,14 @@ export function ReportedQuestionsView({ onNavigate, onChanged }: ReportedQuestio
                 {isExpanded && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 4 }}>
                     {q.reports.map((r) => (
-                      <div key={r.id} style={{ padding: '10px 12px', background: 'var(--bg-subtle, #f8fafc)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius)', fontSize: 13 }}>
+                      <div key={r.id} style={{ padding: '10px 12px', background: 'var(--bg-subtle, #F6F9FA)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius)', fontSize: 13 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', fontWeight: 700, color: 'var(--deep-navy)' }}>
                           <span>
                             {r.reporter_name} <span style={{ fontWeight: 500, color: 'var(--text-muted)' }}>· {reasonLabel(r.reason)}</span>
                           </span>
                           <span style={{ fontWeight: 500, color: 'var(--text-muted)' }}>{formatWhen(r.created_at)}</span>
                         </div>
-                        {r.description && <div style={{ marginTop: 4, color: '#334155', overflowWrap: 'anywhere' }}>{r.description}</div>}
+                        {r.description && <div style={{ marginTop: 4, color: '#3E5260', overflowWrap: 'anywhere' }}>{r.description}</div>}
                         {r.status !== 'OPEN' && (
                           <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>
                             {r.status === 'RESOLVED' ? 'Resolved' : 'Rejected'}

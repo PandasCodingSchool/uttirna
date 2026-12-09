@@ -66,7 +66,7 @@ export function PricingPage() {
           </span>
         </div>
         <h1 style={{ fontSize: 36, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 12px 0', letterSpacing: '-0.02em' }}>
-          Unlock Your Full Potential with ExamPlanner Pro
+          Unlock Your Full Potential with Uttirna Pro
         </h1>
         <p style={{ fontSize: 16, color: 'var(--text-muted)', margin: '0 auto', maxWidth: 600, lineHeight: 1.6 }}>
           Unlimited PYQ practice, full post-test analysis and an AI-written summary after every test.

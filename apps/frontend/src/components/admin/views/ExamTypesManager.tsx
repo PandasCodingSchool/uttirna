@@ -165,7 +165,7 @@ export function ExamTypesManager({ onOpenSyllabus }: { onOpenSyllabus?: (examTyp
   );
 
   return (
-    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Manrope, Mukta, sans-serif' }}>
       {/* Toast Notification Banner */}
       {toast && (
         <div
@@ -287,7 +287,7 @@ export function ExamTypesManager({ onOpenSyllabus }: { onOpenSyllabus?: (examTyp
           marginBottom: 24,
         }}
       >
-        <div style={{ background: 'var(--bg-card)', border: '1px solid #E2E8F0', padding: 20 }}>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid #DCE5EA', padding: 20 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Registered Exam Types
           </div>
@@ -299,7 +299,7 @@ export function ExamTypesManager({ onOpenSyllabus }: { onOpenSyllabus?: (examTyp
           </div>
         </div>
 
-        <div style={{ background: 'var(--bg-card)', border: '1px solid #E2E8F0', padding: 20 }}>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid #DCE5EA', padding: 20 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Primary Reference Type
           </div>
@@ -311,7 +311,7 @@ export function ExamTypesManager({ onOpenSyllabus }: { onOpenSyllabus?: (examTyp
           </div>
         </div>
 
-        <div style={{ background: 'var(--bg-card)', border: '1px solid #E2E8F0', padding: 20 }}>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid #DCE5EA', padding: 20 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Linked Exam Papers
           </div>
@@ -328,7 +328,7 @@ export function ExamTypesManager({ onOpenSyllabus }: { onOpenSyllabus?: (examTyp
       <div
         style={{
           background: 'var(--bg-card)',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #DCE5EA',
           padding: '16px 20px',
           marginBottom: 20,
           display: 'flex',
@@ -361,7 +361,7 @@ export function ExamTypesManager({ onOpenSyllabus }: { onOpenSyllabus?: (examTyp
       </div>
 
       {/* Exam Types Table */}
-      <div style={{ background: 'var(--bg-card)', border: '1px solid #E2E8F0', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--bg-card)', border: '1px solid #DCE5EA', overflow: 'hidden' }}>
         {loading ? (
           <div style={{ padding: 60, textAlign: 'center' }}>
             <Spinner size={32} label="Loading examination types…" />
@@ -378,7 +378,7 @@ export function ExamTypesManager({ onOpenSyllabus }: { onOpenSyllabus?: (examTyp
           <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
             <table style={{ width: '100%', minWidth: 720, borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid #E2E8F0' }}>
+              <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid #DCE5EA' }}>
                 <th style={{ padding: '14px 20px', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>
                   TYPE CODE & NAME
                 </th>
@@ -406,7 +406,7 @@ export function ExamTypesManager({ onOpenSyllabus }: { onOpenSyllabus?: (examTyp
               {filteredExamTypes.map((item) => (
                 <tr
                   key={item.id}
-                  style={{ borderBottom: '1px solid #E2E8F0', transition: 'background-color 150ms ease-out' }}
+                  style={{ borderBottom: '1px solid #DCE5EA', transition: 'background-color 150ms ease-out' }}
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-subtle)')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-card)')}
                 >
@@ -415,7 +415,7 @@ export function ExamTypesManager({ onOpenSyllabus }: { onOpenSyllabus?: (examTyp
                       <span
                         style={{
                           padding: '3px 8px',
-                          backgroundColor: '#1E293B',
+                          backgroundColor: '#1B2D3A',
                           color: 'var(--bg-card)',
                           fontSize: 11.5,
                           fontWeight: 700,

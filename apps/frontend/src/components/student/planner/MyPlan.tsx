@@ -51,7 +51,7 @@ export function MyPlan({ version, pro, onChanged, onOpenDay, onUpgrade }: {
     const link = `${window.location.origin}/study-planner?plan=${token}`;
     setShareLink(link);
     try {
-      if (navigator.share) { await navigator.share({ title: 'My study plan', text: `My ${examLabel} study plan on ExamPlanner`, url: link }); return; }
+      if (navigator.share) { await navigator.share({ title: 'My study plan', text: `My ${examLabel} study plan on Uttirna`, url: link }); return; }
     } catch (e: any) {
       if (e?.name === 'AbortError') return;
     }

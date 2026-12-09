@@ -603,12 +603,12 @@ export function MockSelectionPage() {
                 }}
                 style={{
                   width: '100%', height: 42, padding: '0 14px', borderRadius: 'var(--radius)',
-                  border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                  border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                   backgroundColor: activeDropdown === 'exam' ? '#FFFFFF' : '#FAFAFC',
                   color: 'var(--deep-navy)', fontSize: 13, fontWeight: 600, outline: 'none',
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   cursor: 'pointer',
-                  boxShadow: activeDropdown === 'exam' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                  boxShadow: activeDropdown === 'exam' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -639,16 +639,16 @@ export function MockSelectionPage() {
                     width: 240,
                     maxWidth: 'calc(100vw - 32px)',
                     backgroundColor: 'var(--bg-card)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     borderRadius: 'var(--radius)',
                     boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                     padding: 10,
                     zIndex: 100,
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                     <button type="button" onClick={selectAllExams} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                    <button type="button" onClick={() => toggleExamFilter('All Exams')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                    <button type="button" onClick={() => toggleExamFilter('All Exams')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                   </div>
 
                   <div style={{ maxHeight: 200, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -660,8 +660,8 @@ export function MockSelectionPage() {
                         borderRadius: 'var(--radius)',
                         fontSize: 12.5,
                         fontWeight: selectedExamsList.length === 0 ? 700 : 500,
-                        color: selectedExamsList.length === 0 ? 'var(--primary-red)' : '#334155',
-                        backgroundColor: selectedExamsList.length === 0 ? '#F1F5F9' : 'transparent',
+                        color: selectedExamsList.length === 0 ? 'var(--primary-red)' : '#3E5260',
+                        backgroundColor: selectedExamsList.length === 0 ? '#EEF3F5' : 'transparent',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -692,8 +692,8 @@ export function MockSelectionPage() {
                             borderRadius: 'var(--radius)',
                             fontSize: 12.5,
                             fontWeight: isSelected ? 700 : 500,
-                            color: isSelected ? 'var(--primary-red)' : '#334155',
-                            backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                            color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                            backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -731,12 +731,12 @@ export function MockSelectionPage() {
                 }}
                 style={{
                   width: '100%', height: 42, padding: '0 14px', borderRadius: 'var(--radius)',
-                  border: activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                  border: activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                   backgroundColor: activeDropdown === 'year' ? '#FFFFFF' : '#FAFAFC',
                   color: 'var(--deep-navy)', fontSize: 13, fontWeight: 600, outline: 'none',
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   cursor: 'pointer',
-                  boxShadow: activeDropdown === 'year' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                  boxShadow: activeDropdown === 'year' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -767,16 +767,16 @@ export function MockSelectionPage() {
                     width: 250,
                     maxWidth: 'calc(100vw - 32px)',
                     backgroundColor: 'var(--bg-card)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     borderRadius: 'var(--radius)',
                     boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                     padding: 10,
                     zIndex: 100,
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                     <button type="button" onClick={selectAllYears} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                    <button type="button" onClick={() => toggleYearFilter('All Years')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                    <button type="button" onClick={() => toggleYearFilter('All Years')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                   </div>
 
                   <div style={{ position: 'relative', marginBottom: 8 }} data-dropdown-container>
@@ -791,7 +791,7 @@ export function MockSelectionPage() {
                         width: '100%',
                         padding: '7px 10px 7px 30px',
                         borderRadius: 'var(--radius)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         fontSize: 12,
                         outline: 'none',
                         boxSizing: 'border-box',
@@ -810,8 +810,8 @@ export function MockSelectionPage() {
                           borderRadius: 'var(--radius)',
                           fontSize: 12.5,
                           fontWeight: selectedYearsList.length === 0 ? 700 : 500,
-                          color: selectedYearsList.length === 0 ? 'var(--primary-red)' : '#334155',
-                          backgroundColor: selectedYearsList.length === 0 ? '#F1F5F9' : 'transparent',
+                          color: selectedYearsList.length === 0 ? 'var(--primary-red)' : '#3E5260',
+                          backgroundColor: selectedYearsList.length === 0 ? '#EEF3F5' : 'transparent',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
@@ -845,8 +845,8 @@ export function MockSelectionPage() {
                               borderRadius: 'var(--radius)',
                               fontSize: 12.5,
                               fontWeight: isSelected ? 700 : 500,
-                              color: isSelected ? 'var(--primary-red)' : '#334155',
-                              backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                              color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                              backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
@@ -884,12 +884,12 @@ export function MockSelectionPage() {
                 }}
                 style={{
                   width: '100%', height: 42, padding: '0 14px', borderRadius: 'var(--radius)',
-                  border: activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                  border: activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                   backgroundColor: activeDropdown === 'subject' ? '#FFFFFF' : '#FAFAFC',
                   color: 'var(--deep-navy)', fontSize: 13, fontWeight: 600, outline: 'none',
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   cursor: 'pointer',
-                  boxShadow: activeDropdown === 'subject' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                  boxShadow: activeDropdown === 'subject' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -920,16 +920,16 @@ export function MockSelectionPage() {
                     width: 250,
                     maxWidth: 'calc(100vw - 32px)',
                     backgroundColor: 'var(--bg-card)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     borderRadius: 'var(--radius)',
                     boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                     padding: 10,
                     zIndex: 100,
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                     <button type="button" onClick={selectAllSubjects} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                    <button type="button" onClick={() => toggleSubjectFilter('All Subjects')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                    <button type="button" onClick={() => toggleSubjectFilter('All Subjects')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                   </div>
 
                   <div style={{ position: 'relative', marginBottom: 8 }} data-dropdown-container>
@@ -944,7 +944,7 @@ export function MockSelectionPage() {
                         width: '100%',
                         padding: '7px 10px 7px 30px',
                         borderRadius: 'var(--radius)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         fontSize: 12,
                         outline: 'none',
                         boxSizing: 'border-box',
@@ -967,8 +967,8 @@ export function MockSelectionPage() {
                               borderRadius: 'var(--radius)',
                               fontSize: 12.5,
                               fontWeight: isSelected ? 700 : 500,
-                              color: isSelected ? 'var(--primary-red)' : '#334155',
-                              backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                              color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                              backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
@@ -1001,12 +1001,12 @@ export function MockSelectionPage() {
                 }}
                 style={{
                   width: '100%', height: 42, padding: '0 14px', borderRadius: 'var(--radius)',
-                  border: activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                  border: activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                   backgroundColor: activeDropdown === 'topic' ? '#FFFFFF' : '#FAFAFC',
                   color: 'var(--deep-navy)', fontSize: 13, fontWeight: 600, outline: 'none',
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   cursor: 'pointer',
-                  boxShadow: activeDropdown === 'topic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                  boxShadow: activeDropdown === 'topic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -1037,16 +1037,16 @@ export function MockSelectionPage() {
                     width: 260,
                     maxWidth: 'calc(100vw - 32px)',
                     backgroundColor: 'var(--bg-card)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     borderRadius: 'var(--radius)',
                     boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                     padding: 10,
                     zIndex: 100,
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                     <button type="button" onClick={selectAllTopics} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                    <button type="button" onClick={() => toggleTopicFilter('All Topics')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                    <button type="button" onClick={() => toggleTopicFilter('All Topics')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                   </div>
 
                   <div style={{ position: 'relative', marginBottom: 8 }} data-dropdown-container>
@@ -1061,7 +1061,7 @@ export function MockSelectionPage() {
                         width: '100%',
                         padding: '7px 10px 7px 30px',
                         borderRadius: 'var(--radius)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         fontSize: 12,
                         outline: 'none',
                         boxSizing: 'border-box',
@@ -1084,8 +1084,8 @@ export function MockSelectionPage() {
                               borderRadius: 'var(--radius)',
                               fontSize: 12.5,
                               fontWeight: isSelected ? 700 : 500,
-                              color: isSelected ? 'var(--primary-red)' : '#334155',
-                              backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                              color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                              backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
@@ -1118,12 +1118,12 @@ export function MockSelectionPage() {
                 }}
                 style={{
                   width: '100%', height: 42, padding: '0 14px', borderRadius: 'var(--radius)',
-                  border: activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                  border: activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                   backgroundColor: activeDropdown === 'subtopic' ? '#FFFFFF' : '#FAFAFC',
                   color: 'var(--deep-navy)', fontSize: 13, fontWeight: 600, outline: 'none',
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   cursor: 'pointer',
-                  boxShadow: activeDropdown === 'subtopic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                  boxShadow: activeDropdown === 'subtopic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -1154,16 +1154,16 @@ export function MockSelectionPage() {
                     width: 270,
                     maxWidth: 'calc(100vw - 32px)',
                     backgroundColor: 'var(--bg-card)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     borderRadius: 'var(--radius)',
                     boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                     padding: 10,
                     zIndex: 100,
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                     <button type="button" onClick={selectAllSubtopics} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                    <button type="button" onClick={() => toggleSubtopicFilter('All Subtopics')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                    <button type="button" onClick={() => toggleSubtopicFilter('All Subtopics')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                   </div>
 
                   <div style={{ position: 'relative', marginBottom: 8 }} data-dropdown-container>
@@ -1178,7 +1178,7 @@ export function MockSelectionPage() {
                         width: '100%',
                         padding: '7px 10px 7px 30px',
                         borderRadius: 'var(--radius)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         fontSize: 12,
                         outline: 'none',
                         boxSizing: 'border-box',
@@ -1201,8 +1201,8 @@ export function MockSelectionPage() {
                               borderRadius: 'var(--radius)',
                               fontSize: 12.5,
                               fontWeight: isSelected ? 700 : 500,
-                              color: isSelected ? 'var(--primary-red)' : '#334155',
-                              backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                              color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                              backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
@@ -1235,12 +1235,12 @@ export function MockSelectionPage() {
                 }}
                 style={{
                   width: '100%', height: 42, padding: '0 14px', borderRadius: 'var(--radius)',
-                  border: activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                  border: activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                   backgroundColor: activeDropdown === 'difficulty' ? '#FFFFFF' : '#FAFAFC',
                   color: 'var(--deep-navy)', fontSize: 13, fontWeight: 600, outline: 'none',
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   cursor: 'pointer',
-                  boxShadow: activeDropdown === 'difficulty' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                  boxShadow: activeDropdown === 'difficulty' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -1267,7 +1267,7 @@ export function MockSelectionPage() {
                     width: 180,
                     maxWidth: 'calc(100vw - 32px)',
                     backgroundColor: 'var(--bg-card)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     borderRadius: 'var(--radius)',
                     boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                     padding: 6,
@@ -1288,8 +1288,8 @@ export function MockSelectionPage() {
                           borderRadius: 'var(--radius)',
                           fontSize: 12.5,
                           fontWeight: isSelected ? 700 : 500,
-                          color: isSelected ? 'var(--primary-red)' : '#334155',
-                          backgroundColor: isSelected ? '#F8FAFC' : 'transparent',
+                          color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                          backgroundColor: isSelected ? '#F6F9FA' : 'transparent',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
@@ -1309,7 +1309,7 @@ export function MockSelectionPage() {
           {/* CTA Button Row */}
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            paddingTop: 20, borderTop: '1px dashed #E2E8F0', flexWrap: 'wrap', gap: 12
+            paddingTop: 20, borderTop: '1px dashed #DCE5EA', flexWrap: 'wrap', gap: 12
           }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
               {selectedSubjectsList.length > 0 && (
@@ -1575,8 +1575,8 @@ export function MockSelectionPage() {
           marginBottom: 36,
           padding: '22px 24px',
           borderRadius: 'var(--radius)',
-          background: '#111111',
-          border: '1px solid #F2B623',
+          background: '#10222C',
+          border: '1px solid #F2B84B',
         }}
       >
         <div
@@ -1587,15 +1587,15 @@ export function MockSelectionPage() {
             flex: 'none',
             display: 'grid',
             placeItems: 'center',
-            background: 'rgba(242, 182, 35, 0.12)',
+            background: 'rgba(242, 184, 75, 0.12)',
           }}
         >
-          <Crown size={22} color="#F2B623" />
+          <Crown size={22} color="#F2B84B" />
         </div>
         <div style={{ flex: 1, minWidth: 220 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#F2B623', fontWeight: 800, fontSize: 15 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#F2B84B', fontWeight: 800, fontSize: 15 }}>
             Where you lose marks
-            <span style={{ fontSize: 10.5, fontWeight: 800, background: '#F2B623', color: '#141C31', padding: '2px 8px', borderRadius: 6, letterSpacing: '0.02em' }}>
+            <span style={{ fontSize: 10.5, fontWeight: 800, background: '#F2B84B', color: '#141C31', padding: '2px 8px', borderRadius: 6, letterSpacing: '0.02em' }}>
               PRO
             </span>
           </div>
@@ -1612,9 +1612,9 @@ export function MockSelectionPage() {
             height: 42,
             padding: '0 18px',
             borderRadius: 'var(--radius)',
-            border: '1px solid #F2B623',
+            border: '1px solid #F2B84B',
             backgroundColor: 'transparent',
-            color: '#F2B623',
+            color: '#F2B84B',
             fontWeight: 700,
             fontSize: 13.5,
             textDecoration: 'none',
@@ -1647,7 +1647,7 @@ export function MockSelectionPage() {
             textDecoration: 'none',
             padding: '6px 12px',
             borderRadius: 'var(--radius)',
-            border: '1px solid #F8FAFC',
+            border: '1px solid #F6F9FA',
             backgroundColor: 'var(--bg-subtle)',
             display: 'inline-flex',
             alignItems: 'center',
@@ -1732,14 +1732,14 @@ export function MockSelectionPage() {
                         <span>65% Completed</span>
                       </div>
                       <div style={{ width: '100%', height: 6, borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-hover)', overflow: 'hidden' }}>
-                        <div style={{ width: '65%', height: '100%', backgroundColor: '#F47B35', borderRadius: 'var(--radius)' }} />
+                        <div style={{ width: '65%', height: '100%', backgroundColor: '#F2B84B', borderRadius: 'var(--radius)' }} />
                       </div>
                     </div>
                   )}
 
                   {/* Completed: Score Badge */}
                   {isCompleted && (
-                    <div style={{ marginTop: 10, padding: '4px 10px', backgroundColor: '#ECFDF5', borderRadius: 'var(--radius)', fontSize: 12, fontWeight: 700, color: '#3A8B53', display: 'inline-block' }}>
+                    <div style={{ marginTop: 10, padding: '4px 10px', backgroundColor: '#ECFDF5', borderRadius: 'var(--radius)', fontSize: 12, fontWeight: 700, color: '#1E7A4C', display: 'inline-block' }}>
                       Score: {mock.scoreText || '0 / 200'}
                     </div>
                   )}
@@ -1777,7 +1777,7 @@ export function MockSelectionPage() {
                           flex: 1,
                           height: 40,
                           borderRadius: 'var(--radius)',
-                          backgroundColor: '#3A8B53',
+                          backgroundColor: '#1E7A4C',
                           color: 'var(--bg-card)',
                           fontWeight: 700,
                           fontSize: 13,
@@ -1789,7 +1789,7 @@ export function MockSelectionPage() {
                           boxSizing: 'border-box'
                         }}
                       >
-                        <PlayCircle size={15} fill="var(--bg-card)" color="#3A8B53" /> Retake Test
+                        <PlayCircle size={15} fill="var(--bg-card)" color="#1E7A4C" /> Retake Test
                       </Link>
 
                       <Link
@@ -1799,7 +1799,7 @@ export function MockSelectionPage() {
                           height: 40,
                           borderRadius: 'var(--radius)',
                           backgroundColor: 'var(--bg-card)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           color: 'var(--text-secondary)',
                           fontWeight: 600,
                           fontSize: 13,

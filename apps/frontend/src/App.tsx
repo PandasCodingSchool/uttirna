@@ -103,7 +103,7 @@ function LoadingFallback() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#F8FAFC',
+        background: '#F6F9FA',
       }}
     >
       <Spinner size={40} />

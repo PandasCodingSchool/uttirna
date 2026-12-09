@@ -399,7 +399,7 @@ export function PsychometricReportView({
       s.includes('HIGH_COMPETENCE') ||
       s.includes('STRONG')
     ) {
-      return { bg: 'rgba(16, 185, 129, 0.15)', color: '#3A8B53', border: 'rgba(16, 185, 129, 0.35)', label: cleanLabel || 'High Competence' };
+      return { bg: 'rgba(16, 185, 129, 0.15)', color: '#1E7A4C', border: 'rgba(16, 185, 129, 0.35)', label: cleanLabel || 'High Competence' };
     }
     if (s.includes('HIGH') || s.includes('HEALTHY') || s.includes('CONTROLLED') || s.includes('CONSTRUCTIVE')) {
       return { bg: 'rgba(var(--primary-red-rgb), 0.15)', color: 'var(--primary-red)', border: 'rgba(var(--primary-red-rgb), 0.35)', label: cleanLabel || 'Controlled & Solid' };
@@ -462,7 +462,7 @@ export function PsychometricReportView({
               <strong>How it is computed:</strong> {calculationMethod}
             </div>
             <div>
-              <strong>Target / Ideal:</strong> <span style={{ color: '#3A8B53', fontWeight: 700 }}>{idealScore}</span>
+              <strong>Target / Ideal:</strong> <span style={{ color: '#1E7A4C', fontWeight: 700 }}>{idealScore}</span>
             </div>
           </div>
         )}
@@ -981,7 +981,7 @@ export function PsychometricReportView({
     const hasQuestions = node.question_numbers && node.question_numbers.length > 0;
     const isLeaf = !hasChildren;
 
-    const accColor = node.accuracy >= 85 ? '#3A8B53' : node.accuracy >= 70 ? 'var(--status-success)' : node.accuracy >= 50 ? '#F2B623' : node.accuracy >= 30 ? '#F47B35' : 'var(--primary-red)';
+    const accColor = node.accuracy >= 85 ? '#1E7A4C' : node.accuracy >= 70 ? 'var(--status-success)' : node.accuracy >= 50 ? '#F2B84B' : node.accuracy >= 30 ? '#F2B84B' : 'var(--primary-red)';
 
     return (
       <div key={nodeId} style={{ marginBottom: 4 }}>
@@ -1009,7 +1009,7 @@ export function PsychometricReportView({
             <span style={{
               fontSize: level === 0 ? 14 : level === 1 ? 13 : 12,
               fontWeight: level === 0 ? 800 : level === 1 ? 700 : 600,
-              color: isDark ? 'var(--border-color)' : '#1e293b'
+              color: isDark ? 'var(--border-color)' : '#1B2D3A'
             }}>
               {node.name || 'Unnamed Node'}
             </span>
@@ -1202,15 +1202,15 @@ export function PsychometricReportView({
                 style={{
                   ...cardStyle,
                   background: isDark
-                    ? 'linear-gradient(135deg, rgba(23, 32, 51, 0.3) 0%, rgba(15, 23, 42, 0.8) 100%)'
-                    : 'linear-gradient(135deg, #F8FAFC 0%, #ffffff 100%)',
+                    ? 'linear-gradient(135deg, rgba(16, 34, 44, 0.3) 0%, rgba(15, 23, 42, 0.8) 100%)'
+                    : 'linear-gradient(135deg, #F6F9FA 0%, #ffffff 100%)',
                   border: '1px solid rgba(var(--primary-red-rgb), 0.3)',
                   padding: 24,
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
                   <div>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 'var(--radius)', backgroundColor: isAboveCutoff ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)', color: isAboveCutoff ? '#3A8B53' : '#F2B623', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 'var(--radius)', backgroundColor: isAboveCutoff ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)', color: isAboveCutoff ? '#1E7A4C' : '#F2B84B', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>
                       <Award size={14} />
                       {upscBench.benchmark_status || (isAboveCutoff ? (isPractice ? 'Qualifying Practice Standard' : 'Clearing Qualifying Cutoff') : (isPractice ? 'Practice Revision Recommended' : 'Near Cutoff Benchmark'))}
                     </div>
@@ -1226,7 +1226,7 @@ export function PsychometricReportView({
                     <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                       {isPractice ? 'Practice Mastery Benchmark' : 'UPSC Cutoff Benchmark'}
                     </div>
-                    <div style={{ fontSize: 18, fontWeight: 900, color: isAboveCutoff ? '#3A8B53' : '#F2B623' }}>
+                    <div style={{ fontSize: 18, fontWeight: 900, color: isAboveCutoff ? '#1E7A4C' : '#F2B84B' }}>
                       {cutoffMargin >= 0 ? `+${cutoffMargin}` : cutoffMargin} Marks
                       <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}> vs {cutoffTarget.toFixed(1)} {isPractice ? 'Target' : 'Cutoff'}</span>
                     </div>
@@ -1235,10 +1235,10 @@ export function PsychometricReportView({
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
                   <div style={{ padding: 14, borderRadius: 'var(--radius)', backgroundColor: isDark ? 'rgba(16,185,129,0.1)' : '#f0fdf4', border: '1px solid rgba(16,185,129,0.25)' }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#3A8B53', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#1E7A4C', display: 'flex', alignItems: 'center', gap: 6 }}>
                       <CheckCircle2 size={16} /> Marks Earned (+)
                     </div>
-                    <div style={{ fontSize: 24, fontWeight: 900, color: '#3A8B53', marginTop: 4 }}>+{posMarks}</div>
+                    <div style={{ fontSize: 24, fontWeight: 900, color: '#1E7A4C', marginTop: 4 }}>+{posMarks}</div>
                     <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{corrCount} correct answers</div>
                   </div>
 
@@ -1269,7 +1269,7 @@ export function PsychometricReportView({
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
                   <div style={{ padding: 12, borderRadius: 'var(--radius)', backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'var(--bg-card)', border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'var(--border-color)'}` }}>
-                    <div style={{ fontSize: 12, fontWeight: 800, color: '#3A8B53', marginBottom: 4 }}>🟢 Top Marks Drivers</div>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: '#1E7A4C', marginBottom: 4 }}>🟢 Top Marks Drivers</div>
                     <div style={{ fontSize: 12.5, color: isDark ? 'var(--border-color)' : 'var(--text-secondary)' }}>
                       {corrCount > 0 ? `Secured +${posMarks} positive marks across ${corrCount} accurate concept selections.` : 'No positive mark drivers recorded in this attempt.'}
                     </div>
@@ -1387,7 +1387,7 @@ export function PsychometricReportView({
                 ...cardStyle,
                 width: '100%',
                 padding: '16px 20px',
-                borderLeft: '5px solid #3A8B53',
+                borderLeft: '5px solid #1E7A4C',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 10,
@@ -1400,7 +1400,7 @@ export function PsychometricReportView({
                     style={{
                       fontSize: 11,
                       fontWeight: 900,
-                      color: '#3A8B53',
+                      color: '#1E7A4C',
                       backgroundColor: isDark ? 'rgba(16,185,129,0.15)' : '#f0fdf4',
                       padding: '3px 8px',
                       borderRadius: 'var(--radius)',
@@ -1418,7 +1418,7 @@ export function PsychometricReportView({
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: '#3A8B53' }}>
+                  <div style={{ fontSize: 24, fontWeight: 900, color: '#1E7A4C' }}>
                     {irt?.percentile_rank ? `Top ${(100 - irt.percentile_rank).toFixed(1)}% Benchmark` : 'Competent Tier'}
                   </div>
                   <span
@@ -1428,7 +1428,7 @@ export function PsychometricReportView({
                       padding: '3px 10px',
                       borderRadius: 'var(--radius)',
                       backgroundColor: 'rgba(16,185,129,0.15)',
-                      color: '#3A8B53',
+                      color: '#1E7A4C',
                       border: '1px solid rgba(16,185,129,0.3)',
                     }}
                   >
@@ -1438,7 +1438,7 @@ export function PsychometricReportView({
               </div>
 
               <div style={{ fontSize: 12.5, color: isDark ? 'var(--border-color)' : 'var(--text-secondary)' }}>
-                Estimated Percentile: <strong>{irt?.percentile_rank ?? 50.0}%</strong> • Mastery Status: <strong style={{ color: '#3A8B53' }}>{irt?.ability_label || 'Competent'}</strong>
+                Estimated Percentile: <strong>{irt?.percentile_rank ?? 50.0}%</strong> • Mastery Status: <strong style={{ color: '#1E7A4C' }}>{irt?.ability_label || 'Competent'}</strong>
               </div>
 
               <div
@@ -1446,7 +1446,7 @@ export function PsychometricReportView({
                   padding: '9px 14px',
                   borderRadius: 'var(--radius)',
                   backgroundColor: isDark ? 'rgba(16,185,129,0.08)' : 'rgba(16,185,129,0.04)',
-                  borderLeft: '3px solid #3A8B53',
+                  borderLeft: '3px solid #1E7A4C',
                   border: `1px solid ${isDark ? 'rgba(16,185,129,0.2)' : 'rgba(16,185,129,0.15)'}`,
                   borderLeftWidth: 3,
                   fontSize: 12.5,
@@ -1454,7 +1454,7 @@ export function PsychometricReportView({
                   lineHeight: 1.5,
                 }}
               >
-                <div style={{ fontSize: 11, fontWeight: 800, color: '#3A8B53', textTransform: 'uppercase', marginBottom: 2 }}>
+                <div style={{ fontSize: 11, fontWeight: 800, color: '#1E7A4C', textTransform: 'uppercase', marginBottom: 2 }}>
                   💡 Mentor's Diagnostic Context
                 </div>
                 {aiInsights.knowledge_depth_insight || 'Measures underlying conceptual strength independently of question difficulty variations.'}
@@ -1468,7 +1468,7 @@ export function PsychometricReportView({
                 ...cardStyle,
                 width: '100%',
                 padding: '16px 20px',
-                borderLeft: '5px solid #F2B623',
+                borderLeft: '5px solid #F2B84B',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 10,
@@ -1481,7 +1481,7 @@ export function PsychometricReportView({
                     style={{
                       fontSize: 11,
                       fontWeight: 900,
-                      color: '#F2B623',
+                      color: '#F2B84B',
                       backgroundColor: isDark ? 'rgba(245,158,11,0.15)' : '#fefce8',
                       padding: '3px 8px',
                       borderRadius: 'var(--radius)',
@@ -1499,7 +1499,7 @@ export function PsychometricReportView({
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: '#F2B623' }}>
+                  <div style={{ fontSize: 24, fontWeight: 900, color: '#F2B84B' }}>
                     {(() => {
                       const val = gti?.aggregate !== undefined ? gti.aggregate : gti?.aggregate_gti !== undefined ? gti.aggregate_gti : 0.15;
                       return `${(val * 100).toFixed(1)}% Guess Rate`;
@@ -1535,7 +1535,7 @@ export function PsychometricReportView({
                   padding: '9px 14px',
                   borderRadius: 'var(--radius)',
                   backgroundColor: isDark ? 'rgba(245,158,11,0.08)' : 'rgba(245,158,11,0.04)',
-                  borderLeft: '3px solid #F2B623',
+                  borderLeft: '3px solid #F2B84B',
                   border: `1px solid ${isDark ? 'rgba(245,158,11,0.2)' : 'rgba(245,158,11,0.15)'}`,
                   borderLeftWidth: 3,
                   fontSize: 12.5,
@@ -1543,7 +1543,7 @@ export function PsychometricReportView({
                   lineHeight: 1.5,
                 }}
               >
-                <div style={{ fontSize: 11, fontWeight: 800, color: '#F2B623', textTransform: 'uppercase', marginBottom: 2 }}>
+                <div style={{ fontSize: 11, fontWeight: 800, color: '#F2B84B', textTransform: 'uppercase', marginBottom: 2 }}>
                   💡 Mentor's Diagnostic Context
                 </div>
                 {aiInsights.guessing_and_confidence_insight || gti?.recommendation || 'Differentiates educated 50:50 eliminations from blind impulsive guesses under time pressure.'}
@@ -1858,7 +1858,7 @@ export function PsychometricReportView({
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{ fontSize: 24, fontWeight: 900, color: netImpact >= 0 ? '#3A8B53' : 'var(--primary-red)' }}>
+                        <div style={{ fontSize: 24, fontWeight: 900, color: netImpact >= 0 ? '#1E7A4C' : 'var(--primary-red)' }}>
                           {netImpact >= 0 ? `+${netImpact}` : netImpact} Marks <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Net Impact</span>
                         </div>
                         <span
@@ -1868,7 +1868,7 @@ export function PsychometricReportView({
                             padding: '3px 10px',
                             borderRadius: 'var(--radius)',
                             backgroundColor: netImpact >= 0 ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)',
-                            color: netImpact >= 0 ? '#3A8B53' : '#f43f5e',
+                            color: netImpact >= 0 ? '#1E7A4C' : '#f43f5e',
                             border: `1px solid ${netImpact >= 0 ? 'rgba(16,185,129,0.3)' : 'rgba(244,63,94,0.3)'}`,
                           }}
                         >
@@ -1878,7 +1878,7 @@ export function PsychometricReportView({
                     </div>
 
                     <div style={{ fontSize: 12.5, color: isDark ? 'var(--border-color)' : 'var(--text-secondary)' }}>
-                      Changed: <strong>{totalSwitches} questions</strong> (Right→Wrong: <strong style={{ color: 'var(--primary-red)' }}>{negSwitches}</strong>, Wrong→Right: <strong style={{ color: '#3A8B53' }}>{posSwitches}</strong>, Wrong→Wrong: <strong style={{ color: '#F2B623' }}>{wrongToWrong}</strong>)
+                      Changed: <strong>{totalSwitches} questions</strong> (Right→Wrong: <strong style={{ color: 'var(--primary-red)' }}>{negSwitches}</strong>, Wrong→Right: <strong style={{ color: '#1E7A4C' }}>{posSwitches}</strong>, Wrong→Wrong: <strong style={{ color: '#F2B84B' }}>{wrongToWrong}</strong>)
                     </div>
 
                     <div
@@ -2073,7 +2073,7 @@ export function PsychometricReportView({
 
                 return (
                   <>
-                    <div style={{ fontSize: 14, fontWeight: 800, color: weakSpotsList.length > 0 ? 'var(--primary-red)' : '#3A8B53' }}>
+                    <div style={{ fontSize: 14, fontWeight: 800, color: weakSpotsList.length > 0 ? 'var(--primary-red)' : '#1E7A4C' }}>
                       {urgentLabel}
                     </div>
 
@@ -2144,7 +2144,7 @@ export function PsychometricReportView({
                       />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
                       <Area type="monotone" dataKey="time_taken" name="Time Spent (s)" stroke="var(--primary-red)" fill="rgba(var(--primary-red-rgb), 0.2)" strokeWidth={2} />
-                      <Line type="monotone" dataKey="target_pace" name="Target Pace (60s)" stroke="#F2B623" strokeDasharray="4 4" strokeWidth={2} />
+                      <Line type="monotone" dataKey="target_pace" name="Target Pace (60s)" stroke="#F2B84B" strokeDasharray="4 4" strokeWidth={2} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -2276,8 +2276,8 @@ export function PsychometricReportView({
               ...cardStyle,
               gridColumn: '1 / -1',
               background: isDark
-                ? 'linear-gradient(135deg, #131d36 0%, #172033 100%)'
-                : 'linear-gradient(135deg, #f8fafc 0%, #F8FAFC 100%)',
+                ? 'linear-gradient(135deg, #131d36 0%, #10222C 100%)'
+                : 'linear-gradient(135deg, #F6F9FA 0%, #F6F9FA 100%)',
               border: '1px solid rgba(var(--primary-red-rgb), 0.3)',
               padding: 24,
             }}
@@ -2439,7 +2439,7 @@ export function PsychometricReportView({
                     style={{
                       fontSize: 13,
                       fontWeight: 800,
-                      color: '#3A8B53',
+                      color: '#1E7A4C',
                       marginBottom: 10,
                       display: 'flex',
                       alignItems: 'center',
@@ -2563,7 +2563,7 @@ export function PsychometricReportView({
                     style={{
                       fontSize: 13,
                       fontWeight: 800,
-                      color: '#F2B623',
+                      color: '#F2B84B',
                       marginBottom: 6,
                       display: 'flex',
                       alignItems: 'center',
@@ -2596,7 +2596,7 @@ export function PsychometricReportView({
                     borderLeft: '4px solid var(--primary-red)',
                     fontSize: 12.5,
                     fontStyle: 'italic',
-                    color: isDark ? '#93c5fd' : '#A4161A',
+                    color: isDark ? '#93c5fd' : '#155C56',
                     lineHeight: 1.5,
                   }}
                 >
@@ -2618,7 +2618,7 @@ export function PsychometricReportView({
             border: '1px solid rgba(var(--primary-red-rgb), 0.3)',
             background: isDark
               ? 'linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.95) 100%)'
-              : 'linear-gradient(135deg, #f8fafc 0%, #ffffff 100%)',
+              : 'linear-gradient(135deg, #F6F9FA 0%, #ffffff 100%)',
           }}
         >
           {(() => {
@@ -2725,7 +2725,7 @@ export function PsychometricReportView({
                           padding: '6px 14px',
                           borderRadius: 'var(--radius)',
                           backgroundColor: 'rgba(16,185,129,0.15)',
-                          color: '#3A8B53',
+                          color: '#1E7A4C',
                           fontSize: 12,
                           fontWeight: 800,
                         }}
@@ -2898,7 +2898,7 @@ export function PsychometricReportView({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <TrendingUp size={22} color="#3A8B53" />
+              <TrendingUp size={22} color="#1E7A4C" />
               <div style={{ fontSize: 13.5, color: isDark ? '#6ee7b7' : '#065f46' }}>
                 <strong>Cumulative Longitudinal Skill Baseline:</strong> Tracks multi-test evolution across all 12 matrices with mode-weighted calibration across Full Mocks, Practice Tests, and Guest Trials.
               </div>
@@ -2985,7 +2985,7 @@ export function PsychometricReportView({
                 <div style={cardStyle}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--primary-red)' }}>Exam Preparedness (ICRS)</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.icrs_delta >= 0 ? '#3A8B53' : 'var(--primary-red)' }}>
+                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.icrs_delta >= 0 ? '#1E7A4C' : 'var(--primary-red)' }}>
                       {deltas.icrs_delta >= 0 ? `+${deltas.icrs_delta}` : `${deltas.icrs_delta}`} Δ
                     </span>
                   </div>
@@ -3003,8 +3003,8 @@ export function PsychometricReportView({
                 {/* Competency 2: Conceptual Mastery */}
                 <div style={cardStyle}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <span style={{ fontSize: 13, fontWeight: 800, color: '#3A8B53' }}>Concept Mastery (IRT Ability)</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.irt_theta_delta >= 0 ? '#3A8B53' : 'var(--primary-red)' }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: '#1E7A4C' }}>Concept Mastery (IRT Ability)</span>
+                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.irt_theta_delta >= 0 ? '#1E7A4C' : 'var(--primary-red)' }}>
                       {deltas.irt_theta_delta >= 0 ? `+${deltas.irt_theta_delta}` : `${deltas.irt_theta_delta}`} Δ
                     </span>
                   </div>
@@ -3015,15 +3015,15 @@ export function PsychometricReportView({
                     Percentile: <strong>Top {Math.max(1, Math.round(100 - (50 + dispIrt * 22)))}% Competency</strong>
                   </div>
                   <div style={{ width: '100%', height: 6, backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'var(--border-color)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
-                    <div style={{ width: `${Math.min(100, Math.max(10, 50 + dispIrt * 22))}%`, height: '100%', backgroundColor: '#3A8B53', borderRadius: 'var(--radius)' }} />
+                    <div style={{ width: `${Math.min(100, Math.max(10, 50 + dispIrt * 22))}%`, height: '100%', backgroundColor: '#1E7A4C', borderRadius: 'var(--radius)' }} />
                   </div>
                 </div>
 
                 {/* Competency 3: Guessing Discipline */}
                 <div style={cardStyle}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <span style={{ fontSize: 13, fontWeight: 800, color: '#F2B623' }}>Guessing Control (GTI)</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.gti_delta <= 0 ? '#3A8B53' : 'var(--primary-red)' }}>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: '#F2B84B' }}>Guessing Control (GTI)</span>
+                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.gti_delta <= 0 ? '#1E7A4C' : 'var(--primary-red)' }}>
                       {deltas.gti_delta <= 0 ? `${(deltas.gti_delta * 100).toFixed(1)}% (Safer)` : `+${(deltas.gti_delta * 100).toFixed(1)}%`}
                     </span>
                   </div>
@@ -3034,7 +3034,7 @@ export function PsychometricReportView({
                     Classification: <strong>{dispGti <= 0.22 ? 'Controlled Calculated Risk' : 'Impulsive Guesswork'}</strong>
                   </div>
                   <div style={{ width: '100%', height: 6, backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'var(--border-color)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
-                    <div style={{ width: `${Math.min(100, Number(dispGti) * 100)}%`, height: '100%', backgroundColor: '#F2B623', borderRadius: 'var(--radius)' }} />
+                    <div style={{ width: `${Math.min(100, Number(dispGti) * 100)}%`, height: '100%', backgroundColor: '#F2B84B', borderRadius: 'var(--radius)' }} />
                   </div>
                 </div>
 
@@ -3042,7 +3042,7 @@ export function PsychometricReportView({
                 <div style={cardStyle}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <span style={{ fontSize: 13, fontWeight: 800, color: '#8b5cf6' }}>Elimination Precision (OEEI)</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.oeei_delta >= 0 ? '#3A8B53' : 'var(--primary-red)' }}>
+                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.oeei_delta >= 0 ? '#1E7A4C' : 'var(--primary-red)' }}>
                       {deltas.oeei_delta >= 0 ? `+${(deltas.oeei_delta * 100).toFixed(1)}%` : `${(deltas.oeei_delta * 100).toFixed(1)}%`}
                     </span>
                   </div>
@@ -3061,7 +3061,7 @@ export function PsychometricReportView({
                 <div style={cardStyle}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <span style={{ fontSize: 13, fontWeight: 800, color: '#06b6d4' }}>Exam Stamina (SATOI)</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.satoi_delta >= 0 ? '#3A8B53' : 'var(--primary-red)' }}>
+                    <span style={{ fontSize: 12, fontWeight: 800, color: deltas.satoi_delta >= 0 ? '#1E7A4C' : 'var(--primary-red)' }}>
                       {deltas.satoi_delta >= 0 ? `+${deltas.satoi_delta}` : `${deltas.satoi_delta}`} Δ
                     </span>
                   </div>
@@ -3102,7 +3102,7 @@ export function PsychometricReportView({
               </div>
               <div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Longitudinal Competency Band</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#3A8B53' }}>
+                <div style={{ fontSize: 22, fontWeight: 800, color: '#1E7A4C' }}>
                   {(userProfile.cumulative_icrs_score ?? (userProfile as any).cumulative_icrs ?? 0) >= 70
                     ? 'Prelims Ready Benchmark'
                     : (userProfile.cumulative_icrs_score ?? (userProfile as any).cumulative_icrs ?? 0) >= 50
@@ -3149,7 +3149,7 @@ export function PsychometricReportView({
                         />
                         <Legend wrapperStyle={{ fontSize: 12 }} />
                         <Bar yAxisId="left" dataKey="total_score" name="Total Score" fill="var(--primary-red)" radius={[6, 6, 0, 0]} />
-                        <Line yAxisId="right" type="monotone" dataKey="accuracy_percentage" name="Accuracy %" stroke="#3A8B53" strokeWidth={3} dot={{ r: 4 }} />
+                        <Line yAxisId="right" type="monotone" dataKey="accuracy_percentage" name="Accuracy %" stroke="#1E7A4C" strokeWidth={3} dot={{ r: 4 }} />
                       </ComposedChart>
                     </ResponsiveContainer>
                   </div>
@@ -3222,8 +3222,8 @@ export function PsychometricReportView({
                           }}
                         />
                         <Legend wrapperStyle={{ fontSize: 12 }} />
-                        <Bar dataKey="oeei_pct" name="Elimination Precision (OEEI %)" fill="#3A8B53" radius={[6, 6, 0, 0]} />
-                        <Bar dataKey="gti_pct" name="Guessing Risk (GTI %)" fill="#F2B623" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="oeei_pct" name="Elimination Precision (OEEI %)" fill="#1E7A4C" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="gti_pct" name="Guessing Risk (GTI %)" fill="#F2B84B" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -3311,13 +3311,13 @@ export function PsychometricReportView({
                               <td style={{ padding: '10px 12px', fontWeight: 800 }}>
                                 {item.total_score} <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>/ {item.max_possible_score}</span>
                               </td>
-                              <td style={{ padding: '10px 12px', fontWeight: 700, color: item.accuracy_percentage >= 65 ? '#3A8B53' : item.accuracy_percentage >= 50 ? '#F2B623' : 'var(--primary-red)' }}>
+                              <td style={{ padding: '10px 12px', fontWeight: 700, color: item.accuracy_percentage >= 65 ? '#1E7A4C' : item.accuracy_percentage >= 50 ? '#F2B84B' : 'var(--primary-red)' }}>
                                 {item.accuracy_percentage}%
                               </td>
                               <td style={{ padding: '10px 12px', fontWeight: 800, color: '#8b5cf6' }}>{item.icrs_score}/100</td>
                               <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--primary-red)' }}>+{Number(item.irt_theta).toFixed(2)} θ</td>
-                              <td style={{ padding: '10px 12px', color: item.gti_score <= 0.22 ? '#3A8B53' : '#F2B623' }}>{(item.gti_score * 100).toFixed(1)}%</td>
-                              <td style={{ padding: '10px 12px', color: item.oeei_score >= 0.70 ? '#3A8B53' : '#8b5cf6' }}>{(item.oeei_score * 100).toFixed(1)}%</td>
+                              <td style={{ padding: '10px 12px', color: item.gti_score <= 0.22 ? '#1E7A4C' : '#F2B84B' }}>{(item.gti_score * 100).toFixed(1)}%</td>
+                              <td style={{ padding: '10px 12px', color: item.oeei_score >= 0.70 ? '#1E7A4C' : '#8b5cf6' }}>{(item.oeei_score * 100).toFixed(1)}%</td>
                               <td style={{ padding: '10px 12px', color: '#06b6d4' }}>{item.satoi_score}/100</td>
                               <td style={{ padding: '10px 12px' }}>
                                 <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 'var(--radius)', backgroundColor: 'rgba(var(--primary-red-rgb), 0.1)', color: 'var(--primary-red)' }}>
@@ -3556,7 +3556,7 @@ export function PsychometricReportView({
                         : null);
 
                     const cardBorderColor = state.isCorr
-                      ? '#3A8B53'
+                      ? '#1E7A4C'
                       : state.isInc
                         ? 'var(--primary-red)'
                         : 'var(--text-disabled)';
@@ -3638,7 +3638,7 @@ export function PsychometricReportView({
                                     ? 'rgba(var(--primary-red-rgb), 0.15)'
                                     : 'rgba(148,163,184,0.15)',
                                 color: state.isCorr
-                                  ? '#3A8B53'
+                                  ? '#1E7A4C'
                                   : state.isInc
                                     ? 'var(--primary-red)'
                                     : 'var(--text-disabled)',
@@ -3733,7 +3733,7 @@ export function PsychometricReportView({
                                           <span style={{ padding: '2px 8px', borderRadius: 'var(--radius)', fontSize: 11, fontWeight: 800, backgroundColor: 'var(--bg-hover)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}>
                                             You said: {label}
                                           </span>
-                                          <span style={{ fontSize: 11.5, fontWeight: 700, color: good ? '#3A8B53' : bad ? 'var(--primary-red)' : 'var(--text-muted)' }}>
+                                          <span style={{ fontSize: 11.5, fontWeight: 700, color: good ? '#1E7A4C' : bad ? 'var(--primary-red)' : 'var(--text-muted)' }}>
                                             {verdict}
                                           </span>
                                         </>
@@ -3769,7 +3769,7 @@ export function PsychometricReportView({
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                                 <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>🧠 FSRS Concept Memory</span>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                                  <span style={{ padding: '2px 8px', borderRadius: 'var(--radius)', fontSize: 11, fontWeight: 800, backgroundColor: 'rgba(16,185,129,0.15)', color: '#3A8B53', border: '1px solid rgba(16,185,129,0.35)' }}>
+                                  <span style={{ padding: '2px 8px', borderRadius: 'var(--radius)', fontSize: 11, fontWeight: 800, backgroundColor: 'rgba(16,185,129,0.15)', color: '#1E7A4C', border: '1px solid rgba(16,185,129,0.35)' }}>
                                     {q.fsrs_retention_pct || 75}% Retention
                                   </span>
                                   <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-muted)' }}>
@@ -3801,7 +3801,7 @@ export function PsychometricReportView({
                                               : isDark
                                                 ? 'rgba(255,255,255,0.06)'
                                                 : 'var(--border-color)',
-                                          color: isPositive ? '#3A8B53' : isNegative ? 'var(--primary-red)' : 'var(--text-muted)',
+                                          color: isPositive ? '#1E7A4C' : isNegative ? 'var(--primary-red)' : 'var(--text-muted)',
                                           border: isPositive
                                             ? '1px solid rgba(16,185,129,0.35)'
                                             : isNegative
@@ -3905,13 +3905,13 @@ export function PsychometricReportView({
                                   let optBorder = isDark ? 'rgba(255,255,255,0.06)' : 'var(--border-color)';
                                   let optBg = isDark ? 'rgba(255,255,255,0.02)' : 'var(--bg-subtle)';
                                   if (isSelected && isOptCorrect) {
-                                    optBorder = '#3A8B53';
+                                    optBorder = '#1E7A4C';
                                     optBg = isDark ? 'rgba(16,185,129,0.12)' : '#ecfdf5';
                                   } else if (isSelected && !isOptCorrect) {
                                     optBorder = 'var(--primary-red)';
                                     optBg = isDark ? 'rgba(var(--primary-red-rgb), 0.12)' : '#fef2f2';
                                   } else if (isOptCorrect) {
-                                    optBorder = '#3A8B53';
+                                    optBorder = '#1E7A4C';
                                     optBg = isDark ? 'rgba(16,185,129,0.08)' : '#f0fdf4';
                                   }
 
@@ -3948,7 +3948,7 @@ export function PsychometricReportView({
                                             style={{
                                               fontWeight: 800,
                                               color: isOptCorrect
-                                                ? '#3A8B53'
+                                                ? '#1E7A4C'
                                                 : isSelected
                                                   ? 'var(--primary-red)'
                                                   : 'var(--text-muted)',
@@ -3981,7 +3981,7 @@ export function PsychometricReportView({
                                                 fontWeight: 800,
                                                 padding: '2px 8px',
                                                 borderRadius: 'var(--radius)',
-                                                backgroundColor: isOptCorrect ? '#3A8B53' : 'var(--primary-red)',
+                                                backgroundColor: isOptCorrect ? '#1E7A4C' : 'var(--primary-red)',
                                                 color: 'var(--bg-card)',
                                               }}
                                             >
@@ -3995,7 +3995,7 @@ export function PsychometricReportView({
                                                 fontWeight: 800,
                                                 padding: '2px 8px',
                                                 borderRadius: 'var(--radius)',
-                                                backgroundColor: '#3A8B53',
+                                                backgroundColor: '#1E7A4C',
                                                 color: 'var(--bg-card)',
                                               }}
                                             >
@@ -4018,7 +4018,7 @@ export function PsychometricReportView({
                                               : isSelected
                                                 ? (isDark ? 'var(--primary-red-border)' : '#991b1b')
                                                 : 'var(--text-muted)',
-                                            borderLeft: `2px solid ${isOptCorrect ? '#3A8B53' : isSelected ? 'var(--primary-red)' : (isDark ? 'var(--text-secondary)' : 'var(--border-color)')}`,
+                                            borderLeft: `2px solid ${isOptCorrect ? '#1E7A4C' : isSelected ? 'var(--primary-red)' : (isDark ? 'var(--text-secondary)' : 'var(--border-color)')}`,
                                           }}
                                         >
                                           <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -4126,10 +4126,10 @@ export function PsychometricReportView({
                                                 backgroundColor: isCorrectOpt
                                                   ? (isDark ? 'rgba(16,185,129,0.1)' : '#f0fdf4')
                                                   : (isDark ? 'rgba(255,255,255,0.03)' : '#fef2f2'),
-                                                border: `1px solid ${isCorrectOpt ? '#3A8B53' : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(var(--primary-red-rgb), 0.2)')}`,
+                                                border: `1px solid ${isCorrectOpt ? '#1E7A4C' : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(var(--primary-red-rgb), 0.2)')}`,
                                               }}
                                             >
-                                              <div style={{ fontWeight: 700, fontSize: 12.5, color: isCorrectOpt ? '#3A8B53' : 'var(--primary-red)', marginBottom: 2 }}>
+                                              <div style={{ fontWeight: 700, fontSize: 12.5, color: isCorrectOpt ? '#1E7A4C' : 'var(--primary-red)', marginBottom: 2 }}>
                                                 Option {optLabel}: {isCorrectOpt ? '🟢 Correct Answer' : '🔴 Incorrect Distractor Trap'}
                                               </div>
                                               <div style={{ fontSize: 12, color: isDark ? 'var(--border-color)' : 'var(--text-secondary)' }}>
@@ -4451,15 +4451,15 @@ export function PsychometricReportView({
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
                 <span style={{ fontWeight: 700, color: 'var(--text-muted)' }}>Mastery Zones:</span>
-                <span style={{ color: '#3A8B53', fontWeight: 700 }}>🟢 Mastered (≥85%)</span>
+                <span style={{ color: '#1E7A4C', fontWeight: 700 }}>🟢 Mastered (≥85%)</span>
                 <span style={{ color: 'var(--primary-red)', fontWeight: 700 }}>🔵 Strong (70–84%)</span>
-                <span style={{ color: '#F2B623', fontWeight: 700 }}>🟡 Competent (50–69%)</span>
-                <span style={{ color: '#F47B35', fontWeight: 700 }}>🟠 Needs Practice (30–49%)</span>
+                <span style={{ color: '#F2B84B', fontWeight: 700 }}>🟡 Competent (50–69%)</span>
+                <span style={{ color: '#F2B84B', fontWeight: 700 }}>🟠 Needs Practice (30–49%)</span>
                 <span style={{ color: 'var(--primary-red)', fontWeight: 700 }}>🔴 Critical Gap (&lt;30%)</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span style={{ fontWeight: 700, color: 'var(--text-muted)' }}>Pacing:</span>
-                <span style={{ color: '#3A8B53', fontWeight: 700 }}>⚡ Optimal (0.7x–1.35x)</span>
+                <span style={{ color: '#1E7A4C', fontWeight: 700 }}>⚡ Optimal (0.7x–1.35x)</span>
                 <span style={{ color: 'var(--primary-red)', fontWeight: 700 }}>⏳ Bottleneck (&gt;1.35x)</span>
                 <span style={{ color: '#8b5cf6', fontWeight: 700 }}>💨 Rapid (&lt;0.7x)</span>
               </div>

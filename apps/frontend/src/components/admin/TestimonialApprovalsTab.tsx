@@ -47,7 +47,7 @@ export function TestimonialApprovalsTab({
         borderRadius: 'var(--radius)',
         padding: 32,
         boxShadow: '0 12px 36px -10px rgba(15, 29, 56, 0.08)',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'Manrope, Mukta, sans-serif',
       }}
     >
       {/* Header */}
@@ -65,7 +65,7 @@ export function TestimonialApprovalsTab({
                   padding: '3px 10px',
                   borderRadius: 'var(--radius)',
                   background: 'rgba(249, 115, 22, 0.12)',
-                  color: '#F47B35',
+                  color: '#F2B84B',
                   border: '1px solid rgba(249, 115, 22, 0.25)',
                 }}
               >
@@ -151,8 +151,8 @@ export function TestimonialApprovalsTab({
             fontWeight: 700,
             cursor: 'pointer',
             background: statusFilter === 'APPROVED' ? 'rgba(16, 185, 129, 0.2)' : 'var(--bg-body)',
-            color: statusFilter === 'APPROVED' ? '#3A8B53' : 'var(--text-main)',
-            border: `1px solid ${statusFilter === 'APPROVED' ? '#3A8B53' : 'var(--border-color)'}`,
+            color: statusFilter === 'APPROVED' ? '#1E7A4C' : 'var(--text-main)',
+            border: `1px solid ${statusFilter === 'APPROVED' ? '#1E7A4C' : 'var(--border-color)'}`,
             display: 'flex',
             alignItems: 'center',
             gap: 6,
@@ -209,7 +209,7 @@ export function TestimonialApprovalsTab({
               outline: 'none',
               fontSize: 13.5,
               color: 'var(--text-main)',
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: 'Manrope, Mukta, sans-serif',
               width: '100%',
             }}
           />
@@ -272,8 +272,8 @@ export function TestimonialApprovalsTab({
                         <Star
                           key={i}
                           size={15}
-                          fill={i < t.rating ? '#F2B623' : 'transparent'}
-                          color={i < t.rating ? '#F2B623' : 'var(--text-muted)'}
+                          fill={i < t.rating ? '#F2B84B' : 'transparent'}
+                          color={i < t.rating ? '#F2B84B' : 'var(--text-muted)'}
                         />
                       ))}
                     </div>
@@ -284,7 +284,7 @@ export function TestimonialApprovalsTab({
                         fontWeight: 800,
                         padding: '4px 10px',
                         borderRadius: 'var(--radius)',
-                        color: isPending ? '#ea580c' : isApproved ? '#3A8B53' : '#dc2626',
+                        color: isPending ? '#ea580c' : isApproved ? '#1E7A4C' : '#dc2626',
                         background: isPending
                           ? 'rgba(249, 115, 22, 0.12)'
                           : isApproved
@@ -379,7 +379,7 @@ export function TestimonialApprovalsTab({
                           fontWeight: 700,
                           borderRadius: 'var(--radius)',
                           border: 'none',
-                          background: '#3A8B53',
+                          background: '#1E7A4C',
                           color: 'var(--bg-card)',
                           cursor: isProcessing ? 'not-allowed' : 'pointer',
                           display: 'flex',

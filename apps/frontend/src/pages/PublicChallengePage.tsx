@@ -78,7 +78,7 @@ export function PublicChallengePage() {
                   data-testid="invite-only-note"
                   style={{
                     display: 'flex', alignItems: 'flex-start', gap: 8, textAlign: 'left', margin: '0 0 20px',
-                    padding: '12px 14px', borderRadius: 10, backgroundColor: '#F1F5F9', color: '#334155', fontSize: 13.5, lineHeight: 1.5,
+                    padding: '12px 14px', borderRadius: 10, backgroundColor: '#EEF3F5', color: '#3E5260', fontSize: 13.5, lineHeight: 1.5,
                   }}
                 >
                   <Lock size={16} style={{ flexShrink: 0, marginTop: 2 }} />

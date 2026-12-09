@@ -57,7 +57,7 @@ export function TeacherRewardsView() {
         borderRadius: 'var(--radius)',
         padding: isMobile ? '20px 16px' : 32,
         boxShadow: '0 12px 36px -10px rgba(15, 29, 56, 0.08)',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'Manrope, Mukta, sans-serif',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
@@ -99,7 +99,7 @@ export function TeacherRewardsView() {
             fontSize: 13.5,
             fontWeight: 600,
             background: toast.isError ? 'rgba(var(--primary-red-rgb), 0.12)' : 'rgba(16, 185, 129, 0.12)',
-            color: toast.isError ? 'var(--primary-red)' : '#3A8B53',
+            color: toast.isError ? 'var(--primary-red)' : '#1E7A4C',
             border: `1px solid ${toast.isError ? 'rgba(var(--primary-red-rgb), 0.3)' : 'rgba(16,185,129,0.3)'}`,
           }}
         >
@@ -156,7 +156,7 @@ export function TeacherRewardsView() {
                 <tr key={t.teacher_id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <td style={{ padding: '18px 20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      {idx === 0 && <Trophy size={15} color="#F47B35" />}
+                      {idx === 0 && <Trophy size={15} color="#F2B84B" />}
                       <div>
                         <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: 14.5 }}>{t.full_name}</div>
                         <div style={{ fontSize: 12.5, color: 'var(--primary-red)', fontWeight: 600, marginTop: 2 }}>{t.email}</div>
@@ -171,7 +171,7 @@ export function TeacherRewardsView() {
                       style={{
                         fontSize: 13,
                         fontWeight: 800,
-                        color: '#F47B35',
+                        color: '#F2B84B',
                       }}
                     >
                       {t.total_review_points} pts
@@ -185,9 +185,9 @@ export function TeacherRewardsView() {
                         fontSize: 12.5,
                         fontWeight: 700,
                         borderRadius: 'var(--radius)',
-                        border: '1px solid #3A8B53',
+                        border: '1px solid #1E7A4C',
                         background: 'rgba(16, 185, 129, 0.1)',
-                        color: '#3A8B53',
+                        color: '#1E7A4C',
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -280,7 +280,7 @@ function GrantRewardModal({
                 border: '1px solid var(--border-color)',
                 background: 'var(--bg-body)',
                 color: 'var(--text-main)',
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: 'Manrope, Mukta, sans-serif',
                 boxSizing: 'border-box',
               }}
             />
@@ -302,7 +302,7 @@ function GrantRewardModal({
                 border: '1px solid var(--border-color)',
                 background: 'var(--bg-body)',
                 color: 'var(--text-main)',
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: 'Manrope, Mukta, sans-serif',
                 resize: 'vertical',
                 boxSizing: 'border-box',
               }}
@@ -326,7 +326,7 @@ function GrantRewardModal({
                 border: '1px solid var(--border-color)',
                 background: 'var(--bg-body)',
                 color: 'var(--text-main)',
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: 'Manrope, Mukta, sans-serif',
                 boxSizing: 'border-box',
               }}
             />
@@ -341,8 +341,8 @@ function GrantRewardModal({
               fontSize: 13.5,
               fontWeight: 700,
               borderRadius: 'var(--radius)',
-              border: '1px solid #3A8B53',
-              background: !title.trim() || submitting ? 'rgba(16,185,129,0.3)' : '#3A8B53',
+              border: '1px solid #1E7A4C',
+              background: !title.trim() || submitting ? 'rgba(16,185,129,0.3)' : '#1E7A4C',
               color: 'var(--bg-card)',
               cursor: !title.trim() || submitting ? 'not-allowed' : 'pointer',
             }}

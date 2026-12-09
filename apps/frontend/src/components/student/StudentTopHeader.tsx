@@ -273,8 +273,8 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
           }}
         >
           <img
-            src="/logo.jpeg"
-            alt="ExamPlanner"
+            src="/logo.svg"
+            alt="Uttirna"
             style={{
               width: 28,
               height: 28,
@@ -284,8 +284,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
           />
           {!isMobile && (
             <div style={{ lineHeight: 1.15, display: 'flex', alignItems: 'center' }}>
-              <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--bg-card)', fontFamily: 'Inter, sans-serif' }}>Exam</span>
-              <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--primary-red)', fontFamily: 'Inter, sans-serif' }}>Planner</span>
+              <span style={{ fontSize: 17, fontWeight: 800, letterSpacing: '0.01em', color: '#FFFFFF', fontFamily: 'Manrope, Mukta, sans-serif' }}>uttirna</span>
             </div>
           )}
         </a>
@@ -392,15 +391,15 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                 }),
                 backgroundColor: 'var(--bg-card)',
                 borderRadius: 'var(--radius)',
-                border: '1px solid #E2E8F0',
-                boxShadow: '0 12px 32px rgba(17, 17, 17, 0.12)',
+                border: '1px solid #DCE5EA',
+                boxShadow: '0 12px 32px rgba(16, 34, 44, 0.12)',
                 padding: 16,
                 zIndex: 200
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 10, borderBottom: '1px solid #F1F5F9', marginBottom: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 10, borderBottom: '1px solid #EEF3F5', marginBottom: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: '#111111' }}>Notifications</span>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: '#10222C' }}>Notifications</span>
                   {notifications.length > 0 && !isClearingNotifications && (
                     <span style={{ fontSize: 10.5, fontWeight: 700, padding: '1px 6px', backgroundColor: 'var(--primary-red-bg)', color: 'var(--primary-red)', borderRadius: 10 }}>
                       {notifications.length}
@@ -451,7 +450,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                       <CheckCheck size={22} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: '#111111' }}>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: '#10222C' }}>
                         You are all checked up!
                       </span>
                       <span style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: 220, margin: '0 auto', lineHeight: 1.4 }}>
@@ -473,9 +472,9 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                           borderRadius: 6,
                           backgroundColor: 'var(--bg-subtle)',
                           borderLeft: '3px solid var(--primary-red)',
-                          borderTop: '1px solid #F1F5F9',
-                          borderRight: '1px solid #F1F5F9',
-                          borderBottom: '1px solid #F1F5F9',
+                          borderTop: '1px solid #EEF3F5',
+                          borderRight: '1px solid #EEF3F5',
+                          borderBottom: '1px solid #EEF3F5',
                           cursor: (isClearingNotifications || isRemoving) ? 'default' : 'pointer',
                           transition: 'background 0.15s ease',
                           minHeight: 44,
@@ -483,7 +482,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                           position: 'relative',
                         }}
                       >
-                        <div style={{ fontSize: 13, fontWeight: 700, color: '#111111', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: '#10222C', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                           <span style={{ flex: 1, paddingRight: 4 }}>{n.title}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                             <button
@@ -492,7 +491,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                               disabled={isRemoving || isClearingNotifications}
                               style={{
                                 background: 'rgba(0, 0, 0, 0.04)',
-                                border: '1px solid #E2E8F0',
+                                border: '1px solid #DCE5EA',
                                 color: 'var(--text-secondary)',
                                 fontSize: 11,
                                 fontWeight: 500,
@@ -530,7 +529,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
               </div>
 
               {/* View all announcements footer link */}
-              <div style={{ paddingTop: 10, marginTop: 6, borderTop: '1px solid #F1F5F9' }}>
+              <div style={{ paddingTop: 10, marginTop: 6, borderTop: '1px solid #EEF3F5' }}>
                 <button
                   onClick={() => { setShowNotifications(false); navigate('/notifications'); }}
                   style={{
@@ -584,13 +583,13 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                 }),
                 backgroundColor: 'var(--bg-card)',
                 borderRadius: 'var(--radius)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 boxShadow: '0 12px 32px rgba(15, 23, 42, 0.12)',
                 padding: '8px 0',
                 zIndex: 200
               }}
             >
-              <div style={{ padding: '8px 16px', borderBottom: '1px solid #F1F5F9' }}>
+              <div style={{ padding: '8px 16px', borderBottom: '1px solid #EEF3F5' }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--deep-navy)' }}>{user?.full_name || 'Student Account'}</div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{user?.email || 'student@examplanner.ai'}</div>
               </div>
@@ -607,7 +606,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
               >
                 <MessageSquareWarning size={15} /> Report a problem
               </button>
-              <div style={{ borderTop: '1px solid #F1F5F9', marginTop: 4, paddingTop: 4 }}>
+              <div style={{ borderTop: '1px solid #EEF3F5', marginTop: 4, paddingTop: 4 }}>
                 <button
                   type="button"
                   onClick={async () => {

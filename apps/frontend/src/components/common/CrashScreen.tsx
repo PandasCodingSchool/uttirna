@@ -12,13 +12,13 @@ export function CrashScreen() {
         justifyContent: 'center',
         padding: 16,
         background: '#F7F7F5',
-        fontFamily: 'Inter, sans-serif',
-        color: '#172033',
+        fontFamily: 'Manrope, Mukta, sans-serif',
+        color: '#10222C',
       }}
     >
       <div style={{ maxWidth: 420, textAlign: 'center' }}>
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 8px' }}>Something went wrong</h1>
-        <p style={{ fontSize: 14, color: '#64748B', margin: '0 0 20px', lineHeight: 1.5 }}>
+        <p style={{ fontSize: 14, color: '#5B6E7B', margin: '0 0 20px', lineHeight: 1.5 }}>
           This page hit an error and couldn't load.{monitoringEnabled ? " We've been notified." : ''} Reloading
           usually fixes it; answers you already saved are safe.
         </p>
@@ -26,14 +26,14 @@ export function CrashScreen() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            style={{ padding: '10px 20px', fontSize: 14, fontWeight: 700, borderRadius: 8, border: 'none', background: '#172033', color: '#fff', cursor: 'pointer', minHeight: 44 }}
+            style={{ padding: '10px 20px', fontSize: 14, fontWeight: 700, borderRadius: 8, border: 'none', background: '#10222C', color: '#fff', cursor: 'pointer', minHeight: 44 }}
           >
             Reload page
           </button>
           <button
             type="button"
             onClick={() => { window.location.href = '/dashboard'; }}
-            style={{ padding: '10px 20px', fontSize: 14, fontWeight: 700, borderRadius: 8, border: '1px solid #CBD5E1', background: 'transparent', color: '#172033', cursor: 'pointer', minHeight: 44 }}
+            style={{ padding: '10px 20px', fontSize: 14, fontWeight: 700, borderRadius: 8, border: '1px solid #CBD5E1', background: 'transparent', color: '#10222C', cursor: 'pointer', minHeight: 44 }}
           >
             Go to dashboard
           </button>

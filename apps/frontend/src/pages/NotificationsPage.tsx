@@ -187,7 +187,7 @@ function NotificationDetail({ id, onBack }: { id: number; onBack: () => void }) 
       }}>
         {/* Header banner — dark themed, content-type colour used as accent only */}
         <div style={{
-          background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
+          background: 'linear-gradient(135deg, #0E1A24 0%, #1B2D3A 100%)',
           padding: '28px 28px 24px',
           borderBottom: `3px solid ${cfg.color}`,
           position: 'relative',

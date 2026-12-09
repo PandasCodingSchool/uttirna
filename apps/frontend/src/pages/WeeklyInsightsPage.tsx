@@ -141,7 +141,7 @@ const REPORT_CARD_HEADER_STYLE: React.CSSProperties = {
 const REPORT_ICON_GREEN_STYLE: React.CSSProperties = {
   padding: 8,
   backgroundColor: 'rgba(16, 185, 129, 0.12)',
-  color: '#3A8B53',
+  color: '#1E7A4C',
   borderRadius: 'var(--radius)',
   display: 'flex',
   alignItems: 'center',
@@ -151,7 +151,7 @@ const REPORT_ICON_GREEN_STYLE: React.CSSProperties = {
 const REPORT_ICON_GOLD_STYLE: React.CSSProperties = {
   padding: 8,
   backgroundColor: 'rgba(245, 158, 11, 0.12)',
-  color: '#F2B623',
+  color: '#F2B84B',
   borderRadius: 'var(--radius)',
   display: 'flex',
   alignItems: 'center',
@@ -314,7 +314,7 @@ export function WeeklyInsightsPage() {
             </div>
 
             <div style={metricCardStyle}>
-              <div style={{ ...METRIC_HEADER_STYLE, color: '#3A8B53' }}>
+              <div style={{ ...METRIC_HEADER_STYLE, color: '#1E7A4C' }}>
                 <Target size={20} />
                 <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-muted)' }}>Questions & Accuracy</span>
               </div>
@@ -334,7 +334,7 @@ export function WeeklyInsightsPage() {
             </div>
 
             <div style={metricCardStyle}>
-              <div style={{ ...METRIC_HEADER_STYLE, color: '#F2B623' }}>
+              <div style={{ ...METRIC_HEADER_STYLE, color: '#F2B84B' }}>
                 <Award size={20} />
                 <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-muted)' }}>Primary Focus</span>
               </div>

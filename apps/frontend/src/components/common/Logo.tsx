@@ -5,8 +5,8 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <img
-        src="/logo.jpeg"
-        alt="ExamPlanner Logo"
+        src="/logo.svg"
+        alt="Uttirna Logo"
         style={{
           width: 40,
           height: 40,
@@ -19,12 +19,11 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
           style={{
             fontSize: 18,
             fontWeight: 800,
-            letterSpacing: '-0.3px',
+            letterSpacing: '0',
             lineHeight: 1.1,
           }}
         >
-          <span style={{ color: inverted ? 'var(--bg-card)' : '#111111' }}>Exam</span>
-          <span style={{ color: 'var(--primary-red)' }}>Planner</span>
+          <span style={{ color: inverted ? '#FFFFFF' : 'var(--ink-black)' }}>uttirna</span>
         </div>
       </div>
     </div>

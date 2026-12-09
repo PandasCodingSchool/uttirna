@@ -94,7 +94,7 @@ export function ExamQuestionPalette({
           justifyContent: 'space-between',
           marginBottom: 14,
           paddingBottom: 10,
-          borderBottom: '1px solid #F1F5F9',
+          borderBottom: '1px solid #EEF3F5',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -117,7 +117,7 @@ export function ExamQuestionPalette({
               backgroundColor: 'var(--bg-subtle)',
               padding: '2px 8px',
               borderRadius: 'var(--radius)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
             }}
           >
             {totalCount} {t('questions')}
@@ -239,7 +239,7 @@ export function ExamQuestionPalette({
           gap: 3,
           marginBottom: 14,
           backgroundColor: 'var(--bg-subtle)',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #DCE5EA',
           borderRadius: 'var(--radius)',
           padding: 3,
           boxSizing: 'border-box',
@@ -263,7 +263,7 @@ export function ExamQuestionPalette({
                 borderRadius: 'var(--radius)',
                 border: 'none',
                 backgroundColor: isActive ? '#FFFFFF' : 'transparent',
-                color: isActive ? 'var(--primary-red)' : '#64748B',
+                color: isActive ? 'var(--primary-red)' : '#5B6E7B',
                 fontSize: 11,
                 fontWeight: isActive ? 800 : 600,
                 cursor: 'pointer',
@@ -338,7 +338,7 @@ export function ExamQuestionPalette({
             borderColor = '#FDE68A';
           } else if (status === 'ANSWERED_AND_MARKED') {
             bgColor = 'var(--border-color)';
-            textColor = '#A4161A';
+            textColor = '#155C56';
             borderColor = '#93C5FD';
           }
 
@@ -374,7 +374,7 @@ export function ExamQuestionPalette({
                 transition: 'all 0.15s ease',
                 fontVariantNumeric: 'tabular-nums',
                 boxShadow: isCurrent
-                  ? '0 2px 8px rgba(23, 32, 51, 0.3)'
+                  ? '0 2px 8px rgba(16, 34, 44, 0.3)'
                   : '0 1px 2px rgba(15, 23, 42, 0.02)',
                 boxSizing: 'border-box',
                 padding: 0,
@@ -491,7 +491,7 @@ export function ExamQuestionPalette({
       className="exam-palette-sidebar"
       style={{
         backgroundColor: 'var(--bg-card)',
-        border: '1px solid #E2E8F0',
+        border: '1px solid #DCE5EA',
         borderRadius: 'var(--radius)',
         display: 'flex',
         flexDirection: 'column',

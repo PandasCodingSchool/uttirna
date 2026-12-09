@@ -152,7 +152,7 @@ export function HeaderSearch({ compact = false }: { compact?: boolean }) {
       data-testid="header-search-results"
       style={{
         position: 'absolute', top: compact ? 'calc(100% + 4px)' : 46, left: 0, right: 0,
-        backgroundColor: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid #E2E8F0',
+        backgroundColor: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid #DCE5EA',
         boxShadow: '0 12px 32px rgba(15,23,42,0.14)', padding: 10, zIndex: 210, maxHeight: '70vh', overflowY: 'auto',
       }}
     >
@@ -181,7 +181,7 @@ export function HeaderSearch({ compact = false }: { compact?: boolean }) {
                       {g.icon}
                     </span>
                     <span style={{ minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 13, color: '#172033', fontWeight: 500, lineHeight: 1.4, overflowWrap: 'anywhere' }}>{item.title}</span>
+                      <span style={{ display: 'block', fontSize: 13, color: '#10222C', fontWeight: 500, lineHeight: 1.4, overflowWrap: 'anywhere' }}>{item.title}</span>
                       {g.key === 'questions' && item.type && (
                         <span style={{ display: 'block', fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>{item.type}</span>
                       )}
@@ -213,7 +213,7 @@ export function HeaderSearch({ compact = false }: { compact?: boolean }) {
           {expanded ? <X size={19} /> : <Search size={19} />}
         </button>
         {expanded && (
-          <div style={{ position: 'fixed', top: 'var(--header-height, 60px)', left: 0, right: 0, padding: '8px 16px', backgroundColor: '#172033', zIndex: 205, boxShadow: '0 8px 16px rgba(0,0,0,0.2)' }}>
+          <div style={{ position: 'fixed', top: 'var(--header-height, 60px)', left: 0, right: 0, padding: '8px 16px', backgroundColor: '#10222C', zIndex: 205, boxShadow: '0 8px 16px rgba(0,0,0,0.2)' }}>
             <div style={{ position: 'relative' }}>
               {input}
               {dropdown}

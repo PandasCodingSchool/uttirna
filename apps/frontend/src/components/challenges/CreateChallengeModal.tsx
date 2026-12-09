@@ -24,7 +24,7 @@ const VISIBILITY_CHOICES = [
   {
     value: 'INVITE_ONLY' as const,
     title: 'Only people I invite',
-    hint: 'Invite friends by their ExamPlanner email; they get a notification. The link works only for them.',
+    hint: 'Invite friends by their Uttirna email; they get a notification. The link works only for them.',
     Icon: Lock,
   },
 ];

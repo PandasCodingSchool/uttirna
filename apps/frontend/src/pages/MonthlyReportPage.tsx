@@ -14,7 +14,7 @@ const ITEMS_PER_PAGE = 4;
 const BANNER_BASE_STYLE: React.CSSProperties = {
   borderRadius: 'var(--radius)',
   backgroundColor: 'var(--bg-card)',
-  border: '1px solid #E2E8F0',
+  border: '1px solid #DCE5EA',
   boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
   backgroundImage: 'linear-gradient(135deg, rgba(16,185,129,0.04) 0%, rgba(var(--primary-red-rgb), 0.04) 100%)',
   display: 'flex',
@@ -29,7 +29,7 @@ const BANNER_BADGE_STYLE: React.CSSProperties = {
   alignItems: 'center',
   gap: 6,
   padding: '4px 12px',
-  backgroundColor: 'rgba(58, 139, 83, 0.1)',
+  backgroundColor: 'rgba(30, 122, 76, 0.1)',
   borderRadius: 'var(--radius)',
   marginBottom: 10,
 };
@@ -71,7 +71,7 @@ const SKELETON_CARD_STYLE: React.CSSProperties = {
   backgroundColor: 'var(--bg-card)',
   padding: 24,
   borderRadius: 'var(--radius)',
-  border: '1px solid #E2E8F0',
+  border: '1px solid #DCE5EA',
   height: 136,
   animation: 'pulse 1.5s infinite ease-in-out',
 };
@@ -79,7 +79,7 @@ const SKELETON_CARD_STYLE: React.CSSProperties = {
 const CARD_BASE_STYLE: React.CSSProperties = {
   backgroundColor: 'var(--bg-card)',
   borderRadius: 'var(--radius)',
-  border: '1px solid #E2E8F0',
+  border: '1px solid #DCE5EA',
   boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
   display: 'flex',
   flexDirection: 'column',
@@ -120,7 +120,7 @@ const SUBJECT_BADGE_STYLE: React.CSSProperties = {
   fontWeight: 700,
   padding: '3px 8px',
   borderRadius: 'var(--radius)',
-  backgroundColor: 'rgba(58, 139, 83, 0.1)',
+  backgroundColor: 'rgba(30, 122, 76, 0.1)',
   color: 'var(--success-green)',
 };
 
@@ -129,7 +129,7 @@ const CARD_FOOTER_STYLE: React.CSSProperties = {
   justifyContent: 'space-between',
   alignItems: 'center',
   paddingTop: 14,
-  borderTop: '1px solid #F1F5F9',
+  borderTop: '1px solid #EEF3F5',
   marginTop: 16,
 };
 
@@ -142,7 +142,7 @@ const EMPTY_STATE_STYLE: React.CSSProperties = {
 
 const BASE_PAGE_BTN_STYLE: React.CSSProperties = {
   borderRadius: 'var(--radius)',
-  border: '1px solid #E2E8F0',
+  border: '1px solid #DCE5EA',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -253,7 +253,7 @@ export function MonthlyReportPage() {
     width: isMobile ? '100%' : 'auto',
     borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-base)',
-    border: '1px solid #E2E8F0',
+    border: '1px solid #DCE5EA',
     color: 'var(--text-primary)',
     fontSize: 13,
     fontWeight: 600,
@@ -361,7 +361,7 @@ export function MonthlyReportPage() {
                 )
               }
               icon={<BarChart2 size={18} />}
-              accentColor="#3A8B53"
+              accentColor="#1E7A4C"
             />
 
             {/* 3. Exam Readiness Index */}
@@ -370,7 +370,7 @@ export function MonthlyReportPage() {
               value={data?.readiness_index != null ? `${data.readiness_index} / 100` : '—'}
               supportingText={data?.readiness_status ?? ''}
               icon={<ShieldCheck size={18} />}
-              accentColor="#F2B623"
+              accentColor="#F2B84B"
             />
           </div>
 
@@ -402,7 +402,7 @@ export function MonthlyReportPage() {
                           style={{
                             height: '100%',
                             width: `${Math.min(pt.percentile ?? 0, 100)}%`,
-                            background: 'linear-gradient(90deg, var(--primary-red) 0%, #3A8B53 100%)',
+                            background: 'linear-gradient(90deg, var(--primary-red) 0%, #1E7A4C 100%)',
                             borderRadius: 'var(--radius)',
                             transition: 'width 0.6s ease',
                           }}
@@ -459,7 +459,7 @@ export function MonthlyReportPage() {
               <div>
                 <div style={CARD_HEADER_STYLE}>
                   <h3 style={CARD_TITLE_STYLE}>
-                    <Target size={18} color="#3A8B53" /> Subject Accuracy vs ExamPlanner Average
+                    <Target size={18} color="#1E7A4C" /> Subject Accuracy vs Uttirna Average
                   </h3>
                   <span style={SUBJECT_BADGE_STYLE}>
                     {data?.subject_benchmark?.length || 0} Subjects
@@ -468,7 +468,7 @@ export function MonthlyReportPage() {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
                   {visibleSubjectItems.map((sb, idx) => (
-                    <div key={`subject_${sb.subject}_${idx}`} style={{ padding: '8px 12px', borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-base)', border: '1px solid #F1F5F9' }}>
+                    <div key={`subject_${sb.subject}_${idx}`} style={{ padding: '8px 12px', borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-base)', border: '1px solid #EEF3F5' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, fontWeight: 700, marginBottom: 4, gap: 8 }}>
                         <span style={{ color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {formatEnum(sb.subject)}

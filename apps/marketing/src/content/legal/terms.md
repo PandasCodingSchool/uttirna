@@ -1,11 +1,11 @@
 ---
 title: Terms of Service
-description: The terms that govern your use of ExamPlanner.
+description: The terms that govern your use of Uttirna.
 updated: 2026-10-03
 reviewed: false
 ---
 
-These Terms of Service ("Terms") govern your use of examplanner.in and the related services (the "Service") provided by ExamPlanner. By creating an account or using the Service, you agree to these Terms.
+These Terms of Service ("Terms") govern your use of examplanner.in and the related services (the "Service") provided by Uttirna. By creating an account or using the Service, you agree to these Terms.
 
 ## Your account
 
@@ -23,7 +23,7 @@ You agree not to:
 
 ## Content and intellectual property
 
-The Service, its software, design, explanations, analytics and original content belong to ExamPlanner or its licensors. Previous year questions are reproduced for educational purposes. We give you a limited, personal, non-transferable licence to use the Service for your own exam preparation.
+The Service, its software, design, explanations, analytics and original content belong to Uttirna or its licensors. Previous year questions are reproduced for educational purposes. We give you a limited, personal, non-transferable licence to use the Service for your own exam preparation.
 
 ## Paid plans
 
@@ -37,7 +37,7 @@ The Service is a preparation aid. We don't guarantee any exam result, rank or se
 
 ## Limitation of liability
 
-To the extent the law allows, ExamPlanner is not liable for indirect, incidental or consequential losses. Our total liability for any claim is limited to the amount you paid us in the 12 months before the claim.
+To the extent the law allows, Uttirna is not liable for indirect, incidental or consequential losses. Our total liability for any claim is limited to the amount you paid us in the 12 months before the claim.
 
 ## Changes and termination
 

@@ -123,10 +123,10 @@ export function GuestScoreModal({ isOpen, scoreData, onClose, onRetake, isGuest 
             backgroundColor: 'var(--bg-card)',
             borderRadius: 'var(--radius)', // Extra rounded bubbly corners
             padding: '32px 28px',
-            border: '2px solid #E2E8F0',
+            border: '2px solid #DCE5EA',
             boxShadow: '0 25px 50px -12px rgba(var(--primary-red-rgb), 0.25), 0 0 0 1px rgba(255, 255, 255, 0.8) inset',
             textAlign: 'center',
-            fontFamily: "'IBM Plex Sans', -apple-system, system-ui, sans-serif",
+            fontFamily: "'Manrope', 'Mukta', -apple-system, system-ui, sans-serif",
             boxSizing: 'border-box',
             position: 'relative',
             overflowY: 'auto',
@@ -146,7 +146,7 @@ export function GuestScoreModal({ isOpen, scoreData, onClose, onRetake, isGuest 
               width: 32,
               height: 32,
               borderRadius: 'var(--radius)',
-              border: '1.5px solid #E2E8F0',
+              border: '1.5px solid #DCE5EA',
               backgroundColor: 'var(--bg-card)',
               color: 'var(--text-muted)',
               display: 'flex',
@@ -156,7 +156,7 @@ export function GuestScoreModal({ isOpen, scoreData, onClose, onRetake, isGuest 
               transition: 'all 0.18s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#F8FAFC';
+              e.currentTarget.style.backgroundColor = '#F6F9FA';
               e.currentTarget.style.color = 'var(--deep-navy)';
             }}
             onMouseLeave={(e) => {
@@ -230,7 +230,7 @@ export function GuestScoreModal({ isOpen, scoreData, onClose, onRetake, isGuest 
               {scoreData.targetExam}
             </span>
             <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>•</span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#A4161A' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#155C56' }}>
               {isGuest ? 'Guest Test' : 'Practice Test'}
             </span>
           </div>
@@ -262,8 +262,8 @@ export function GuestScoreModal({ isOpen, scoreData, onClose, onRetake, isGuest 
 
             {/* Dynamic Accuracy Pill */}
             <div style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 14px', borderRadius: 'var(--radius)', backgroundColor: '#ECFDF5', border: '1.5px solid #6EE7B7' }}>
-              <CheckCircle2 size={14} style={{ color: '#3A8B53' }} />
-              <span style={{ fontSize: 13, fontWeight: 800, color: '#3A8B53' }}>
+              <CheckCircle2 size={14} style={{ color: '#1E7A4C' }} />
+              <span style={{ fontSize: 13, fontWeight: 800, color: '#1E7A4C' }}>
                 {scoreData.accuracy}% Accuracy
               </span>
             </div>
@@ -290,7 +290,7 @@ export function GuestScoreModal({ isOpen, scoreData, onClose, onRetake, isGuest 
                 alignItems: 'center',
               }}
             >
-              <CheckCircle2 size={16} style={{ color: '#3A8B53', marginBottom: 2 }} />
+              <CheckCircle2 size={16} style={{ color: '#1E7A4C', marginBottom: 2 }} />
               <div style={{ fontSize: 11, color: '#047857', fontWeight: 800, textTransform: 'uppercase' }}>
                 Correct
               </div>
@@ -326,7 +326,7 @@ export function GuestScoreModal({ isOpen, scoreData, onClose, onRetake, isGuest 
                 backgroundColor: 'var(--bg-subtle)',
                 padding: '12px 8px',
                 borderRadius: 'var(--radius)',
-                border: '2px solid #E2E8F0',
+                border: '2px solid #DCE5EA',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -460,7 +460,7 @@ export function GuestScoreModal({ isOpen, scoreData, onClose, onRetake, isGuest 
                 borderRadius: 'var(--radius)',
                 border: '1px solid #CBD5E1',
                 backgroundColor: 'var(--bg-subtle)',
-                color: '#1E293B',
+                color: '#1B2D3A',
                 fontSize: 13,
                 fontWeight: 700,
                 cursor: 'pointer',

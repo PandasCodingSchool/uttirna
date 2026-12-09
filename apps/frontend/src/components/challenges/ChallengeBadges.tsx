@@ -15,9 +15,9 @@ export function VisibilityBadge({ visibility }: { visibility: 'PUBLIC' | 'INVITE
       title={isPublic ? 'Anyone with the link can sign in and take it' : 'Only people the creator invited can take it'}
       style={{
         ...pill,
-        backgroundColor: isPublic ? 'var(--accent-bg)' : '#F1F5F9',
+        backgroundColor: isPublic ? 'var(--accent-bg)' : '#EEF3F5',
         color: isPublic ? 'var(--accent-primary)' : '#475569',
-        border: `1px solid ${isPublic ? 'var(--accent-border, rgba(227,27,35,0.25))' : '#E2E8F0'}`,
+        border: `1px solid ${isPublic ? 'var(--accent-border, rgba(31, 127, 119,0.25))' : '#DCE5EA'}`,
       }}
     >
       {isPublic ? <Globe size={11} /> : <Lock size={11} />}
@@ -54,7 +54,7 @@ export function ChallengeTags({ tags }: { tags: (string | null | undefined)[] })
       {shown.map((tag) => (
         <span
           key={tag}
-          style={{ fontSize: 11.5, fontWeight: 600, padding: '2px 8px', borderRadius: 6, backgroundColor: 'var(--bg-subtle, #F8FAFC)', color: 'var(--text-secondary, #475569)', border: '1px solid var(--border-color)' }}
+          style={{ fontSize: 11.5, fontWeight: 600, padding: '2px 8px', borderRadius: 6, backgroundColor: 'var(--bg-subtle, #F6F9FA)', color: 'var(--text-secondary, #475569)', border: '1px solid var(--border-color)' }}
         >
           {tag}
         </span>

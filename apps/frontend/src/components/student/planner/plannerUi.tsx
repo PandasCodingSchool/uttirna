@@ -128,7 +128,7 @@ export const SUBJECT_COLORS: Record<string, [string, string]> = {
   'Current Affairs': ['#E8F1FF', '#2563EB'],
   'PYQ Practice': ['#EEF2FF', '#4F46E5'],
   'Answer Writing': ['#F3E8FF', '#7E22CE'],
-  'My task': ['#F1F5F9', '#475569'],
+  'My task': ['#EEF3F5', '#475569'],
 };
 
 export function SubjectTag({ subject }: { subject: string | null }) {

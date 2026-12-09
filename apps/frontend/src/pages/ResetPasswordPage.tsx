@@ -57,18 +57,18 @@ export default function ResetPasswordPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%)',
+      background: 'linear-gradient(135deg, #F6F9FA 0%, #EEF2FF 100%)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       padding: '24px',
-      fontFamily: "'Inter', 'Outfit', sans-serif",
+      fontFamily: "'Manrope', 'Mukta', sans-serif",
     }}>
       <div style={{
         width: '100%',
         maxWidth: 440,
         background: 'var(--bg-card)',
-        border: '1px solid #E2E8F0',
+        border: '1px solid #DCE5EA',
         boxShadow: '0 20px 60px rgba(15, 23, 42, 0.08)',
         padding: '40px 36px',
       }}>
@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
                 <path d="M10 2L2 7V18H8V13H12V18H18V7L10 2Z" fill="white" />
               </svg>
             </div>
-            <span style={{ fontSize: 18, fontWeight: 800, color: 'var(--deep-navy)', letterSpacing: '-0.02em' }}>ExamPlanner</span>
+            <span style={{ fontSize: 18, fontWeight: 800, color: 'var(--deep-navy)', letterSpacing: '-0.02em' }}>Uttirna</span>
           </div>
 
           {success ? (
@@ -116,7 +116,7 @@ export default function ResetPasswordPage() {
               </div>
               <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--deep-navy)', margin: '0 0 8px' }}>Set a new password</h1>
               <p style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
-                Choose a strong password for your ExamPlanner account.
+                Choose a strong password for your Uttirna account.
               </p>
             </>
           )}
@@ -145,7 +145,7 @@ export default function ResetPasswordPage() {
                   disabled={!token}
                   style={{
                     width: '100%', height: 46, padding: '0 44px 0 14px',
-                    border: '1.5px solid #E2E8F0', background: 'var(--bg-subtle)',
+                    border: '1.5px solid #DCE5EA', background: 'var(--bg-subtle)',
                     fontSize: 14, color: 'var(--deep-navy)', outline: 'none',
                     boxSizing: 'border-box', fontFamily: 'inherit',
                     transition: 'border-color 0.15s ease',
@@ -208,7 +208,7 @@ export default function ResetPasswordPage() {
                   width: '100%', height: 46, padding: '0 14px',
                   border: confirmPassword && confirmPassword !== password
                     ? '1.5px solid var(--primary-red)'
-                    : '1.5px solid #E2E8F0',
+                    : '1.5px solid #DCE5EA',
                   background: 'var(--bg-subtle)', fontSize: 14, color: 'var(--deep-navy)',
                   outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit',
                   transition: 'border-color 0.15s ease',
@@ -279,7 +279,7 @@ export default function ResetPasswordPage() {
 
         <div style={{
           marginTop: 28, paddingTop: 20,
-          borderTop: '1px solid #F1F5F9',
+          borderTop: '1px solid #EEF3F5',
           textAlign: 'center', fontSize: 13, color: 'var(--text-muted)',
         }}>
           <Link to="/signin" style={{ color: 'var(--primary-red)', fontWeight: 600, textDecoration: 'none' }}>

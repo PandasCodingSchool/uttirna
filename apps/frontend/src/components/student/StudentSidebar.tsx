@@ -251,8 +251,8 @@ export function StudentSidebar({
               style={{
                 padding: 14,
                 borderRadius: 'var(--radius)',
-                background: '#111111',
-                border: '1px solid #F2B623',
+                background: '#10222C',
+                border: '1px solid #F2B84B',
                 boxShadow: '0 4px 16px rgba(0, 0, 0, 0.25)',
               }}
             >
@@ -261,7 +261,7 @@ export function StudentSidebar({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  color: '#F2B623',
+                  color: '#F2B84B',
                   fontWeight: 700,
                   fontSize: 13,
                   marginBottom: 6,
@@ -287,9 +287,9 @@ export function StudentSidebar({
                   gap: 6,
                   padding: '6px 12px',
                   borderRadius: 'var(--radius)',
-                  border: '1px solid #F2B623',
+                  border: '1px solid #F2B84B',
                   backgroundColor: 'transparent',
-                  color: '#F2B623',
+                  color: '#F2B84B',
                   fontSize: 12,
                   fontWeight: 600,
                   textDecoration: 'none',

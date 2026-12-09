@@ -31,13 +31,13 @@ export function QuestionAssetImages({ assets }: QuestionAssetImagesProps) {
               maxHeight: 420,
               objectFit: 'contain',
               background: '#FFFFFF',
-              border: '1px solid var(--border-color, #E2E8F0)',
+              border: '1px solid var(--border-color, #DCE5EA)',
               borderRadius: 8,
               padding: 6,
             }}
           />
           {asset.caption && (
-            <figcaption style={{ fontSize: 12.5, color: 'var(--text-muted, #64748B)', marginTop: 4 }}>
+            <figcaption style={{ fontSize: 12.5, color: 'var(--text-muted, #5B6E7B)', marginTop: 4 }}>
               {asset.caption}
             </figcaption>
           )}

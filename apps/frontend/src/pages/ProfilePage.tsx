@@ -235,7 +235,7 @@ export function ProfilePage() {
   const [twoFactor, setTwoFactor] = useState(true);
 
   useEffect(() => {
-    document.title = 'Profile Settings - ExamPlanner';
+    document.title = 'Profile Settings - Uttirna';
     fetchCurrentUser().then(data => {
       setUser((prev: any) => {
         const merged = { ...prev, ...data };
@@ -304,7 +304,7 @@ export function ProfilePage() {
         style={{
           backgroundColor: 'var(--bg-card, #ffffff)',
           borderRadius: 'var(--radius)',
-          border: '1px solid var(--border-default, #e2e8f0)',
+          border: '1px solid var(--border-default, #DCE5EA)',
           boxShadow: 'var(--shadow-color-base, 0 4px 20px rgba(0,0,0,0.04))',
           padding: isMobile ? 20 : 32,
           marginBottom: isMobile ? 20 : 28,
@@ -332,7 +332,7 @@ export function ProfilePage() {
           {/* User Details */}
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: isMobile ? 6 : 10, marginBottom: 4 }}>
-              <h1 style={{ fontSize: isMobile ? 19 : 24, fontWeight: 800, color: 'var(--text-primary, #172033)', margin: 0, letterSpacing: '-0.02em', lineHeight: 1.25, overflowWrap: 'anywhere' }}>
+              <h1 style={{ fontSize: isMobile ? 19 : 24, fontWeight: 800, color: 'var(--text-primary, #10222C)', margin: 0, letterSpacing: '-0.02em', lineHeight: 1.25, overflowWrap: 'anywhere' }}>
                 {fullName}
               </h1>
               {isSuperAdmin ? (
@@ -393,9 +393,9 @@ export function ProfilePage() {
                     fontWeight: 700,
                     padding: '3px 10px',
                     borderRadius: 'var(--radius)',
-                    backgroundColor: 'var(--bg-subtle, #f8fafc)',
-                    color: 'var(--text-muted, #64748b)',
-                    border: '1px solid var(--border-default, #e2e8f0)',
+                    backgroundColor: 'var(--bg-subtle, #F6F9FA)',
+                    color: 'var(--text-muted, #5B6E7B)',
+                    border: '1px solid var(--border-default, #DCE5EA)',
                     whiteSpace: 'nowrap'
                   }}
                 >
@@ -404,11 +404,11 @@ export function ProfilePage() {
               )}
             </div>
 
-            <div style={{ fontSize: isMobile ? 13 : 14, color: 'var(--text-muted, #64748b)', marginBottom: 12, overflowWrap: 'anywhere' }}>
+            <div style={{ fontSize: isMobile ? 13 : 14, color: 'var(--text-muted, #5B6E7B)', marginBottom: 12, overflowWrap: 'anywhere' }}>
               {clerkUser?.primaryEmailAddress?.emailAddress || user.email || 'superadmin@examplanner.com'}
               {!(isSuperAdmin || isAdmin) && (
                 targetExam && (
-                  <> • Target: <strong style={{ color: 'var(--text-primary, #172033)' }}>{targetExam} {targetYear}</strong></>
+                  <> • Target: <strong style={{ color: 'var(--text-primary, #10222C)' }}>{targetExam} {targetYear}</strong></>
                 )
               )}
               {(isSuperAdmin || isAdmin) && (
@@ -439,7 +439,7 @@ export function ProfilePage() {
               ) : (
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)', border: '1px solid var(--border-default)' }}>
-                    <Zap size={13} color="#F2B623" fill="#F2B623" />
+                    <Zap size={13} color="#F2B84B" fill="#F2B84B" />
                     <span>{user?.current_streak || 0}-Day Streak</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)', border: '1px solid var(--border-default)' }}>
@@ -447,7 +447,7 @@ export function ProfilePage() {
                     <span>{(user?.total_questions_attempted ?? user?.free_questions_attempted ?? 0).toLocaleString()} Questions Solved</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)', border: '1px solid var(--border-default)' }}>
-                    <Award size={13} color="#3A8B53" />
+                    <Award size={13} color="#1E7A4C" />
                     <span>Level {user?.level || 1} Scholar</span>
                   </div>
                 </>
@@ -490,7 +490,7 @@ export function ProfilePage() {
           display: 'flex',
           gap: isMobile ? 4 : 8,
           marginBottom: isMobile ? 16 : 24,
-          borderBottom: '1px solid var(--border-default, #e2e8f0)',
+          borderBottom: '1px solid var(--border-default, #DCE5EA)',
           paddingBottom: 4,
           // On phones the tabs wrap into a grid; a hidden-scrollbar strip cut off the last tab.
           flexWrap: isMobile ? 'wrap' : 'nowrap',
@@ -520,7 +520,7 @@ export function ProfilePage() {
                 borderRadius: 'var(--radius)',
                 border: 'none',
                 backgroundColor: isActive ? 'var(--accent-bg, rgba(var(--primary-red-rgb), 0.1))' : 'transparent',
-                color: isActive ? 'var(--accent-primary, var(--primary-red))' : 'var(--text-muted, #64748b)',
+                color: isActive ? 'var(--accent-primary, var(--primary-red))' : 'var(--text-muted, #5B6E7B)',
                 fontSize: isMobile ? 13 : 14,
                 fontWeight: isActive ? 700 : 500,
                 cursor: 'pointer',
@@ -1263,7 +1263,7 @@ export function ProfilePage() {
                   padding: '6px 16px',
                   borderRadius: 'var(--radius)',
                   border: 'none',
-                  backgroundColor: twoFactor ? '#3A8B53' : 'var(--bg-subtle)',
+                  backgroundColor: twoFactor ? '#1E7A4C' : 'var(--bg-subtle)',
                   color: twoFactor ? 'var(--bg-card)' : 'var(--text-muted)',
                   fontSize: 12,
                   fontWeight: 700,
@@ -1311,7 +1311,7 @@ export function ProfilePage() {
             </div>
           )}
           {savedSuccess && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#3A8B53', fontSize: 13, fontWeight: 700 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#1E7A4C', fontSize: 13, fontWeight: 700 }}>
               <Check size={18} />
               <span>Settings updated successfully!</span>
             </div>
@@ -1324,7 +1324,7 @@ export function ProfilePage() {
 
   if (isAdmin) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#F7F7F5', fontFamily: 'Inter, sans-serif', color: 'var(--deep-navy)', overflowX: 'hidden' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#F7F7F5', fontFamily: 'Manrope, Mukta, sans-serif', color: 'var(--deep-navy)', overflowX: 'hidden' }}>
         <AdminTopNav
           user={user}
           activeView="dashboard"

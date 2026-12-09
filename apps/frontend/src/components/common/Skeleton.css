@@ -5,7 +5,7 @@
 
 .skeleton-shimmer {
   /* Using standard CSS custom properties that respect light/dark themes */
-  background: var(--skeleton-bg, #E2E8F0);
+  background: var(--skeleton-bg, #DCE5EA);
   background-image: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0,
@@ -18,7 +18,7 @@
 }
 
 .dark .skeleton-shimmer {
-  background: var(--skeleton-bg, #1E293B);
+  background: var(--skeleton-bg, #1B2D3A);
   background-image: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0,

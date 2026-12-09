@@ -180,7 +180,7 @@ function FormModal({ mode, initial, onSave, onClose, saving }: FormModalProps) {
 
   const inputStyle: React.CSSProperties = {
     width: '100%', padding: '9px 12px', borderRadius: 6, fontSize: 14,
-    fontFamily: 'Inter, sans-serif', outline: 'none', boxSizing: 'border-box',
+    fontFamily: 'Manrope, Mukta, sans-serif', outline: 'none', boxSizing: 'border-box',
     transition: 'border-color 0.15s',
   };
 
@@ -189,7 +189,7 @@ function FormModal({ mode, initial, onSave, onClose, saving }: FormModalProps) {
       <div style={{ background: '#fff', borderRadius: 12, padding: '24px 20px', maxWidth: 'min(560px, calc(100vw - 24px))', width: '100%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 16px 50px rgba(0,0,0,0.2)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
-          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#111827', fontFamily: 'Inter, sans-serif' }}>
+          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#111827', fontFamily: 'Manrope, Mukta, sans-serif' }}>
             {mode === 'create' ? 'Create Notification' : 'Edit Notification'}
           </h3>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF', padding: 4 }}>
@@ -451,7 +451,7 @@ export function NotificationsView() {
   ];
 
   return (
-    <div style={{ fontFamily: 'Inter, sans-serif', color: '#111827', minHeight: '60vh' }}>
+    <div style={{ fontFamily: 'Manrope, Mukta, sans-serif', color: '#111827', minHeight: '60vh' }}>
       {/* Injected spin keyframe */}
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
 

@@ -62,15 +62,15 @@ export function TeacherTopNav({ user, activeView, onNavigate }: TeacherTopNavPro
           style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
         >
           <img
-            src="/logo.jpeg"
-            alt="ExamPlanner"
+            src="/logo.svg"
+            alt="Uttirna"
             loading="lazy"
             decoding="async"
             style={{ width: 32, height: 32, objectFit: 'contain', flexShrink: 0 }}
           />
           {!isSmallScreen && (
-            <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--bg-card)', letterSpacing: '-0.01em', fontFamily: 'Inter, sans-serif' }}>
-              ExamPlanner Teacher
+            <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--bg-card)', letterSpacing: '-0.01em', fontFamily: 'Manrope, Mukta, sans-serif' }}>
+              Uttirna Teacher
             </span>
           )}
         </div>
@@ -117,7 +117,7 @@ export function TeacherTopNav({ user, activeView, onNavigate }: TeacherTopNavPro
                 ...(isMobile ? {} : { position: 'absolute', top: 44, right: 0, width: 230 }),
                 backgroundColor: 'var(--bg-card)',
                 borderRadius: 'var(--radius)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.04)',
                 padding: 12,
                 zIndex: 140,
@@ -126,7 +126,7 @@ export function TeacherTopNav({ user, activeView, onNavigate }: TeacherTopNavPro
                 gap: 8,
               }}
             >
-              <div style={{ paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
+              <div style={{ paddingBottom: 8, borderBottom: '1px solid #DCE5EA' }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--deep-navy)' }}>
                   {user?.full_name || 'Teacher'}
                 </div>
@@ -164,7 +164,7 @@ export function TeacherTopNav({ user, activeView, onNavigate }: TeacherTopNavPro
                 <span>My Dashboard</span>
               </button>
 
-              <div style={{ paddingTop: 6, borderTop: '1px solid #E2E8F0' }}>
+              <div style={{ paddingTop: 6, borderTop: '1px solid #DCE5EA' }}>
                 <button
                   type="button"
                   onClick={async () => {

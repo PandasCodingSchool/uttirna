@@ -98,7 +98,7 @@ export function ChallengesPage() {
           style={{
             marginBottom: 20, padding: isMobile ? 20 : 28, borderRadius: 'var(--radius)',
             backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default, var(--border-color))',
-            backgroundImage: 'linear-gradient(135deg, rgba(227,27,35,0.07) 0%, rgba(242,182,35,0.07) 100%)',
+            backgroundImage: 'linear-gradient(135deg, rgba(31, 127, 119,0.07) 0%, rgba(242, 184, 75,0.07) 100%)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16,
           }}
         >

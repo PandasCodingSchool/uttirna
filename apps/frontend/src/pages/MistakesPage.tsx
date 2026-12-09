@@ -353,7 +353,7 @@ export function MistakesPage() {
           style={{
             marginBottom: 24, padding: isMobile ? 20 : 28, borderRadius: 'var(--radius)',
             backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)', boxShadow: 'var(--shadow-color-base)',
-            backgroundImage: 'linear-gradient(135deg, rgba(227,27,35,0.07) 0%, rgba(242,182,35,0.07) 100%)',
+            backgroundImage: 'linear-gradient(135deg, rgba(31, 127, 119,0.07) 0%, rgba(242, 184, 75,0.07) 100%)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16,
           }}
         >
@@ -395,9 +395,9 @@ export function MistakesPage() {
         {locked ? (
           <div
             data-testid="mistakes-locked"
-            style={{ padding: isMobile ? 24 : 40, borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-card)', border: '1px solid #F2B623', textAlign: 'center', boxShadow: 'var(--shadow-color-base)' }}
+            style={{ padding: isMobile ? 24 : 40, borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-card)', border: '1px solid #F2B84B', textAlign: 'center', boxShadow: 'var(--shadow-color-base)' }}
           >
-            <Crown size={32} color="#F2B623" />
+            <Crown size={32} color="#F2B84B" />
             <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', margin: '12px 0 8px' }}>The mistake notebook is part of Pro</h2>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: '0 auto 20px', maxWidth: 440, lineHeight: 1.5 }}>
               See every question you've got wrong, the ones you keep missing, and practise just those until they stick.

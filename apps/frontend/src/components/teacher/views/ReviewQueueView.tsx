@@ -41,7 +41,7 @@ export function ReviewQueueView({ onOpenQuestion }: ReviewQueueViewProps) {
         borderRadius: 'var(--radius)',
         padding: 32,
         boxShadow: '0 12px 36px -10px rgba(15, 29, 56, 0.08)',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'Manrope, Mukta, sans-serif',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
@@ -77,9 +77,9 @@ export function ReviewQueueView({ onOpenQuestion }: ReviewQueueViewProps) {
               fontSize: 13,
               fontWeight: 600,
               borderRadius: 'var(--radius)',
-              border: `1px solid ${onlyFlagged ? '#F47B35' : 'var(--border-color)'}`,
+              border: `1px solid ${onlyFlagged ? '#F2B84B' : 'var(--border-color)'}`,
               background: onlyFlagged ? 'rgba(249, 115, 22, 0.12)' : 'var(--bg-body)',
-              color: onlyFlagged ? '#F47B35' : 'var(--text-main)',
+              color: onlyFlagged ? '#F2B84B' : 'var(--text-main)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -175,7 +175,7 @@ export function ReviewQueueView({ onOpenQuestion }: ReviewQueueViewProps) {
                           fontWeight: 700,
                           padding: '4px 10px',
                           borderRadius: 'var(--radius)',
-                          color: '#F47B35',
+                          color: '#F2B84B',
                           background: 'rgba(249, 115, 22, 0.12)',
                           border: '1px solid rgba(249, 115, 22, 0.25)',
                         }}

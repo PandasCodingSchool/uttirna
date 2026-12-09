@@ -27,7 +27,7 @@ interface TrendData {
 }
 
 // One series per chart, so one hue (teal: passes contrast on light and dark cards). Text stays in text colours.
-const SERIES = 'var(--info-primary, #199eae)';
+const SERIES = 'var(--info-primary, #1F7F77)';
 const tick = { fontSize: 11, fill: 'var(--text-muted)' };
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 

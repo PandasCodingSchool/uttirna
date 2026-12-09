@@ -134,7 +134,7 @@ export function AnalyticsView() {
   };
 
   return (
-    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Manrope, Mukta, sans-serif' }}>
       {/* 1. PAGE HEADER */}
       <div
         style={{

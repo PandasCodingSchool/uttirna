@@ -23,7 +23,7 @@ export function RewardsView() {
         borderRadius: 'var(--radius)',
         padding: 32,
         boxShadow: '0 12px 36px -10px rgba(15, 29, 56, 0.08)',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'Manrope, Mukta, sans-serif',
       }}
     >
       <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-main)', margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
@@ -83,7 +83,7 @@ export function RewardsView() {
                 borderRadius: 'var(--radius)',
               }}
             >
-              <div style={{ padding: 10, background: 'rgba(244, 123, 53, 0.12)', color: '#F47B35', flexShrink: 0 }}>
+              <div style={{ padding: 10, background: 'rgba(244, 123, 53, 0.12)', color: '#F2B84B', flexShrink: 0 }}>
                 <Gift size={18} />
               </div>
               <div style={{ flex: 1 }}>
@@ -97,7 +97,7 @@ export function RewardsView() {
                         padding: '3px 10px',
                         borderRadius: 'var(--radius)',
                         background: 'rgba(16, 185, 129, 0.12)',
-                        color: '#3A8B53',
+                        color: '#1E7A4C',
                         border: '1px solid rgba(16, 185, 129, 0.25)',
                       }}
                     >

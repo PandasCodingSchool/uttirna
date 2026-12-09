@@ -110,7 +110,7 @@ export function ExamSectionSidebar({
           flexDirection: 'column',
           boxSizing: 'border-box',
           animation: 'slideInLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-          fontFamily: "'IBM Plex Sans', -apple-system, system-ui, sans-serif",
+          fontFamily: "'Manrope', 'Mukta', -apple-system, system-ui, sans-serif",
           overflow: 'hidden',
           borderRight: '1px solid rgba(255, 255, 255, 0.08)',
         }}
@@ -151,12 +151,12 @@ export function ExamSectionSidebar({
                   color: 'var(--bg-card)',
                   letterSpacing: '0.08em',
                   display: 'block',
-                  fontFamily: "'IBM Plex Sans', sans-serif",
+                  fontFamily: "'Manrope', 'Mukta', sans-serif",
                 }}
               >
                 EXAM SECTIONS
               </span>
-              <span style={{ fontSize: 11.5, color: 'rgba(255, 255, 255, 0.65)', fontWeight: 400, fontFamily: "'IBM Plex Sans', sans-serif" }}>
+              <span style={{ fontSize: 11.5, color: 'rgba(255, 255, 255, 0.65)', fontWeight: 400, fontFamily: "'Manrope', 'Mukta', sans-serif" }}>
                 {total} Questions Loaded
               </span>
             </div>
@@ -238,7 +238,7 @@ export function ExamSectionSidebar({
                     cursor: 'pointer',
                     textAlign: 'left',
                     transition: 'all 0.15s ease',
-                    fontFamily: "'IBM Plex Sans', sans-serif",
+                    fontFamily: "'Manrope', 'Mukta', sans-serif",
                   }}
                   onMouseEnter={(e) => {
                     if (!isSecActive) {
@@ -254,7 +254,7 @@ export function ExamSectionSidebar({
                   }}
                 >
                   {/* Navigation item: IBM Plex Sans 14.5px / 500; Active navigation item: 14.5px / 600 */}
-                  <span style={{ fontSize: 14.5, fontWeight: isSecActive ? 600 : 500, lineHeight: 1.35, fontFamily: "'IBM Plex Sans', sans-serif" }}>
+                  <span style={{ fontSize: 14.5, fontWeight: isSecActive ? 600 : 500, lineHeight: 1.35, fontFamily: "'Manrope', 'Mukta', sans-serif" }}>
                     {sec.label}
                   </span>
                   <span
@@ -266,7 +266,7 @@ export function ExamSectionSidebar({
                       backgroundColor: isSecActive ? 'rgba(var(--primary-red-rgb), 0.3)' : 'rgba(255, 255, 255, 0.06)',
                       padding: '2px 8px',
                       borderRadius: 'var(--radius)',
-                      fontFamily: "'IBM Plex Sans', sans-serif",
+                      fontFamily: "'Manrope', 'Mukta', sans-serif",
                     }}
                   >
                     {secAnswered} / {secTotal}
@@ -287,7 +287,7 @@ export function ExamSectionSidebar({
               color: 'rgba(255, 255, 255, 0.55)',
               letterSpacing: '0.08em',
               marginBottom: 14,
-              fontFamily: "'IBM Plex Sans', sans-serif",
+              fontFamily: "'Manrope', 'Mukta', sans-serif",
             }}
           >
             LIVE PROGRESS OVERVIEW
@@ -307,7 +307,7 @@ export function ExamSectionSidebar({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 8, height: 8, borderRadius: 'var(--radius)', backgroundColor: '#3A8B53' }} />
+                <div style={{ width: 8, height: 8, borderRadius: 'var(--radius)', backgroundColor: '#1E7A4C' }} />
                 <span style={{ color: '#A7F3D0', fontWeight: 600 }}>ANSWERED</span>
               </div>
               <span style={{ color: '#34D399', fontWeight: 800, fontVariantNumeric: 'tabular-nums', fontSize: 14 }}>
@@ -327,7 +327,7 @@ export function ExamSectionSidebar({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 8, height: 8, borderRadius: 'var(--radius)', backgroundColor: '#F2B623' }} />
+                <div style={{ width: 8, height: 8, borderRadius: 'var(--radius)', backgroundColor: '#F2B84B' }} />
                 <span style={{ color: '#FDE68A', fontWeight: 600 }}>REVIEW</span>
               </div>
               <span style={{ color: '#FBBF24', fontWeight: 800, fontVariantNumeric: 'tabular-nums', fontSize: 14 }}>

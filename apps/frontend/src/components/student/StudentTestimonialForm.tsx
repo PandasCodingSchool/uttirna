@@ -51,7 +51,7 @@ export function StudentTestimonialForm({ userExamDefault = 'UPSC CSE 2026 Aspira
         padding: '32px 36px',
         boxShadow: 'var(--shadow-color-base)',
         background: 'linear-gradient(135deg, rgba(var(--primary-red-rgb), 0.04) 0%, rgba(139, 92, 246, 0.04) 100%)',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'Manrope, Mukta, sans-serif',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
@@ -75,7 +75,7 @@ export function StudentTestimonialForm({ userExamDefault = 'UPSC CSE 2026 Aspira
             Share Your Exam Preparation Journey
           </h3>
           <p style={{ fontSize: 13.5, color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
-            Submit your feedback and testimonial to be featured on the national ExamPlanner landing page.
+            Submit your feedback and testimonial to be featured on the national Uttirna landing page.
           </p>
         </div>
       </div>
@@ -88,7 +88,7 @@ export function StudentTestimonialForm({ userExamDefault = 'UPSC CSE 2026 Aspira
             borderRadius: 'var(--radius)',
             backgroundColor: 'rgba(16, 185, 129, 0.12)',
             border: '1px solid rgba(16, 185, 129, 0.3)',
-            color: '#3A8B53',
+            color: '#1E7A4C',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
@@ -96,7 +96,7 @@ export function StudentTestimonialForm({ userExamDefault = 'UPSC CSE 2026 Aspira
             fontSize: 14,
           }}
         >
-          <CheckCircle2 size={24} color="#3A8B53" />
+          <CheckCircle2 size={24} color="#1E7A4C" />
           <div>{successMessage}</div>
         </div>
       ) : (
@@ -160,12 +160,12 @@ export function StudentTestimonialForm({ userExamDefault = 'UPSC CSE 2026 Aspira
                   >
                     <Star
                       size={26}
-                      fill={star <= rating ? '#F2B623' : 'transparent'}
-                      color={star <= rating ? '#F2B623' : 'var(--text-muted)'}
+                      fill={star <= rating ? '#F2B84B' : 'transparent'}
+                      color={star <= rating ? '#F2B84B' : 'var(--text-muted)'}
                     />
                   </button>
                 ))}
-                <span style={{ marginLeft: 8, fontSize: 13, fontWeight: 700, color: '#F2B623' }}>
+                <span style={{ marginLeft: 8, fontSize: 13, fontWeight: 700, color: '#F2B84B' }}>
                   {rating} / 5 Stars
                 </span>
               </div>
@@ -180,7 +180,7 @@ export function StudentTestimonialForm({ userExamDefault = 'UPSC CSE 2026 Aspira
               rows={4}
               value={quote}
               onChange={(e) => setQuote(e.target.value)}
-              placeholder="Describe how ExamPlanner helped improve your accuracy, weak area revision, or weekly study consistency..."
+              placeholder="Describe how Uttirna helped improve your accuracy, weak area revision, or weekly study consistency..."
               style={{
                 width: '100%',
                 padding: '14px 16px',
@@ -191,7 +191,7 @@ export function StudentTestimonialForm({ userExamDefault = 'UPSC CSE 2026 Aspira
                 fontSize: 14,
                 lineHeight: 1.6,
                 outline: 'none',
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: 'Manrope, Mukta, sans-serif',
                 resize: 'none',
                 boxSizing: 'border-box',
               }}

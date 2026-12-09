@@ -108,7 +108,7 @@ export function Testimonials() {
     }
   };
 
-  const colors = ['var(--primary-red)', '#3A8B53', '#F2B623', '#199EAE', '#F47B35'];
+  const colors = ['var(--primary-red)', '#1E7A4C', '#F2B84B', '#1F7F77', '#F2B84B'];
 
   return (
     <section
@@ -208,8 +208,8 @@ export function Testimonials() {
                       <Star
                         key={i}
                         size={16}
-                        fill={i < (d.rating || 5) ? '#F2B623' : 'transparent'}
-                        color={i < (d.rating || 5) ? '#F2B623' : 'var(--text-muted)'}
+                        fill={i < (d.rating || 5) ? '#F2B84B' : 'transparent'}
+                        color={i < (d.rating || 5) ? '#F2B84B' : 'var(--text-muted)'}
                       />
                     ))}
                   </div>
@@ -249,7 +249,7 @@ export function Testimonials() {
                         flexShrink: 0,
                         border: `2px solid ${accentColor}55`,
                         boxShadow: `0 4px 14px ${accentColor}30`,
-                        background: `linear-gradient(135deg, ${accentColor}, #172033)`,
+                        background: `linear-gradient(135deg, ${accentColor}, #10222C)`,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -326,7 +326,7 @@ export function Testimonials() {
               Share Your Success Story
             </h3>
             <p style={{ fontSize: 13.5, color: 'var(--text-muted)', margin: '0 0 24px 0' }}>
-              Tell other aspirants how ExamPlanner helped your exam preparation journey. Submissions are reviewed by Super Admins before publishing.
+              Tell other aspirants how Uttirna helped your exam preparation journey. Submissions are reviewed by Super Admins before publishing.
             </p>
 
             {successMsg ? (
@@ -335,7 +335,7 @@ export function Testimonials() {
                   padding: 20,
                   borderRadius: 'var(--radius)',
                   background: 'rgba(16, 185, 129, 0.12)',
-                  color: '#3A8B53',
+                  color: '#1E7A4C',
                   border: '1px solid rgba(16, 185, 129, 0.3)',
                   textAlign: 'center',
                   fontWeight: 600,
@@ -406,8 +406,8 @@ export function Testimonials() {
                       >
                         <Star
                           size={24}
-                          fill={star <= rating ? '#F2B623' : 'transparent'}
-                          color={star <= rating ? '#F2B623' : 'var(--text-muted)'}
+                          fill={star <= rating ? '#F2B84B' : 'transparent'}
+                          color={star <= rating ? '#F2B84B' : 'var(--text-muted)'}
                         />
                       </button>
                     ))}
@@ -422,7 +422,7 @@ export function Testimonials() {
                     rows={4}
                     value={quoteText}
                     onChange={(e) => setQuoteText(e.target.value)}
-                    placeholder="Share how ExamPlanner boosted your accuracy, subject mastery, or daily streak..."
+                    placeholder="Share how Uttirna boosted your accuracy, subject mastery, or daily streak..."
                     style={{
                       width: '100%',
                       padding: '12px 14px',
@@ -432,7 +432,7 @@ export function Testimonials() {
                       color: 'var(--text-main)',
                       fontSize: 14,
                       outline: 'none',
-                      fontFamily: 'Inter, sans-serif',
+                      fontFamily: 'Manrope, Mukta, sans-serif',
                       resize: 'none',
                     }}
                   />

@@ -18,7 +18,7 @@ export function StudentLayout({ children, pageTitle }: StudentLayoutProps) {
   useEffect(() => {
     if (persistentContext && pageTitle) {
       persistentContext.setPageTitle(pageTitle);
-      document.title = `${pageTitle} - ExamPlanner`;
+      document.title = `${pageTitle} - Uttirna`;
     }
   }, [persistentContext, pageTitle]);
 
@@ -34,7 +34,7 @@ export function StudentLayout({ children, pageTitle }: StudentLayoutProps) {
   const { isMobile, isTabletOrBelow } = useBreakpoint();
 
   useEffect(() => {
-    document.title = `${pageTitle} - ExamPlanner`;
+    document.title = `${pageTitle} - Uttirna`;
     fetchCurrentUser().then(data => {
       setUser((prev: any) => {
         const stored = JSON.parse(localStorage.getItem('user') || '{}');

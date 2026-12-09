@@ -991,7 +991,7 @@ export function AnalyticsPage() {
                               padding: '2px 7px',
                               borderRadius: 'var(--radius)',
                               backgroundColor: att.mode === 'FULL_MOCK' ? 'rgba(var(--primary-red-rgb), 0.12)' : 'rgba(16, 185, 129, 0.12)',
-                              color: att.mode === 'FULL_MOCK' ? 'var(--primary-red)' : '#3A8B53',
+                              color: att.mode === 'FULL_MOCK' ? 'var(--primary-red)' : '#1E7A4C',
                               flexShrink: 0,
                             }}
                           >
@@ -1019,7 +1019,7 @@ export function AnalyticsPage() {
                           <div>
                             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>Score</div>
                             <div style={{ fontSize: 12.5, fontWeight: 800 }}>
-                              <span style={{ color: Number(att.total_score) >= 92 ? '#3A8B53' : 'var(--primary-red)' }}>
+                              <span style={{ color: Number(att.total_score) >= 92 ? '#1E7A4C' : 'var(--primary-red)' }}>
                                 {att.total_score}
                               </span>
                               <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>/{att.max_possible_score}</span>
@@ -1097,7 +1097,7 @@ export function AnalyticsPage() {
                                   padding: '3px 8px',
                                   borderRadius: 'var(--radius)',
                                   backgroundColor: att.mode === 'FULL_MOCK' ? 'rgba(var(--primary-red-rgb), 0.12)' : 'rgba(16, 185, 129, 0.12)',
-                                  color: att.mode === 'FULL_MOCK' ? 'var(--primary-red)' : '#3A8B53',
+                                  color: att.mode === 'FULL_MOCK' ? 'var(--primary-red)' : '#1E7A4C',
                                 }}
                               >
                                 {formatEnum(att.mode)}
@@ -1107,7 +1107,7 @@ export function AnalyticsPage() {
                               {new Date(att.started_at).toLocaleDateString()}
                             </td>
                             <td style={tdScoreStyle}>
-                              <span style={{ color: Number(att.total_score) >= 92 ? '#3A8B53' : 'var(--primary-red)' }}>
+                              <span style={{ color: Number(att.total_score) >= 92 ? '#1E7A4C' : 'var(--primary-red)' }}>
                                 {att.total_score}
                               </span>{' '}
                               <span style={tdScoreMaxStyle}>/ {att.max_possible_score} Marks</span>

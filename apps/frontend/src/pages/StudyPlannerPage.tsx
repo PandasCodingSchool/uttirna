@@ -89,8 +89,8 @@ export function StudyPlannerPage() {
   const getSubjectBadgeStyle = (subj?: string) => {
     const s = (subj || '').toLowerCase();
     if (s.includes('polity')) return { bg: 'var(--bg-subtle)', color: 'var(--primary-red)', border: 'rgba(var(--primary-red-rgb), 0.2)' };
-    if (s.includes('history')) return { bg: 'var(--status-warning-bg)', color: '#F2B623', border: 'rgba(217,119,6,0.2)' };
-    if (s.includes('economy')) return { bg: '#ECFDF5', color: '#3A8B53', border: 'rgba(5,150,105,0.2)' };
+    if (s.includes('history')) return { bg: 'var(--status-warning-bg)', color: '#F2B84B', border: 'rgba(217,119,6,0.2)' };
+    if (s.includes('economy')) return { bg: '#ECFDF5', color: '#1E7A4C', border: 'rgba(5,150,105,0.2)' };
     if (s.includes('geography')) return { bg: '#F3E8FF', color: '#9333EA', border: 'rgba(147,51,234,0.2)' };
     if (s.includes('environment')) return { bg: '#F0FDF4', color: 'var(--status-success)', border: 'rgba(22,163,74,0.2)' };
     if (s.includes('science') || s.includes('tech')) return { bg: '#F5F3FF', color: '#7C3AED', border: 'rgba(124,58,237,0.2)' };
@@ -336,7 +336,7 @@ export function StudyPlannerPage() {
                             <td style={{ padding: '12px 10px', color: 'var(--text-secondary)' }}>
                               {a.questions_attempted ? `${a.questions_correct || 0} / ${a.questions_attempted}` : '—'}
                             </td>
-                            <td style={{ padding: '12px 10px', color: '#F2B623', fontWeight: 700 }}>
+                            <td style={{ padding: '12px 10px', color: '#F2B84B', fontWeight: 700 }}>
                               {'★'.repeat(Math.min(5, Math.max(1, a.confidence_rating || 4)))}
                             </td>
                             <td style={{ padding: '12px 10px', textAlign: 'right' }}>

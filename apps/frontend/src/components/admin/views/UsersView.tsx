@@ -178,7 +178,7 @@ export function UsersView() {
       )}
 
       {successMsg && (
-        <div style={{ padding: '12px 16px', borderRadius: 8, background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#3A8B53', fontSize: 13, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '12px 16px', borderRadius: 8, background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#1E7A4C', fontSize: 13, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
           <CheckCircle size={16} />
           <span>{successMsg}</span>
         </div>
@@ -186,7 +186,7 @@ export function UsersView() {
 
       {/* Analytics Metric Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 165px), 1fr))', gap: 12, marginBottom: 24 }}>
-        <div style={{ background: 'var(--bg-card)', border: '1px solid #e2e8f0', borderRadius: 8, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid #DCE5EA', borderRadius: 8, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
           <div style={{ width: 44, height: 44, borderRadius: 8, background: 'var(--bg-subtle)', color: 'var(--primary-red)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Users size={20} />
           </div>
@@ -196,17 +196,17 @@ export function UsersView() {
           </div>
         </div>
 
-        <div style={{ background: 'var(--bg-card)', border: '1px solid #e2e8f0', borderRadius: 8, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 8, background: '#ecfdf5', color: '#3A8B53', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid #DCE5EA', borderRadius: 8, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+          <div style={{ width: 44, height: 44, borderRadius: 8, background: '#ecfdf5', color: '#1E7A4C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <CheckCircle size={20} />
           </div>
           <div>
             <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}>Active Candidates</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#3A8B53', fontFamily: 'var(--font-display)' }}>{activeCount}</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: '#1E7A4C', fontFamily: 'var(--font-display)' }}>{activeCount}</div>
           </div>
         </div>
 
-        <div style={{ background: 'var(--bg-card)', border: '1px solid #e2e8f0', borderRadius: 8, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid #DCE5EA', borderRadius: 8, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
           <div style={{ width: 44, height: 44, borderRadius: 8, background: '#fef2f2', color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <XCircle size={20} />
           </div>
@@ -216,7 +216,7 @@ export function UsersView() {
           </div>
         </div>
 
-        <div style={{ background: 'var(--bg-card)', border: '1px solid #e2e8f0', borderRadius: 8, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid #DCE5EA', borderRadius: 8, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
           <div style={{ width: 44, height: 44, borderRadius: 8, background: '#fffbe8', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Crown size={20} />
           </div>
@@ -228,7 +228,7 @@ export function UsersView() {
       </div>
 
       {/* Main Table Container */}
-      <div style={{ background: 'var(--bg-card)', border: '1px solid #e2e8f0', borderRadius: 10, padding: 0, boxShadow: '0 4px 20px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--bg-card)', border: '1px solid #DCE5EA', borderRadius: 10, padding: 0, boxShadow: '0 4px 20px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
 
         {/* Controls Toolbar: Search & Filters */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', gap: 16, flexWrap: 'wrap' }}>
@@ -298,7 +298,7 @@ export function UsersView() {
           <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
             <table style={{ width: '100%', minWidth: 820, borderCollapse: 'separate', borderSpacing: 0, textAlign: 'left' }}>
               <thead>
-                <tr style={{ background: 'var(--bg-subtle)', borderBottom: '2px solid #e2e8f0' }}>
+                <tr style={{ background: 'var(--bg-subtle)', borderBottom: '2px solid #DCE5EA' }}>
                   {['Candidate Profile', 'Role', 'Target Exam', 'Subscription Plan', 'Access Status', 'Actions'].map((h, idx) => (
                     <th
                       key={h}
@@ -310,7 +310,7 @@ export function UsersView() {
                         fontFamily: 'var(--font-mono)',
                         textTransform: 'uppercase',
                         letterSpacing: '0.06em',
-                        borderBottom: '2px solid #e2e8f0',
+                        borderBottom: '2px solid #DCE5EA',
                         borderTopLeftRadius: idx === 0 ? 8 : 0,
                         borderTopRightRadius: idx === 5 ? 8 : 0
                       }}
@@ -338,12 +338,12 @@ export function UsersView() {
                     return (
                       <tr
                         key={u.id}
-                        style={{ borderBottom: '1px solid #f1f5f9', transition: 'all 0.15s ease' }}
+                        style={{ borderBottom: '1px solid #EEF3F5', transition: 'all 0.15s ease' }}
                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-subtle)')}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                       >
                         {/* Candidate Profile: Avatar, Name & Email */}
-                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #EEF3F5' }}>
                           <div
                             style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
                             onClick={() => handleSelectCandidate(u)}
@@ -386,7 +386,7 @@ export function UsersView() {
                                   </span>
                                 )}
                                 {u.is_verified && (
-                                  <CheckCircle size={14} color="#3A8B53" title="Verified Candidate" />
+                                  <CheckCircle size={14} color="#1E7A4C" title="Verified Candidate" />
                                 )}
                               </div>
                               <span style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
@@ -397,12 +397,12 @@ export function UsersView() {
                         </td>
 
                         {/* Role Badge */}
-                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #EEF3F5' }}>
                           <span style={{
                             fontSize: 11,
                             fontWeight: 700,
                             background: u.role === 'SUPER_ADMIN' ? 'rgba(124, 58, 237, 0.1)' : u.role === 'ADMIN' ? 'rgba(var(--primary-red-rgb), 0.1)' : 'rgba(16, 185, 129, 0.1)',
-                            color: u.role === 'SUPER_ADMIN' ? '#7c3aed' : u.role === 'ADMIN' ? 'var(--primary-red)' : '#3A8B53',
+                            color: u.role === 'SUPER_ADMIN' ? '#7c3aed' : u.role === 'ADMIN' ? 'var(--primary-red)' : '#1E7A4C',
                             padding: '5px 12px',
                             borderRadius: 6,
                             border: `1px solid ${u.role === 'SUPER_ADMIN' ? 'rgba(124, 58, 237, 0.25)' : u.role === 'ADMIN' ? 'rgba(var(--primary-red-rgb), 0.25)' : 'rgba(16, 185, 129, 0.25)'}`
@@ -412,7 +412,7 @@ export function UsersView() {
                         </td>
 
                         {/* Target Exam (what the student is preparing for) */}
-                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #EEF3F5' }}>
                           {u.target_exam || u.target_year ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--deep-navy)', whiteSpace: 'nowrap' }}>
@@ -430,7 +430,7 @@ export function UsersView() {
                         </td>
 
                         {/* Subscription Tier */}
-                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #EEF3F5' }}>
                           <span style={{
                             fontSize: 11,
                             fontWeight: 700,
@@ -449,7 +449,7 @@ export function UsersView() {
                         </td>
 
                         {/* Status Column */}
-                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #EEF3F5' }}>
                           <span style={{
                             fontSize: 11,
                             fontWeight: 700,
@@ -462,13 +462,13 @@ export function UsersView() {
                             alignItems: 'center',
                             gap: 6
                           }}>
-                            <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: isAccessAllowed ? '#3A8B53' : 'var(--primary-red)' }} />
+                            <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: isAccessAllowed ? '#1E7A4C' : 'var(--primary-red)' }} />
                             {isAccessAllowed ? 'Active' : 'Suspended'}
                           </span>
                         </td>
 
                         {/* View Profile Action */}
-                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '16px 18px', borderBottom: '1px solid #EEF3F5' }}>
                           <button
                             onClick={() => handleSelectCandidate(u)}
                             style={{
@@ -510,7 +510,7 @@ export function UsersView() {
             </table>
 
             {/* Table Footer Summary Bar with Interactive Pagination Controls */}
-            <div style={{ padding: '14px 20px', borderTop: '1px solid #e2e8f0', backgroundColor: 'var(--bg-subtle)', borderBottomLeftRadius: 10, borderBottomRightRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, fontSize: 12, color: 'var(--text-muted)' }}>
+            <div style={{ padding: '14px 20px', borderTop: '1px solid #DCE5EA', backgroundColor: 'var(--bg-subtle)', borderBottomLeftRadius: 10, borderBottomRightRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, fontSize: 12, color: 'var(--text-muted)' }}>
               <div>
                 Showing <strong>{filteredUsers.length > 0 ? startIndex + 1 : 0}</strong> to <strong>{endIndex}</strong> of <strong>{filteredUsers.length}</strong> candidate accounts
               </div>

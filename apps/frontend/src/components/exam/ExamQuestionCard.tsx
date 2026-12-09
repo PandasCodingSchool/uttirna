@@ -430,7 +430,7 @@ export function ExamQuestionCard({
           fontSize: 15,
           fontWeight: 600,
           color: 'var(--deep-navy)',
-          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          fontFamily: "'Manrope', 'Mukta', sans-serif",
         }}
         {...props}
       />
@@ -447,8 +447,8 @@ export function ExamQuestionCard({
             minWidth: 0,
             borderCollapse: 'collapse',
             fontSize: 12.5,
-            border: '1px solid #E2E8F0',
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            border: '1px solid #DCE5EA',
+            fontFamily: "'Manrope', 'Mukta', sans-serif",
           }}
           {...props}
         />
@@ -461,7 +461,7 @@ export function ExamQuestionCard({
           fontWeight: 700,
           textAlign: 'left',
           backgroundColor: 'var(--bg-hover)',
-          borderBottom: '2px solid #E2E8F0',
+          borderBottom: '2px solid #DCE5EA',
           color: 'var(--deep-navy)',
         }}
         {...props}
@@ -471,7 +471,7 @@ export function ExamQuestionCard({
       <td
         style={{
           padding: '6px 10px',
-          borderBottom: '1px solid #F1F5F9',
+          borderBottom: '1px solid #EEF3F5',
           color: 'var(--deep-navy)',
         }}
         {...props}
@@ -486,7 +486,7 @@ export function ExamQuestionCard({
           fontSize: 14,
           color: 'var(--deep-navy)',
           lineHeight: 1.45,
-          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          fontFamily: "'Manrope', 'Mukta', sans-serif",
         }}
         {...props}
       />
@@ -496,7 +496,7 @@ export function ExamQuestionCard({
   const optionMarkdownComponents: any = {
     p: ({ node, ...props }: any) => (
       <span
-        style={{ display: 'inline', margin: 0, fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        style={{ display: 'inline', margin: 0, fontFamily: "'Manrope', 'Mukta', sans-serif" }}
         {...props}
       />
     ),
@@ -517,7 +517,7 @@ export function ExamQuestionCard({
         flexDirection: 'column',
         alignItems: 'stretch',
         justifyContent: 'flex-start',
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontFamily: "'Manrope', 'Mukta', sans-serif",
         height: isTabletOrBelow ? 'auto' : '100%',
         maxHeight: isTabletOrBelow ? 'none' : '100%',
         minHeight: 0,
@@ -544,12 +544,12 @@ export function ExamQuestionCard({
             style={{
               backgroundColor: 'var(--bg-card)',
               padding: 'clamp(12px, 2.5vw, 18px)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               borderLeft: '4px solid var(--primary-red)',
               fontSize: 'clamp(13px, 2vw, 15px)',
               color: 'var(--text-secondary)',
               lineHeight: 1.55,
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontFamily: "'Manrope', 'Mukta', sans-serif",
             }}
           >
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={questionMarkdownComponents}>
@@ -562,7 +562,7 @@ export function ExamQuestionCard({
         <div
           style={{
             backgroundColor: 'var(--bg-card)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             borderTop: '4px solid var(--primary-red)',
             borderRadius: 'var(--radius)',
             boxShadow: '0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.03)',
@@ -574,7 +574,7 @@ export function ExamQuestionCard({
             minHeight: 0,
             maxHeight: isTabletOrBelow ? 'none' : '100%',
             boxSizing: 'border-box',
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontFamily: "'Manrope', 'Mukta', sans-serif",
             overflow: isTabletOrBelow ? 'visible' : 'hidden',
           }}
         >
@@ -586,7 +586,7 @@ export function ExamQuestionCard({
               gap: 8,
               marginBottom: 14,
               paddingBottom: 12,
-              borderBottom: '1.5px solid #F1F5F9',
+              borderBottom: '1.5px solid #EEF3F5',
               flexShrink: 0,
             }}
           >
@@ -654,7 +654,7 @@ export function ExamQuestionCard({
                     fontWeight: 600,
                     color: 'var(--text-secondary)',
                     backgroundColor: 'var(--bg-subtle)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     padding: '3px 8px',
                     borderRadius: 2,
                     display: 'inline-flex',
@@ -674,7 +674,7 @@ export function ExamQuestionCard({
                     fontWeight: 700,
                     color: 'var(--text-secondary)',
                     backgroundColor: 'var(--bg-hover)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     padding: '3px 8px',
                     borderRadius: 2,
                   }}
@@ -856,7 +856,7 @@ export function ExamQuestionCard({
                 color: 'var(--deep-navy)',
                 fontWeight: 600,
                 lineHeight: 1.55,
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "'Manrope', 'Mukta', sans-serif",
               }}
             >
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={questionMarkdownComponents}>
@@ -879,19 +879,19 @@ export function ExamQuestionCard({
                     revealResult.correct_option_label === opt.cleanLabel);
                 const isWrongSelectedOpt = revealResult && isSelected && !isCorrectOpt;
 
-                let borderStyle = isSelected ? '1.5px solid var(--primary-red)' : '1px solid #E2E8F0';
-                let bgStyle = isSelected ? '#F0F9FF' : '#F8FAFC';
+                let borderStyle = isSelected ? '1.5px solid var(--primary-red)' : '1px solid #DCE5EA';
+                let bgStyle = isSelected ? '#F0F9FF' : '#F6F9FA';
                 let badgeBg = isSelected ? 'var(--primary-red)' : '#FFFFFF';
                 let badgeColor = isSelected ? '#FFFFFF' : '#475569';
                 let badgeBorder = isSelected ? '1px solid var(--primary-red)' : '1px solid #CBD5E1';
 
                 if (revealResult) {
                   if (isCorrectOpt) {
-                    borderStyle = '1.5px solid #3A8B53';
+                    borderStyle = '1.5px solid #1E7A4C';
                     bgStyle = '#ECFDF5';
-                    badgeBg = '#3A8B53';
+                    badgeBg = '#1E7A4C';
                     badgeColor = 'var(--bg-card)';
-                    badgeBorder = '1px solid #3A8B53';
+                    badgeBorder = '1px solid #1E7A4C';
                   } else if (isWrongSelectedOpt) {
                     borderStyle = '1.5px solid #EF4444';
                     bgStyle = '#FEF2F2';
@@ -923,7 +923,7 @@ export function ExamQuestionCard({
                       cursor: revealResult ? 'default' : 'pointer',
                       textAlign: 'left',
                       transition: 'all 0.18s ease-out',
-                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      fontFamily: "'Manrope', 'Mukta', sans-serif",
                       minHeight: 44,
                     }}
                   >
@@ -935,7 +935,7 @@ export function ExamQuestionCard({
                         borderRadius: '50%',
                         border: revealResult
                           ? isCorrectOpt
-                            ? '5px solid #3A8B53'
+                            ? '5px solid #1E7A4C'
                             : isWrongSelectedOpt
                               ? '5px solid #EF4444'
                               : '1.5px solid #CBD5E1'
@@ -965,7 +965,7 @@ export function ExamQuestionCard({
                         justifyContent: 'center',
                         flexShrink: 0,
                         transition: 'all 0.18s ease-out',
-                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        fontFamily: "'Manrope', 'Mukta', sans-serif",
                       }}
                     >
                       {opt.cleanLabel}
@@ -979,7 +979,7 @@ export function ExamQuestionCard({
                         fontWeight: isSelected || isCorrectOpt ? 600 : 500,
                         lineHeight: 1.45,
                         flex: 1,
-                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        fontFamily: "'Manrope', 'Mukta', sans-serif",
                       }}
                     >
                       <ReactMarkdown
@@ -992,7 +992,7 @@ export function ExamQuestionCard({
 
                     {/* Right Status Indicator once submitted */}
                     {revealResult && isCorrectOpt ? (
-                      <CheckCircle2 size={18} style={{ color: '#3A8B53', flexShrink: 0 }} />
+                      <CheckCircle2 size={18} style={{ color: '#1E7A4C', flexShrink: 0 }} />
                     ) : revealResult && isWrongSelectedOpt ? (
                       <XCircle size={18} style={{ color: 'var(--primary-red)', flexShrink: 0 }} />
                     ) : null}
@@ -1007,7 +1007,7 @@ export function ExamQuestionCard({
                 style={{
                   marginTop: isMobile ? 16 : 14,
                   paddingTop: isMobile ? 14 : 12,
-                  borderTop: '1px solid #F1F5F9',
+                  borderTop: '1px solid #EEF3F5',
                   display: 'flex',
                   flexWrap: 'wrap',
                   justifyContent: 'space-between',
@@ -1040,14 +1040,14 @@ export function ExamQuestionCard({
                         ...(isMobile && { minHeight: 44, minWidth: 44, boxSizing: 'border-box' as const }),
                         borderRadius: 3,
                         border: '1px solid #CBD5E1',
-                        backgroundColor: questionIndex === 0 ? '#F1F5F9' : '#FFFFFF',
+                        backgroundColor: questionIndex === 0 ? '#EEF3F5' : '#FFFFFF',
                         color: questionIndex === 0 ? '#94A3B8' : 'var(--deep-navy)',
                         fontSize: 12,
                         fontWeight: 700,
                         cursor: questionIndex === 0 ? 'not-allowed' : 'pointer',
                         transition: 'all 0.15s ease',
                         boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
-                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        fontFamily: "'Manrope', 'Mukta', sans-serif",
                       }}
                     >
                       <ChevronLeft size={15} />
@@ -1100,7 +1100,7 @@ export function ExamQuestionCard({
                               : { minWidth: 212, justifyContent: 'center', boxSizing: 'border-box' as const }),
                             borderRadius: 3,
                             border: !selectedOptionId ? '1px solid #CBD5E1' : '1px solid var(--primary-red)',
-                            backgroundColor: !selectedOptionId ? '#E2E8F0' : 'var(--primary-red)',
+                            backgroundColor: !selectedOptionId ? '#DCE5EA' : 'var(--primary-red)',
                             color: !selectedOptionId ? '#94A3B8' : '#FFFFFF',
                             fontSize: 12.5,
                             fontWeight: 700,
@@ -1112,7 +1112,7 @@ export function ExamQuestionCard({
                             alignItems: 'center',
                             gap: 6,
                             transition: 'all 0.15s ease',
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            fontFamily: "'Manrope', 'Mukta', sans-serif",
                           }}
                           onMouseEnter={(e) => {
                             if (selectedOptionId) e.currentTarget.style.backgroundColor = '#172554';
@@ -1164,12 +1164,12 @@ export function ExamQuestionCard({
                             alignItems: 'center',
                             gap: 6,
                             transition: 'all 0.15s ease',
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            fontFamily: "'Manrope', 'Mukta', sans-serif",
                           }}
                         >
                           <Lightbulb
                             size={14}
-                            color={showDetailedSolution ? 'var(--primary-red)' : '#64748B'}
+                            color={showDetailedSolution ? 'var(--primary-red)' : '#5B6E7B'}
                           />
                           <span>{showDetailedSolution ? t('hideSolution') : t('showSolution')}</span>
                         </button>
@@ -1193,14 +1193,14 @@ export function ExamQuestionCard({
                         borderRadius: 3,
                         border: '1px solid #CBD5E1',
                         backgroundColor:
-                          questionIndex >= totalQuestions - 1 ? '#F1F5F9' : '#FFFFFF',
+                          questionIndex >= totalQuestions - 1 ? '#EEF3F5' : '#FFFFFF',
                         color: questionIndex >= totalQuestions - 1 ? '#94A3B8' : 'var(--deep-navy)',
                         fontSize: 12,
                         fontWeight: 700,
                         cursor: questionIndex >= totalQuestions - 1 ? 'not-allowed' : 'pointer',
                         transition: 'all 0.15s ease',
                         boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
-                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        fontFamily: "'Manrope', 'Mukta', sans-serif",
                       }}
                     >
                       <span>{t('next')}</span>

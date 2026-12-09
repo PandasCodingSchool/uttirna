@@ -80,7 +80,7 @@ const DEFAULT_ADMIN_NOTIFICATIONS: AdminNotificationItem[] = [
     desc: 'Prelims 2026 dataset sync running smoothly.',
     time: '2 hours ago',
     icon: Activity,
-    color: '#3A8B53',
+    color: '#1E7A4C',
     bg: 'rgba(16, 185, 129, 0.15)',
     targetView: 'upload',
   },
@@ -152,7 +152,7 @@ export function AdminTopNav({ user, activeView, onNavigate, onToggleSidebar }: T
                 : 'Just now',
               icon: Bell,
               color: 'var(--primary-red)',
-              bg: 'rgba(227, 27, 35, 0.12)',
+              bg: 'rgba(31, 127, 119, 0.12)',
               targetView: item.action_url ? 'notifications' : 'dashboard',
             }));
 
@@ -299,8 +299,8 @@ export function AdminTopNav({ user, activeView, onNavigate, onToggleSidebar }: T
           style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
         >
           <img
-            src="/logo.jpeg"
-            alt="ExamPlanner"
+            src="/logo.svg"
+            alt="Uttirna"
             loading="lazy"
             decoding="async"
             style={{
@@ -318,10 +318,10 @@ export function AdminTopNav({ user, activeView, onNavigate, onToggleSidebar }: T
                 fontSize: 15,
                 color: 'var(--bg-card)',
                 letterSpacing: '-0.01em',
-                fontFamily: 'Inter, sans-serif'
+                fontFamily: 'Manrope, Mukta, sans-serif'
               }}
             >
-              ExamPlanner Admin
+              Uttirna Admin
             </span>
           )}
         </div>
@@ -392,7 +392,7 @@ export function AdminTopNav({ user, activeView, onNavigate, onToggleSidebar }: T
                 }),
                 backgroundColor: 'var(--bg-card)',
                 borderRadius: 'var(--radius)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.04)',
                 padding: 14,
                 zIndex: 140,
@@ -401,7 +401,7 @@ export function AdminTopNav({ user, activeView, onNavigate, onToggleSidebar }: T
                 gap: 10
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 8, borderBottom: '1px solid #DCE5EA' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--deep-navy)' }}>System Alerts</span>
                   {notifications.length > 0 && (
@@ -490,7 +490,7 @@ export function AdminTopNav({ user, activeView, onNavigate, onToggleSidebar }: T
                           padding: 10,
                           borderRadius: 'var(--radius)',
                           backgroundColor: 'var(--bg-subtle)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           borderLeft: '3px solid var(--primary-red)',
                           display: 'flex',
                           gap: 10,
@@ -565,7 +565,7 @@ export function AdminTopNav({ user, activeView, onNavigate, onToggleSidebar }: T
                 }),
                 backgroundColor: 'var(--bg-card)',
                 borderRadius: 'var(--radius)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.04)',
                 padding: 12,
                 zIndex: 140,
@@ -574,7 +574,7 @@ export function AdminTopNav({ user, activeView, onNavigate, onToggleSidebar }: T
                 gap: 8
               }}
             >
-              <div style={{ paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
+              <div style={{ paddingBottom: 8, borderBottom: '1px solid #DCE5EA' }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--deep-navy)' }}>
                   {user?.full_name || 'System Administrator'}
                 </div>

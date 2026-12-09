@@ -1,6 +1,6 @@
 ---
 title: Refund & Cancellation Policy
-description: ExamPlanner's refund and cancellation policy for paid plans.
+description: Uttirna's refund and cancellation policy for paid plans.
 updated: 2026-10-03
 reviewed: false
 ---

@@ -171,7 +171,7 @@ const stemMarkdownComponents: any = {
     </div>
   ),
   th: ({ node, ...props }: any) => (
-    <th style={{ ...stemTableCellStyle, fontWeight: 700, background: 'var(--bg-subtle, #F1F5F9)' }} {...props} />
+    <th style={{ ...stemTableCellStyle, fontWeight: 700, background: 'var(--bg-subtle, #EEF3F5)' }} {...props} />
   ),
   td: ({ node, ...props }: any) => <td style={{ ...stemTableCellStyle, fontWeight: 500 }} {...props} />,
 };
@@ -223,7 +223,7 @@ export function AdminQuestionPublicationCard({
       className={className}
       style={{
         backgroundColor: 'var(--bg-card)',
-        fontFamily: "'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif",
+        fontFamily: "'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, 'Manrope', 'Mukta', sans-serif",
         color: '#111827',
         fontSize: '14.5px',
         lineHeight: 1.6,
@@ -384,7 +384,7 @@ export function AdminQuestionPublicationCard({
                   gap: '10px',
                   fontSize: '14px',
                   lineHeight: 1.65,
-                  color: '#1E293B',
+                  color: '#1B2D3A',
                 }}
               >
                 <span style={{ color: 'var(--deep-navy)', fontWeight: 700, fontSize: '15px', userSelect: 'none' }}>•</span>
@@ -436,7 +436,7 @@ export function AdminQuestionPublicationCard({
         {combinedReverseLogic ? (
           <div
             className="prose prose-slate max-w-none"
-            style={{ fontSize: '13.5px', lineHeight: 1.65, color: '#1E293B' }}
+            style={{ fontSize: '13.5px', lineHeight: 1.65, color: '#1B2D3A' }}
           >
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{combinedReverseLogic}</ReactMarkdown>
           </div>
@@ -452,7 +452,7 @@ export function AdminQuestionPublicationCard({
                 style={{
                   fontSize: '13.5px',
                   lineHeight: 1.65,
-                  color: '#1E293B',
+                  color: '#1B2D3A',
                 }}
               >
                 <span style={{ fontWeight: 700, color: 'var(--deep-navy)' }}>
@@ -463,7 +463,7 @@ export function AdminQuestionPublicationCard({
                   <>
                     {parsed.whyTempting && (
                       <>
-                        <span style={{ fontStyle: 'italic', color: '#1E293B' }}>Why it seems tempting</span>
+                        <span style={{ fontStyle: 'italic', color: '#1B2D3A' }}>Why it seems tempting</span>
                         {' — '}
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}
@@ -479,7 +479,7 @@ export function AdminQuestionPublicationCard({
                     )}
                     {parsed.whatsTrue && (
                       <>
-                        <span style={{ fontStyle: 'italic', color: '#1E293B' }}>What&apos;s actually true</span>
+                        <span style={{ fontStyle: 'italic', color: '#1B2D3A' }}>What&apos;s actually true</span>
                         {' — '}
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}

@@ -66,7 +66,7 @@ export function RecommendedQuestionCard({
               maxHeight: '85vh',
               overflowY: 'auto',
               background: 'var(--bg-card)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               borderRadius: 8,
               padding: 24,
               boxShadow: '0 20px 48px rgba(15, 23, 42, 0.2)',
@@ -94,7 +94,7 @@ export function RecommendedQuestionCard({
                 onClick={() => setShowSolutionModal(false)}
                 style={{
                   background: 'transparent',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #DCE5EA',
                   borderRadius: 6,
                   cursor: 'pointer',
                   padding: 6,
@@ -109,7 +109,7 @@ export function RecommendedQuestionCard({
                 <X size={16} />
               </button>
             </div>
-            <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: 16 }}>
+            <div style={{ borderTop: '1px solid #EEF3F5', paddingTop: 16 }}>
               <QuestionSolutionMarkdownCard
                 solution={solution ?? {}}
                 isLoading={isSolutionLoading}
@@ -215,7 +215,7 @@ export function RecommendedQuestionCard({
                 borderRadius: 3,
                 backgroundColor: 'var(--bg-subtle)',
                 color: 'var(--text-muted)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
               }}
             >
               ⏱️ {rec.expected_time_seconds || 60}s
@@ -308,7 +308,7 @@ export function RecommendedQuestionCard({
 
         {/* Inline Options Dropdown */}
         {isExpanded && (
-          <div style={{ padding: '0 12px 12px 12px', borderTop: '1px solid #F1F5F9' }}>
+          <div style={{ padding: '0 12px 12px 12px', borderTop: '1px solid #EEF3F5' }}>
             <div
               style={{
                 marginTop: 10,
@@ -323,12 +323,12 @@ export function RecommendedQuestionCard({
                 const isWrongSelected = isSelected && !isCorrect;
                 const showResult = answeredOptId != null && hasAnswerKey;
 
-                let borderStyle = isSelected ? '1px solid #94A3B8' : '1px solid #E2E8F0';
+                let borderStyle = isSelected ? '1px solid #94A3B8' : '1px solid #DCE5EA';
                 let bgStyle = 'var(--bg-card)';
 
                 if (showResult) {
                   if (isCorrect) {
-                    borderStyle = '1px solid #3A8B53';
+                    borderStyle = '1px solid #1E7A4C';
                     bgStyle = '#ECFDF5';
                   } else if (isWrongSelected) {
                     borderStyle = '1px solid #EF4444';

@@ -3,10 +3,10 @@ import { Ico } from '../common/Icons';
 
 const stepColors = [
   { color: 'var(--primary-red)', bg: 'rgba(var(--primary-red-rgb), 0.18)', border: 'var(--primary-red)' },
-  { color: '#3A8B53', bg: 'rgba(58,139,83,0.18)', border: '#3A8B53' },
-  { color: '#199EAE', bg: 'rgba(25,158,174,0.22)', border: '#199EAE' },
-  { color: '#F2B623', bg: 'rgba(242,182,35,0.18)', border: '#F2B623' },
-  { color: '#F47B35', bg: 'rgba(244,123,53,0.18)', border: '#F47B35' },
+  { color: '#1E7A4C', bg: 'rgba(30, 122, 76,0.18)', border: '#1E7A4C' },
+  { color: '#1F7F77', bg: 'rgba(25,158,174,0.22)', border: '#1F7F77' },
+  { color: '#F2B84B', bg: 'rgba(242, 184, 75,0.18)', border: '#F2B84B' },
+  { color: '#F2B84B', bg: 'rgba(244,123,53,0.18)', border: '#F2B84B' },
 ];
 
 export function WorkflowSection() {

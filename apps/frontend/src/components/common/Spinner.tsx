@@ -67,7 +67,7 @@ export function Spinner({
           style={{
             fontSize: 13,
             color: '#9CA3AF',
-            fontFamily: 'Inter, sans-serif',
+            fontFamily: 'Manrope, Mukta, sans-serif',
           }}
         >
           {label}
