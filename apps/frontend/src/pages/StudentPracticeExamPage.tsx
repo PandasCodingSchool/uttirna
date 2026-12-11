@@ -11,8 +11,11 @@ import {
   Lightbulb,
   Loader2,
 } from 'lucide-react';
-import { ExamHeader } from '../components/exam/ExamHeader';
-import { ExamQuestionCard } from '../components/exam/ExamQuestionCard';
+import { buildSolutionData } from '../components/exam/ExamQuestionCard';
+import { QuestionSolutionMarkdownCard } from '../components/exam/QuestionSolutionMarkdownCard';
+import { PracticeQuestionCard } from '../components/practice/PracticeQuestionCard';
+import { StudentLayout } from '../components/student/StudentLayout';
+import './practice.css';
 import { GuestScoreModal } from '../components/exam/GuestScoreModal';
 import { ExamLoaderOverlay } from '../components/exam/ExamLoaderOverlay';
 import { RecommendedQuestionsPanel, ExamFilterToggles } from '../components/exam/RecommendedQuestionsPanel';
@@ -70,6 +73,13 @@ export function StudentPracticeExamPage() {
 
   const [filterSearchQuery, setFilterSearchQuery] = useState('');
   const [isFocusMode, toggleFocusMode] = useFocusMode();
+  const [showFilters, setShowFilters] = useState(false);
+  const similarRef = useRef<HTMLElement>(null);
+  // Full screen also hides the app's sidebar and header
+  useEffect(() => {
+    document.body.classList.toggle('practice-focus', isFocusMode);
+    return () => document.body.classList.remove('practice-focus');
+  }, [isFocusMode]);
 
   // Master Syllabus Taxonomy & Available Exams state fetched directly from live APIs
   const [masterSyllabus, setMasterSyllabus] = useState<any>(null);
@@ -1506,6 +1516,12 @@ export function StudentPracticeExamPage() {
     }
   };
 
+  // A restored session has its answers but not their full solutions: fetch the one on screen
+  const openRevealedId = activeQuestion && revealedMap[activeQuestion.question_id] ? activeQuestion.question_id : null;
+  useEffect(() => {
+    if (openRevealedId && !practiceSolutions[openRevealedId]) fetchPracticeQuestionSolution(openRevealedId);
+  }, [openRevealedId]);
+
   const handleFinishPracticeExam = (passedRevealedMap?: Record<string, RevealAnswerResponse>) => {
     const rMap = passedRevealedMap || revealedMap;
     const numQuestions = allQuestions.length;
@@ -1797,61 +1813,64 @@ export function StudentPracticeExamPage() {
     );
   }
 
+  const sessionName = isRevisionSession
+    ? 'Revision'
+    : isMistakeSession
+      ? 'Mistake practice'
+      : isSearchSession
+        ? 'Search results'
+        : isBookmarkSession
+          ? 'Bookmarked questions'
+          : gSubject && !gSubject.includes(',') && !gSubject.includes(';;')
+            ? `${gSubject} practice`
+            : 'Practice';
+
   return (
+    <StudentLayout pageTitle={sessionName}>
     <ExamLanguageProvider language={language}>
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: isTabletOrBelow ? 'auto' : '100vh',
-        minHeight: '100vh',
-        width: '100vw',
-        overflow: isTabletOrBelow ? 'visible' : 'hidden',
-        backgroundColor: 'var(--bg-subtle)',
-      }}
-    >
+    <div>
       <FreePlanLimitModal open={showLimitModal} onClose={() => setShowLimitModal(false)} limit={dailyUsage?.limit} />
-      {dailyUsage?.limited && (
-        <div
-          role="status"
-          style={{
-            padding: '6px 16px',
-            fontSize: 12.5,
-            fontWeight: 700,
-            textAlign: 'center',
-            backgroundColor: (dailyUsage.remaining ?? 0) > 0 ? '#FFFBEB' : '#FEF2F2',
-            color: (dailyUsage.remaining ?? 0) > 0 ? '#B45309' : '#B91C1C',
-            borderBottom: `1px solid ${(dailyUsage.remaining ?? 0) > 0 ? '#FDE68A' : '#FECACA'}`,
-          }}
-        >
-          {examText(language, 'freePlanLeft', { remaining: dailyUsage.remaining ?? 0, limit: dailyUsage.limit ?? 0 })}
+      <div className="pq-bar">
+        <nav className="pq-crumb" aria-label="Breadcrumb">
+          <a
+            href="/practice"
+            onClick={(e) => {
+              e.preventDefault();
+              setShowLeaveModal(true);
+            }}
+          >
+            Practice
+          </a>{' '}
+          / {isBookmarkSession ? sessionName : 'By subject'}
+        </nav>
+        <div className="pq-actions">
+          {dailyUsage?.limited && (
+            <span role="status" className={`pq-quota${(dailyUsage.remaining ?? 0) > 0 ? '' : ' out'}`}>
+              {examText(language, 'freePlanLeft', { remaining: dailyUsage.remaining ?? 0, limit: dailyUsage.limit ?? 0 })}
+            </span>
+          )}
+          {!isFocusMode && !isBookmarkSession && (
+            <button
+              type="button"
+              className="u-btn"
+              aria-expanded={isTabletOrBelow ? showMobileFilterPanel : showFilters}
+              onClick={() => (isTabletOrBelow ? setShowMobileFilterPanel(true) : setShowFilters((v) => !v))}
+            >
+              <SlidersHorizontal size={15} /> Filters
+            </button>
+          )}
+          <button type="button" className="u-btn" onClick={toggleFocusMode}>
+            {isFocusMode ? 'Exit full screen' : 'Full screen'}
+          </button>
+          <button type="button" className="u-btn" onClick={() => handleFinishPracticeExam()}>
+            Finish session
+          </button>
         </div>
-      )}
-      {/* Top Header Bar */}
-      <ExamHeader
-        examTitle={cleanExamTitle(gExam)}
-        paperSubtitle={`${cleanExamTitle(gExam)} · ${gYear || (yearOptions[0] || 'All Years')}${gSubject ? ' · ' + gSubject : ''}`}
-        timeLeft={timeLeftRef.current}
-        language={language}
-        showSubmitButton={true}
-        showTimer={false}
-        topicName={gSubject}
-        subtopicName={''}
-        parentBreadcrumb="Student Dashboard"
-        onBack={() => setShowLeaveModal(true)}
-        onSubmitClick={() => handleFinishPracticeExam()}
-        focusMode={isFocusMode}
-        onToggleFocusMode={toggleFocusMode}
-        secondaryLanguage={secondaryLanguage}
-        onLanguageChange={handlePracticeLanguageChange}
-        onFilterClick={!isFocusMode && !isBookmarkSession ? () => setShowMobileFilterPanel(true) : undefined}
-        onRecsClick={() => setShowMobileRecs(true)}
-        recsCount={displayRecs.length}
-      />
+      </div>
 
       {/* Bookmark session: the filters don't apply, so a banner replaces them */}
       {isBookmarkSession && !isFocusMode && (
-        <div style={{ marginTop: 68, padding: '0 clamp(10px, 2.5vw, 24px)' }}>
+        <div style={{ marginBottom: 16 }}>
           <div
             data-testid="bookmark-session"
             style={{
@@ -1891,11 +1910,11 @@ export function StudentPracticeExamPage() {
       )}
 
       {/* Premium Floating Exam Filter Window — Desktop only; mobile/tablet uses header icon + top sheet */}
-      {!isFocusMode && !isTabletOrBelow && !isBookmarkSession && (
+      {showFilters && !isFocusMode && !isTabletOrBelow && !isBookmarkSession && (
         <div
           style={{
-            marginTop: 60,
-            padding: 'clamp(8px, 2vw, 14px) clamp(10px, 2.5vw, 24px) 6px clamp(10px, 2.5vw, 24px)',
+            marginBottom: 16,
+            position: 'relative',
             backgroundColor: 'transparent',
             zIndex: 80,
             flexShrink: 0,
@@ -3835,7 +3854,7 @@ export function StudentPracticeExamPage() {
                     textTransform: 'uppercase',
                   }}
                 >
-                  Cross Exam Similar Questions ({displayRecs.length})
+                  Similar questions ({displayRecs.length})
                 </span>
               </div>
               <button
@@ -3873,117 +3892,94 @@ export function StudentPracticeExamPage() {
           </div>
         </div>
       )}
-      {/* Main Console Workspace */}
-      <div
-        style={{
-          display: 'flex',
-          flex: 1,
-          minHeight: 0,
-          overflow: 'visible',
-          position: 'relative',
-          backgroundColor: 'var(--bg-subtle)',
-          gap: !isTabletOrBelow ? 20 : 0,
-          marginTop: isFocusMode || isTabletOrBelow ? 60 : 0,
-          paddingTop: 12,
-          paddingBottom: 16,
-          paddingRight: isTabletOrBelow ? 12 : 24,
-          paddingLeft: isTabletOrBelow ? 12 : 24,
-        }}
-      >
-        {/* Subtle Translating Indicator */}
-        {isTranslatingActiveQ && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full shadow-md animate-pulse">
-            <span className="inline-block w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-            Translating question to selected language...
-          </div>
-        )}
-
-        {/* Center Reading Canvas */}
-        <ExamQuestionCard
-          reportable
-          question={activeQuestion}
-          questionIndex={currentQIndex}
-          totalQuestions={totalQuestions}
-          selectedOptionId={currentResponse?.optionId || null}
-          selectedOptionLabel={currentResponse?.optionLabel || null}
-          isBookmarked={!!bookmarkedQs[currentQIndex]}
-          language={language}
-          mode="PRACTICE"
-          revealResult={currentRevealedResult}
-          solutionData={
-            activeQuestion
-              ? practiceSolutions[activeQuestion.question_id] ||
-                practiceSolutions[String(activeQuestion.question_id)] ||
-                null
-              : null
-          }
-          isRevealing={isSolutionLoading}
-          onSelectOption={(optId, optLbl) => handleSelectOption(optId, optLbl)}
-          confidence={activeQuestion ? confidenceMap[activeQuestion.question_id] ?? null : null}
-          onConfidenceChange={(value) => {
-            if (!activeQuestion) return;
-            const qId = activeQuestion.question_id;
-            setConfidenceMap((prev) => {
-              const updated = { ...prev };
-              if (value) updated[qId] = value;
-              else delete updated[qId];
-              return updated;
-            });
-          }}
-          onToggleBookmark={handleToggleBookmark}
-          onRevealAnswer={() => handleRevealAnswer()}
-          onShowSolution={() => handleShowSolution()}
-          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
-          onPrev={() => currentQIndex > 0 && handleSelectQuestion(currentQIndex - 1)}
-          onNext={() => {
-            if (currentQIndex < totalQuestions - 1) {
-              handleSelectQuestion(currentQIndex + 1);
-            } else {
-              setShowNoMoreQuestionsModal(true);
-            }
-          }}
-        />
-
-        {/* Right Side Recommended Questions Fixed Sidebar (Desktop, kept in focus mode) */}
-        {!isTabletOrBelow && (
-          <aside
-            style={{
-              width: 380,
-              backgroundColor: 'var(--bg-card)',
-              border: '1px solid #DCE5EA',
-              borderRadius: 'var(--radius)',
-              display: 'flex',
-              flexDirection: 'column',
-              padding: '16px 14px',
-              gap: 14,
-              overflowY: 'auto',
-              flexShrink: 0,
-              height: '100%',
-              boxShadow:
-                '0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.03)',
+      {/* Question on the left; solution and similar questions on the right */}
+      <div className="pq-layout">
+        <div style={{ minWidth: 0 }}>
+          {isTranslatingActiveQ && <div className="pq-notice" role="status">Translating question to selected language...</div>}
+          <PracticeQuestionCard
+            key={activeQuestion.question_id}
+            question={activeQuestion}
+            index={currentQIndex}
+            total={totalQuestions}
+            language={language}
+            secondaryLanguage={secondaryLanguage}
+            onLanguageChange={handlePracticeLanguageChange}
+            selectedOptionId={currentResponse?.optionId || null}
+            selectedOptionLabel={currentResponse?.optionLabel || null}
+            revealResult={currentRevealedResult ?? null}
+            isRevealing={isSolutionLoading}
+            isBookmarked={!!bookmarkedQs[currentQIndex]}
+            onToggleBookmark={handleToggleBookmark}
+            onSelectOption={(optId, optLbl) => handleSelectOption(optId, optLbl)}
+            confidence={confidenceMap[activeQuestion.question_id] ?? null}
+            onConfidenceChange={(value) => {
+              const qId = activeQuestion.question_id;
+              setConfidenceMap((prev) => {
+                const updated = { ...prev };
+                if (value) updated[qId] = value;
+                else delete updated[qId];
+                return updated;
+              });
             }}
-          >
-            <RecommendedQuestionsPanel
-              subtitle={
-                similarRecs.length > 0
-                  ? `Linked to this question first, then more from ${gSubject || 'your focus area'}.`
-                  : `Matched questions for ${gSubject || 'your focus area'}.`
+            onCheckAnswer={() => {
+              handleRevealAnswer();
+              handleShowSolution();
+            }}
+            onPrev={() => currentQIndex > 0 && handleSelectQuestion(currentQIndex - 1)}
+            onNext={() => {
+              if (currentQIndex < totalQuestions - 1) {
+                handleSelectQuestion(currentQIndex + 1);
+              } else {
+                setShowNoMoreQuestionsModal(true);
               }
-              questions={displayRecs}
-              isLoading={isPrefetchingRecs || isLoadingSimilar}
-              expandedId={expandedRecId}
-              selectedOptions={recUserResponses}
-              solutions={recSolutions}
-              solutionLoading={recSolutionLoading}
-              onToggleExpand={handleSelectRecommendation}
-              onSelectOption={handleSelectRecommendationOption}
-              examFilterToggles={recExamToggles}
-              onToggleExamFilter={toggleRecExam}
-              availableExams={availableExams}
-              language={language}
-            />
-          </aside>
-        )}
+            }}
+            onSimilar={() =>
+              isTabletOrBelow ? setShowMobileRecs(true) : similarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+          />
+        </div>
+
+        <div className="pq-side">
+          {currentRevealedResult && (
+            <section className="u-card" data-testid="practice-solution">
+              <QuestionSolutionMarkdownCard
+                variant="panel"
+                isLoading={isSolutionLoading}
+                isUserCorrect={currentRevealedResult.is_user_correct}
+                selectedOptionLabel={currentRevealedResult.user_selected_label || currentResponse?.optionLabel || undefined}
+                options={activeQuestion.options as any}
+                solution={
+                  practiceSolutions[activeQuestion.question_id] ||
+                  practiceSolutions[String(activeQuestion.question_id)] ||
+                  buildSolutionData(activeQuestion, currentQIndex, currentRevealedResult)
+                }
+              />
+            </section>
+          )}
+          {!isTabletOrBelow && (
+            <section className="u-card pq-similar" ref={similarRef}>
+              <RecommendedQuestionsPanel
+                subtitle={
+                  similarRecs.length > 0
+                    ? `Linked to this question first, then more from ${gSubject || 'your focus area'}.`
+                    : `Matched questions for ${gSubject || 'your focus area'}.`
+                }
+                questions={displayRecs}
+                isLoading={isPrefetchingRecs || isLoadingSimilar}
+                expandedId={expandedRecId}
+                selectedOptions={recUserResponses}
+                solutions={recSolutions}
+                solutionLoading={recSolutionLoading}
+                onToggleExpand={handleSelectRecommendation}
+                onSelectOption={handleSelectRecommendationOption}
+                examFilterToggles={recExamToggles}
+                onToggleExamFilter={toggleRecExam}
+                availableExams={availableExams}
+                language={language}
+              />
+            </section>
+          )}
+        </div>
       </div>
 
       {/* Floating 10-Second Post-Exam Countdown Banner */}
@@ -4301,5 +4297,6 @@ export function StudentPracticeExamPage() {
       )}
     </div>
     </ExamLanguageProvider>
+    </StudentLayout>
   );
 }

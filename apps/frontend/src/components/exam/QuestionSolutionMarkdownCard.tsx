@@ -71,6 +71,8 @@ interface QuestionSolutionMarkdownCardProps {
   selectedOptionLabel?: string;
   solution: QuestionSolutionData;
   isLoading?: boolean;
+  /** 'panel' is the compact side panel on the practice page. */
+  variant?: 'panel';
   options?: Array<{
     option_id?: number | string;
     id?: number | string;
@@ -220,6 +222,7 @@ export function QuestionSolutionMarkdownCard({
   solution,
   isLoading = false,
   options = [],
+  variant,
 }: QuestionSolutionMarkdownCardProps) {
   const { t } = useExamText();
   if (isLoading) {
@@ -420,6 +423,69 @@ export function QuestionSolutionMarkdownCard({
         : '',
     };
   });
+
+  if (variant === 'panel') {
+    const optionNotes = distractorsList
+      .map((item, idx) => ({
+        label: (item.label || String.fromCharCode(65 + idx)).replace(/[().\s]/g, '').toLowerCase(),
+        correct: !!item.is_correct,
+        note: item.distractor_analysis || '',
+      }))
+      .filter((o) => o.note);
+    const correct = (options || []).find((o, i) =>
+      (o.option_label || o.label || String.fromCharCode(65 + i)).replace(/[().\s]/g, '').toUpperCase() === correctLabel);
+    return (
+      <div className="pq-solution">
+        <div className="pq-solution-head">
+          <span className={`pq-mark ${isUserCorrect === false ? 'bad' : 'ok'}`}>{isUserCorrect === false ? '✕' : '✓'}</span>
+          <div>
+            <h2>
+              {t('optionIsCorrect', { label: correctLabel })}
+            </h2>
+            {selectedOptionLabel && selectedOptionLabel !== correctLabel && (
+              <p className="u-muted">{t('yourSelection', { label: selectedOptionLabel })}</p>
+            )}
+            {correct && <p className="u-muted">{correct.text || correct.option_text}</p>}
+          </div>
+        </div>
+
+        <h3>{t('detailedExplanation')}</h3>
+        <div className="pq-md">
+          {hasAuthoredExplanation ? (
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{detailedMarkdown}</ReactMarkdown>
+          ) : (
+            <p>{t('officialAnswerKeyConfirmed')}</p>
+          )}
+        </div>
+
+        {(reverseLogic || optionNotes.length > 0) && <h3>{t('optionAnalysis')}</h3>}
+        {reverseLogic ? (
+          <div className="pq-md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{reverseLogic}</ReactMarkdown></div>
+        ) : (
+          optionNotes.map((o) => (
+            <div key={o.label} className="pq-note">
+              <span className={`pq-mark small ${o.correct ? 'ok' : 'bad'}`}>{o.correct ? '✓' : '✕'}</span>
+              <div className="pq-md"><strong>({o.label})</strong> <ReactMarkdown remarkPlugins={[remarkGfm]}>{o.note}</ReactMarkdown></div>
+            </div>
+          ))
+        )}
+
+        {commonTraps.length > 0 && (
+          <div className="pq-trap">
+            <strong>Common trap</strong>
+            {commonTraps.map((trap) => <p key={trap}>{trap}</p>)}
+          </div>
+        )}
+
+        {keyTakeaways.length > 0 && (
+          <>
+            <h3>Key takeaways</h3>
+            <ul>{keyTakeaways.map((k) => <li key={k}>{k}</li>)}</ul>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div

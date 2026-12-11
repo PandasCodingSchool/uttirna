@@ -46,7 +46,7 @@ export function ConfidenceSelector({ value, onChange, disabled = false, compact 
             className="touch-target"
             style={{
               padding: compact ? '6px 8px' : '7px 12px',
-              borderRadius: 'var(--radius)',
+              borderRadius: 999,
               border: `1px solid ${active ? c.color : 'var(--border-color)'}`,
               backgroundColor: active ? c.bg : 'var(--bg-card)',
               color: disabled ? 'var(--text-disabled)' : active ? c.color : 'var(--text-secondary)',

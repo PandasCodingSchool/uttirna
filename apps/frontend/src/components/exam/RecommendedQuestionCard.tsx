@@ -67,7 +67,7 @@ export function RecommendedQuestionCard({
               overflowY: 'auto',
               background: 'var(--bg-card)',
               border: '1px solid #DCE5EA',
-              borderRadius: 8,
+              borderRadius: 18,
               padding: 24,
               boxShadow: '0 20px 48px rgba(15, 23, 42, 0.2)',
             }}
@@ -126,7 +126,7 @@ export function RecommendedQuestionCard({
           backgroundColor: isExpanded ? 'var(--bg-card)' : 'var(--bg-subtle)',
           border: '1px solid',
           borderColor: isExpanded ? 'var(--border-color)' : 'var(--border-color)',
-          borderRadius: 6,
+          borderRadius: 14,
           transition: 'all 0.15s ease',
           boxShadow: isExpanded ? '0 4px 12px rgba(15, 23, 42, 0.05)' : 'none',
           overflow: 'hidden',
@@ -162,7 +162,7 @@ export function RecommendedQuestionCard({
                 fontSize: 9.5,
                 fontWeight: 700,
                 padding: '2px 6px',
-                borderRadius: 3,
+                borderRadius: 999,
                 backgroundColor: 'var(--bg-hover)',
                 color: 'var(--text-secondary)',
                 textTransform: 'uppercase',
@@ -176,9 +176,9 @@ export function RecommendedQuestionCard({
                   fontSize: 9.5,
                   fontWeight: 600,
                   padding: '2px 6px',
-                  borderRadius: 3,
-                  backgroundColor: '#EEF2FF',
-                  color: '#4338CA',
+                  borderRadius: 999,
+                  backgroundColor: '#E1F1EF',
+                  color: '#155C56',
                 }}
               >
                 {rec.subtopic_name}
@@ -188,16 +188,16 @@ export function RecommendedQuestionCard({
             <span aria-hidden style={{ flexBasis: '100%', height: 0 }} />
             {(() => {
               const d = (rec.difficulty || 'MEDIUM').toUpperCase();
-              const bg = d === 'EASY' ? '#ECFDF5' : d === 'HARD' ? '#FEF2F2' : '#FFFBEB';
-              const text = d === 'EASY' ? '#047857' : d === 'HARD' ? '#B91C1C' : 'var(--status-warning)';
-              const border = d === 'EASY' ? '#A7F3D0' : d === 'HARD' ? '#FECACA' : '#FDE68A';
+              const bg = d === 'EASY' ? '#E4F3EA' : d === 'HARD' ? '#FBEAE9' : '#FDF1D8';
+              const text = d === 'EASY' ? '#1E7A4C' : d === 'HARD' ? '#B3261E' : 'var(--status-warning)';
+              const border = d === 'EASY' ? '#E4F3EA' : d === 'HARD' ? '#FBEAE9' : '#FDF1D8';
               return (
                 <span
                   style={{
                     fontSize: 9.5,
                     fontWeight: 700,
                     padding: '2px 6px',
-                    borderRadius: 3,
+                    borderRadius: 999,
                     backgroundColor: bg,
                     color: text,
                     border: `1px solid ${border}`,
@@ -212,7 +212,7 @@ export function RecommendedQuestionCard({
                 fontSize: 9.5,
                 fontWeight: 600,
                 padding: '2px 6px',
-                borderRadius: 3,
+                borderRadius: 999,
                 backgroundColor: 'var(--bg-subtle)',
                 color: 'var(--text-muted)',
                 border: '1px solid #DCE5EA',
@@ -226,9 +226,9 @@ export function RecommendedQuestionCard({
                   fontSize: 9.5,
                   fontWeight: 600,
                   padding: '2px 6px',
-                  borderRadius: 3,
-                  backgroundColor: '#F3E8FF',
-                  color: '#7E22CE',
+                  borderRadius: 999,
+                  backgroundColor: '#EEF3F5',
+                  color: '#3E5260',
                 }}
               >
                 {extractCanonicalExamName((rec as any).exam_name) || 'UPSC CSE'}{' '}
@@ -241,7 +241,7 @@ export function RecommendedQuestionCard({
                   fontSize: 9.5,
                   fontWeight: 700,
                   padding: '2px 6px',
-                  borderRadius: 3,
+                  borderRadius: 999,
                   backgroundColor: '#DCFCE7',
                   color: '#166534',
                   border: '1px solid #BBF7D0',
@@ -294,8 +294,8 @@ export function RecommendedQuestionCard({
                     fontWeight: 600,
                     padding: '2px 6px',
                     borderRadius: 10,
-                    backgroundColor: '#EEF2FF',
-                    color: '#4338CA',
+                    backgroundColor: '#E1F1EF',
+                    color: '#155C56',
                     border: '1px solid #C7D2FE',
                   }}
                 >
@@ -329,10 +329,10 @@ export function RecommendedQuestionCard({
                 if (showResult) {
                   if (isCorrect) {
                     borderStyle = '1px solid #1E7A4C';
-                    bgStyle = '#ECFDF5';
+                    bgStyle = '#E4F3EA';
                   } else if (isWrongSelected) {
                     borderStyle = '1px solid #EF4444';
-                    bgStyle = '#FEF2F2';
+                    bgStyle = '#FBEAE9';
                   }
                 }
 
@@ -352,7 +352,7 @@ export function RecommendedQuestionCard({
                       padding: '8px 10px',
                       border: borderStyle,
                       backgroundColor: bgStyle,
-                      borderRadius: 4,
+                      borderRadius: 10,
                       fontSize: 11.5,
                       color: 'var(--text-secondary)',
                       cursor: answeredOptId ? 'default' : 'pointer',
@@ -390,7 +390,7 @@ export function RecommendedQuestionCard({
                     <span
                       style={{
                         fontWeight: 800,
-                        color: showResult && isCorrect ? '#047857' : 'var(--text-secondary)',
+                        color: showResult && isCorrect ? '#1E7A4C' : 'var(--text-secondary)',
                       }}
                     >
                       {opt.option_label}.
@@ -411,7 +411,7 @@ export function RecommendedQuestionCard({
                   }}
                   style={{
                     padding: '7px 14px',
-                    borderRadius: 4,
+                    borderRadius: 10,
                     border: '1px solid #CBD5E1',
                     backgroundColor: 'var(--bg-card)',
                     color: 'var(--text-secondary)',

@@ -316,6 +316,78 @@ export function getOptionText(opt: any, lang: string, optIdx?: number, q?: any):
   return cleanOptionText(rawText, label);
 }
 
+/** What the solution view can show from the reveal response alone, until the full solution has loaded. */
+export function buildSolutionData(question: any, questionIndex: number, revealResult?: RevealAnswerResponse | null): QuestionSolutionData {
+  return {
+                    question_id: revealResult?.question_id,
+                    question_number: revealResult?.question_number || questionIndex + 1,
+                    correct_option_id: revealResult?.correct_option_id,
+                    correct_option_label: revealResult?.correct_option_label,
+                    difficulty: (question as any)?.difficulty || 'MEDIUM',
+                    topic:
+                      (question as any)?.topic_name ||
+                      (question as any)?.topic ||
+                      (question as any)?.section_code,
+                    subtopic: (question as any)?.subtopic_name || (question as any)?.subtopic,
+                    presigned_url: (revealResult as any)?.presigned_url,
+                    explanation:
+                      typeof revealResult?.explanation === 'object' &&
+                      revealResult?.explanation !== null
+                        ? {
+                            detailed_solution:
+                              (revealResult.explanation as any).detailed_solution ||
+                              (revealResult.explanation as any).detailed_text ||
+                              (revealResult.explanation as any).text ||
+                              (typeof revealResult.explanation === 'string'
+                                ? revealResult.explanation
+                                : ''),
+                            reverse_logic: (revealResult.explanation as any).reverse_logic || '',
+                            common_traps:
+                              (revealResult.explanation as any).common_traps ||
+                              (revealResult.explanation as any).traps ||
+                              [],
+                            key_takeaways:
+                              (revealResult.explanation as any).key_takeaways ||
+                              (revealResult.explanation as any).points_to_remember ||
+                              ((revealResult.explanation as any).key_takeaway
+                                ? [(revealResult.explanation as any).key_takeaway]
+                                : []),
+                          }
+                        : {
+                            detailed_solution:
+                              typeof revealResult?.explanation === 'string'
+                                ? revealResult.explanation
+                                : 'Detailed solution is available.',
+                          },
+                    distractor_scores: (() => {
+                      const baseScores: Record<string, any> = { ...(revealResult?.distractor_scores || {}) };
+                      (question.options || []).forEach((opt: any, idx: number) => {
+                        const optKey = String(opt.option_id ?? opt.id ?? idx);
+                        const optLabel = (opt.option_label || opt.label || String.fromCharCode(65 + idx)).replace(/[\(\)\.\s]/g, '').toUpperCase();
+                        const existingKey = Object.keys(baseScores).find((k) => k === optKey || baseScores[k]?.label === optLabel);
+                        if (existingKey) {
+                          baseScores[existingKey] = {
+                            ...baseScores[existingKey],
+                            text: baseScores[existingKey].text || opt.text || opt.option_text || '',
+                            distractor_analysis: baseScores[existingKey].distractor_analysis || opt.distractor_analysis || opt.analysis || '',
+                          };
+                        } else {
+                          baseScores[optKey] = {
+                            option_id: opt.option_id || opt.id,
+                            label: optLabel,
+                            text: opt.text || opt.option_text || '',
+                            is_correct: opt.is_correct,
+                            closeness_score: opt.closeness_score ?? (opt.is_correct ? 1.0 : 0.0),
+                            classification: opt.is_correct ? 'Correct Key' : 'Distractor',
+                            distractor_analysis: opt.distractor_analysis || opt.analysis || '',
+                          };
+                        }
+                      });
+                      return baseScores;
+                    })(),
+                  } as QuestionSolutionData;
+}
+
 export function ExamQuestionCard({
   question,
   questionIndex,
@@ -381,12 +453,12 @@ export function ExamQuestionCard({
   const getDifficultyColors = (diff: string) => {
     switch (diff) {
       case 'EASY':
-        return { text: '#059669', bg: '#ECFDF5', border: '#A7F3D0' };
+        return { text: '#1E7A4C', bg: '#E4F3EA', border: '#E4F3EA' };
       case 'HARD':
-        return { text: '#E11D48', bg: '#FFE4E6', border: '#FECDD3' };
+        return { text: '#B3261E', bg: '#FBEAE9', border: '#FBEAE9' };
       case 'MEDIUM':
       default:
-        return { text: '#D97706', bg: 'var(--status-warning-bg)', border: '#FDE68A' };
+        return { text: '#7A4F00', bg: '#FDF1D8', border: '#FDF1D8' };
     }
   };
   const diffColors = getDifficultyColors(difficultyLabel);
@@ -606,10 +678,10 @@ export function ExamQuestionCard({
                     fontSize: 12,
                     fontWeight: 800,
                     color: 'var(--primary-red)',
-                    backgroundColor: '#EFF6FF',
-                    border: '1px solid #BFDBFE',
+                    backgroundColor: '#E1F1EF',
+                    border: '1px solid #E1F1EF',
                     padding: '3px 10px',
-                    borderRadius: 2,
+                    borderRadius: 999,
                     letterSpacing: '0.04em',
                     fontVariantNumeric: 'tabular-nums',
                   }}
@@ -628,7 +700,7 @@ export function ExamQuestionCard({
                     backgroundColor: diffColors.bg,
                     border: `1px solid ${diffColors.border}`,
                     padding: '3px 8px',
-                    borderRadius: 2,
+                    borderRadius: 999,
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 4,
@@ -655,7 +727,7 @@ export function ExamQuestionCard({
                     backgroundColor: 'var(--bg-subtle)',
                     border: '1px solid #DCE5EA',
                     padding: '3px 8px',
-                    borderRadius: 2,
+                    borderRadius: 999,
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 4,
@@ -675,7 +747,7 @@ export function ExamQuestionCard({
                     backgroundColor: 'var(--bg-hover)',
                     border: '1px solid #DCE5EA',
                     padding: '3px 8px',
-                    borderRadius: 2,
+                    borderRadius: 999,
                   }}
                 >
                   +{marksVal} / -{negMarksVal}
@@ -687,17 +759,17 @@ export function ExamQuestionCard({
                     style={{
                       fontSize: 11,
                       fontWeight: 700,
-                      color: 'var(--primary-red)',
-                      backgroundColor: '#F0F9FF',
-                      border: '1px solid #BAE6FD',
+                      color: '#155C56',
+                      backgroundColor: '#E1F1EF',
+                      border: '1px solid #E1F1EF',
                       padding: '2px 8px',
-                      borderRadius: 2,
+                      borderRadius: 999,
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 4,
                     }}
                   >
-                    <Award size={12} color="#0284C7" />
+                    <Award size={12} color="#155C56" />
                     {examYearDisplay}
                   </span>
                 )}
@@ -708,11 +780,11 @@ export function ExamQuestionCard({
                     style={{
                       fontSize: 11,
                       fontWeight: 600,
-                      color: '#4338CA',
-                      backgroundColor: '#EEF2FF',
-                      border: '1px solid #C7D2FE',
+                      color: 'var(--text-secondary)',
+                      backgroundColor: '#EEF3F5',
+                      border: '1px solid #EEF3F5',
                       padding: '2px 8px',
-                      borderRadius: 2,
+                      borderRadius: 999,
                     }}
                   >
                     {subjectLabel}
@@ -727,9 +799,9 @@ export function ExamQuestionCard({
                       fontWeight: 600,
                       color: 'var(--text-secondary)',
                       backgroundColor: 'var(--bg-subtle)',
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid #DCE5EA',
                       padding: '2px 8px',
-                      borderRadius: 2,
+                      borderRadius: 999,
                     }}
                   >
                     {topicLabel}
@@ -746,7 +818,7 @@ export function ExamQuestionCard({
                       backgroundColor: 'var(--bg-card)',
                       border: '1px dashed #CBD5E1',
                       padding: '2px 7px',
-                      borderRadius: 2,
+                      borderRadius: 999,
                     }}
                   >
                     ↳ {subtopicLabel}
@@ -953,7 +1025,7 @@ export function ExamQuestionCard({
                       style={{
                         width: 26,
                         height: 26,
-                        borderRadius: 3,
+                        borderRadius: 12,
                         backgroundColor: badgeBg,
                         color: badgeColor,
                         border: badgeBorder,
@@ -1037,7 +1109,7 @@ export function ExamQuestionCard({
                         gap: 5,
                         padding: isMobile ? '0 12px' : '7px 14px',
                         ...(isMobile && { minHeight: 44, minWidth: 44, boxSizing: 'border-box' as const }),
-                        borderRadius: 3,
+                        borderRadius: 12,
                         border: '1px solid #CBD5E1',
                         backgroundColor: questionIndex === 0 ? '#EEF3F5' : '#FFFFFF',
                         color: questionIndex === 0 ? '#94A3B8' : 'var(--deep-navy)',
@@ -1097,7 +1169,7 @@ export function ExamQuestionCard({
                             ...(isMobile
                               ? { minHeight: 44, flex: 1, justifyContent: 'center', boxSizing: 'border-box' as const, whiteSpace: 'nowrap' as const }
                               : { minWidth: 212, justifyContent: 'center', boxSizing: 'border-box' as const }),
-                            borderRadius: 3,
+                            borderRadius: 12,
                             border: !selectedOptionId ? '1px solid #CBD5E1' : '1px solid var(--primary-red)',
                             backgroundColor: !selectedOptionId ? '#DCE5EA' : 'var(--primary-red)',
                             color: !selectedOptionId ? '#94A3B8' : '#FFFFFF',
@@ -1149,7 +1221,7 @@ export function ExamQuestionCard({
                             ...(isMobile
                               ? { minHeight: 44, flex: 1, justifyContent: 'center', boxSizing: 'border-box' as const, whiteSpace: 'nowrap' as const }
                               : { minWidth: 212, justifyContent: 'center', boxSizing: 'border-box' as const }),
-                            borderRadius: 3,
+                            borderRadius: 12,
                             border: showDetailedSolution
                               ? '1px solid var(--primary-red)'
                               : '1px solid #CBD5E1',
@@ -1189,7 +1261,7 @@ export function ExamQuestionCard({
                         gap: 5,
                         padding: isMobile ? '0 14px' : '7px 14px',
                         ...(isMobile && { minHeight: 44, boxSizing: 'border-box' as const }),
-                        borderRadius: 3,
+                        borderRadius: 12,
                         border: '1px solid #CBD5E1',
                         backgroundColor:
                           questionIndex >= totalQuestions - 1 ? '#EEF3F5' : '#FFFFFF',
@@ -1220,76 +1292,7 @@ export function ExamQuestionCard({
                   revealResult?.user_selected_label || selectedOptionLabel || undefined
                 }
                 options={question.options}
-                solution={
-                  solutionData || {
-                    question_id: revealResult?.question_id,
-                    question_number: revealResult?.question_number || questionIndex + 1,
-                    correct_option_id: revealResult?.correct_option_id,
-                    correct_option_label: revealResult?.correct_option_label,
-                    difficulty: (question as any)?.difficulty || 'MEDIUM',
-                    topic:
-                      (question as any)?.topic_name ||
-                      (question as any)?.topic ||
-                      (question as any)?.section_code,
-                    subtopic: (question as any)?.subtopic_name || (question as any)?.subtopic,
-                    presigned_url: (revealResult as any)?.presigned_url,
-                    explanation:
-                      typeof revealResult?.explanation === 'object' &&
-                      revealResult?.explanation !== null
-                        ? {
-                            detailed_solution:
-                              (revealResult.explanation as any).detailed_solution ||
-                              (revealResult.explanation as any).detailed_text ||
-                              (revealResult.explanation as any).text ||
-                              (typeof revealResult.explanation === 'string'
-                                ? revealResult.explanation
-                                : ''),
-                            reverse_logic: (revealResult.explanation as any).reverse_logic || '',
-                            common_traps:
-                              (revealResult.explanation as any).common_traps ||
-                              (revealResult.explanation as any).traps ||
-                              [],
-                            key_takeaways:
-                              (revealResult.explanation as any).key_takeaways ||
-                              (revealResult.explanation as any).points_to_remember ||
-                              ((revealResult.explanation as any).key_takeaway
-                                ? [(revealResult.explanation as any).key_takeaway]
-                                : []),
-                          }
-                        : {
-                            detailed_solution:
-                              typeof revealResult?.explanation === 'string'
-                                ? revealResult.explanation
-                                : 'Detailed solution is available.',
-                          },
-                    distractor_scores: (() => {
-                      const baseScores: Record<string, any> = { ...(revealResult?.distractor_scores || {}) };
-                      (question.options || []).forEach((opt: any, idx: number) => {
-                        const optKey = String(opt.option_id ?? opt.id ?? idx);
-                        const optLabel = (opt.option_label || opt.label || String.fromCharCode(65 + idx)).replace(/[\(\)\.\s]/g, '').toUpperCase();
-                        const existingKey = Object.keys(baseScores).find((k) => k === optKey || baseScores[k]?.label === optLabel);
-                        if (existingKey) {
-                          baseScores[existingKey] = {
-                            ...baseScores[existingKey],
-                            text: baseScores[existingKey].text || opt.text || opt.option_text || '',
-                            distractor_analysis: baseScores[existingKey].distractor_analysis || opt.distractor_analysis || opt.analysis || '',
-                          };
-                        } else {
-                          baseScores[optKey] = {
-                            option_id: opt.option_id || opt.id,
-                            label: optLabel,
-                            text: opt.text || opt.option_text || '',
-                            is_correct: opt.is_correct,
-                            closeness_score: opt.closeness_score ?? (opt.is_correct ? 1.0 : 0.0),
-                            classification: opt.is_correct ? 'Correct Key' : 'Distractor',
-                            distractor_analysis: opt.distractor_analysis || opt.analysis || '',
-                          };
-                        }
-                      });
-                      return baseScores;
-                    })(),
-                  }
-                }
+                solution={solutionData || buildSolutionData(question, questionIndex, revealResult)}
               />
             )}
           </div>
