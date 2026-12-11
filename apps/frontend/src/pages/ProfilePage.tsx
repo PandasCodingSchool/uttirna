@@ -6,7 +6,6 @@ import { AdminTopNav } from '../components/admin/AdminTopNav';
 import { AdminSidebar } from '../components/admin/AdminSidebar';
 import {
   User,
-  Target,
   CreditCard,
   Lock,
   Save,
@@ -19,10 +18,15 @@ import {
   BookOpen,
   Download,
   Calendar,
-  Bell
+  Bell,
+  Sun,
+  MessageSquare,
+  LogOut
 } from 'lucide-react';
 
-import { updateUserProfile, fetchCurrentUser } from '../services/authService';
+import { updateUserProfile, fetchCurrentUser, logoutUser } from '../services/authService';
+import { AppearanceSettings } from '../components/student/settings/AppearanceSettings';
+import { FeedbackSettings } from '../components/student/settings/FeedbackSettings';
 import { useRefreshUserOnFocus } from '../hooks/useRefreshUserOnFocus';
 import { UserAvatar } from '../components/common/UserAvatar';
 import { SUPPORTED_LANGUAGES } from '../constants/languages';
@@ -68,9 +72,9 @@ export function ProfilePage() {
   });
 
   const [searchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState<'personal' | 'exam' | 'notifications' | 'billing' | 'security'>(() => {
+  const [activeTab, setActiveTab] = useState<'personal' | 'exam' | 'notifications' | 'billing' | 'security' | 'appearance' | 'feedback'>(() => {
     const t = searchParams.get('tab');
-    return t === 'exam' || t === 'notifications' || t === 'billing' || t === 'security' ? t : 'personal';
+    return t === 'exam' || t === 'notifications' || t === 'billing' || t === 'security' || t === 'appearance' || t === 'feedback' ? t : 'personal';
   });
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -290,15 +294,18 @@ export function ProfilePage() {
         { id: 'security', label: 'Security & Password', icon: Lock },
       ]
     : [
-        { id: 'personal', label: 'Personal Info', icon: User },
-        { id: 'exam', label: 'Exam Targets', icon: Target },
+        { id: 'personal', label: 'Profile', icon: User },
         { id: 'notifications', label: 'Notifications', icon: Bell },
-        { id: 'billing', label: 'Billing & Plan', icon: CreditCard },
-        { id: 'security', label: 'Security & Password', icon: Lock },
+        { id: 'appearance', label: 'Appearance', icon: Sun },
+        { id: 'security', label: 'Security', icon: Shield },
+        { id: 'billing', label: 'Plan and billing', icon: CreditCard },
+        { id: 'feedback', label: 'Feedback', icon: MessageSquare },
       ];
 
   const profileContent = (
     <>
+      {(isAdmin || isSuperAdmin) && (
+      <>
       {/* ─── Profile Hero Banner Card ─────────────────────────────────────────── */}
       <div
         style={{
@@ -484,7 +491,45 @@ export function ProfilePage() {
         )}
       </div>
 
+      </>
+      )}
+
+      <div style={{ display: 'grid', gridTemplateColumns: (isAdmin || isSuperAdmin || isMobile) ? '1fr' : '300px minmax(0, 1fr)', gap: 24, alignItems: 'start' }}>
+      {!(isAdmin || isSuperAdmin) && (
+        <nav className="u-card" aria-label="Settings" style={{ padding: 10, display: isMobile ? 'flex' : 'block', overflowX: isMobile ? 'auto' : undefined, gap: 6 }}>
+          {availableTabs.map((tab) => {
+            const TabIcon = tab.icon;
+            const on = (activeTab === 'exam' ? 'personal' : activeTab) === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id as any)}
+                aria-current={on ? 'page' : undefined}
+                style={{ display: 'flex', alignItems: 'center', gap: 12, width: isMobile ? 'auto' : '100%', whiteSpace: 'nowrap', padding: '11px 14px', borderRadius: 12, border: 0, background: on ? '#E1F1EF' : 'transparent', color: on ? '#155C56' : 'var(--text-secondary)', fontWeight: on ? 800 : 500, fontSize: 15, cursor: 'pointer', textAlign: 'left', minHeight: 44 }}
+              >
+                <TabIcon size={17} /> {tab.label}
+              </button>
+            );
+          })}
+          <div style={{ borderTop: isMobile ? 0 : '1px solid var(--border-color)', margin: isMobile ? 0 : '8px 0 0', paddingTop: isMobile ? 0 : 8 }}>
+            <button
+              type="button"
+              onClick={async () => {
+                logoutUser();
+                try { await (window as any).Clerk?.signOut?.(); } catch { /* signed out locally */ }
+                window.location.href = '/signin';
+              }}
+              style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', whiteSpace: 'nowrap', padding: '11px 14px', borderRadius: 12, border: 0, background: 'transparent', color: '#B3261E', fontWeight: 800, fontSize: 15, cursor: 'pointer', minHeight: 44 }}
+            >
+              <LogOut size={17} /> Sign out
+            </button>
+          </div>
+        </nav>
+      )}
+      <div style={{ minWidth: 0 }}>
       {/* ─── Navigation Tabs Bar ─────────────────────────────────────────────── */}
+      {(isAdmin || isSuperAdmin) && (
       <div
         style={{
           display: 'flex',
@@ -534,9 +579,10 @@ export function ProfilePage() {
           );
         })}
       </div>
+      )}
 
       {/* ─── Settings Form & Content Body ───────────────────────────────────── */}
-      <form onSubmit={handleSaveChanges} style={{ maxWidth: 840 }}>
+      <form onSubmit={handleSaveChanges} style={{ maxWidth: (isAdmin || isSuperAdmin) ? 840 : undefined }}>
         
         {/* Tab 1: Personal Info */}
         {activeTab === 'personal' && (
@@ -778,7 +824,7 @@ export function ProfilePage() {
         )}
 
         {/* Tab 2: Exam Targets */}
-        {activeTab === 'exam' && (
+        {(activeTab === 'exam' || (activeTab === 'personal' && !(isAdmin || isSuperAdmin))) && (
           <div
             style={{
               backgroundColor: 'var(--bg-card)',
@@ -1061,6 +1107,9 @@ export function ProfilePage() {
         )}
 
         {/* Tab 3: Billing & Subscriptions */}
+        {activeTab === 'appearance' && <AppearanceSettings />}
+        {activeTab === 'feedback' && <FeedbackSettings />}
+
         {activeTab === 'billing' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             
@@ -1081,7 +1130,7 @@ export function ProfilePage() {
             >
               <div>
                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>
-                  Current Subscription Plan
+                  Your plan
                 </div>
                 <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span>{isPro ? (user.subscription_plan_name || 'Pro Plan') : 'Free Starter Plan'}</span>
@@ -1090,7 +1139,7 @@ export function ProfilePage() {
                 <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
                   {isPro && user.subscription_ends_at 
                     ? `Renews automatically on ${new Date(user.subscription_ends_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}` 
-                    : 'Basic free access with 10 PYQs / day limit'}
+                    : 'Free plan: 20 questions a day'}
                 </div>
               </div>
 
@@ -1140,7 +1189,7 @@ export function ProfilePage() {
               }}
             >
               <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16 }}>
-                Billing History & Download Receipts
+                Receipts
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -1279,7 +1328,7 @@ export function ProfilePage() {
         )}
 
         {/* ─── Save Changes Sticky Action Bar (the Notifications tab saves on its own) ───────── */}
-        <div style={{ marginTop: 24, display: activeTab === 'notifications' ? 'none' : 'flex', flexWrap: 'wrap', alignItems: 'center', gap: isMobile ? 12 : 16 }}>
+        <div style={{ marginTop: 24, display: ['notifications', 'appearance', 'feedback', 'billing'].includes(activeTab) ? 'none' : 'flex', flexWrap: 'wrap', alignItems: 'center', gap: isMobile ? 12 : 16 }}>
           <button
             type="submit"
             disabled={isSaving}
@@ -1319,6 +1368,8 @@ export function ProfilePage() {
         </div>
 
       </form>
+      </div>
+      </div>
     </>
   );
 
@@ -1363,7 +1414,7 @@ export function ProfilePage() {
   }
 
   return (
-    <StudentLayout pageTitle="Account Settings">
+    <StudentLayout pageTitle="Settings">
       {profileContent}
     </StudentLayout>
   );

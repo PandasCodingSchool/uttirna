@@ -371,13 +371,34 @@ export function MistakesPage() {
         <RevisionTabs active="mistakes" />
 
         {locked ? (
-          <div data-testid="mistakes-locked" className="u-card" style={{ textAlign: 'center', padding: isMobile ? 24 : 40 }}>
-            <Crown size={32} color="#F2B84B" />
-            <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', margin: '12px 0 8px' }}>The mistake notebook is part of Pro</h2>
-            <p className="u-muted" style={{ margin: '0 auto 20px', maxWidth: 440, lineHeight: 1.5 }}>
-              See every question you've got wrong, the ones you keep missing, and practise just those until they stick.
-            </p>
-            <Link to="/billing" className="u-btn u-btn-amber">Upgrade to Pro</Link>
+          <div data-testid="mistakes-locked" style={{ position: 'relative', minHeight: 420 }}>
+            <div aria-hidden="true" style={{ display: 'grid', gap: 14 }}>
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="u-card" style={{ padding: 18 }}>
+                  <div className="u-skel" style={{ height: 12, width: '30%', marginBottom: 12 }} />
+                  <div className="u-skel" style={{ height: 12, width: '100%', marginBottom: 8 }} />
+                  <div className="u-skel" style={{ height: 12, width: '70%' }} />
+                </div>
+              ))}
+            </div>
+            <div className="u-card" style={{ position: 'absolute', top: 40, left: '50%', transform: 'translateX(-50%)', width: 'min(480px, 92%)', padding: 24, boxShadow: '0 12px 32px rgba(16, 34, 44, 0.12)' }}>
+              <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
+                <span style={{ width: 52, height: 52, borderRadius: 14, background: '#FDF1D8', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Crown size={22} color="#B07A12" />
+                </span>
+                <div>
+                  <div style={{ fontSize: 20, fontWeight: 800 }}>Your mistakes are saved for you</div>
+                  <div className="u-muted" style={{ fontSize: 14 }}>Every wrong answer, grouped by subject and how often you miss it.</div>
+                </div>
+              </div>
+              <ul className="u-muted" style={{ margin: '0 0 16px', paddingLeft: 20, fontSize: 14, lineHeight: 1.8 }}>
+                <li>Filter by subject or "missed 2+ times"</li>
+                <li>Solve again right in the list</li>
+                <li>Practise them all as one test</li>
+              </ul>
+              <Link to="/billing" className="u-btn u-btn-primary u-btn-block">Unlock with Pro</Link>
+              <p className="u-muted" style={{ textAlign: 'center', fontSize: 13, margin: '10px 0 0' }}>Your mistakes stay saved either way.</p>
+            </div>
           </div>
         ) : (
           <>
