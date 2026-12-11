@@ -563,7 +563,6 @@ export function ExamQuestionCard({
           style={{
             backgroundColor: 'var(--bg-card)',
             border: '1px solid #DCE5EA',
-            borderTop: '4px solid var(--primary-red)',
             borderRadius: 'var(--radius)',
             boxShadow: '0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.03)',
             padding: 'clamp(12px, 2.5vw, 20px)',
@@ -880,7 +879,7 @@ export function ExamQuestionCard({
                 const isWrongSelectedOpt = revealResult && isSelected && !isCorrectOpt;
 
                 let borderStyle = isSelected ? '1.5px solid var(--primary-red)' : '1px solid #DCE5EA';
-                let bgStyle = isSelected ? '#F0F9FF' : '#F6F9FA';
+                let bgStyle = isSelected ? '#E1F1EF' : 'var(--bg-card)';
                 let badgeBg = isSelected ? 'var(--primary-red)' : '#FFFFFF';
                 let badgeColor = isSelected ? '#FFFFFF' : '#475569';
                 let badgeBorder = isSelected ? '1px solid var(--primary-red)' : '1px solid #CBD5E1';
@@ -915,8 +914,8 @@ export function ExamQuestionCard({
                       display: 'flex',
                       alignItems: 'center',
                       gap: 12,
-                      padding: '10px 14px',
-                      borderRadius: 4,
+                      padding: '12px 16px',
+                      borderRadius: 14,
                       border: borderStyle,
                       backgroundColor: bgStyle,
                       color: 'var(--deep-navy)',

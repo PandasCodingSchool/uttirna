@@ -59,9 +59,9 @@ export function ExamHeader({
   const controlBox = { height: controlSize, minHeight: controlSize, boxSizing: 'border-box' as const };
 
   const isCriticalTime = timeLeft < 120; // < 2 mins
-  const isLowTime = timeLeft < 600; // < 10 mins
 
-  const timerColor = isCriticalTime ? 'var(--primary-red-border)' : isLowTime ? '#FDE68A' : 'var(--bg-card)';
+  const timerColor = isCriticalTime ? 'var(--danger)' : '#7A4F00';
+  const timerBg = isCriticalTime ? '#FBEAE9' : '#FDF1D8';
 
   const formatTime = (secs: number) => {
     const h = Math.floor(secs / 3600);
@@ -80,11 +80,10 @@ export function ExamHeader({
         left: 0,
         right: 0,
         zIndex: 100,
-        background: 'linear-gradient(90deg, var(--ink-black) 0%, var(--deep-navy) 100%)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+        background: 'var(--bg-card)',
+        borderBottom: '1px solid var(--border-color)',
         backdropFilter: 'blur(8px)',
         WebkitBackdropFilter: 'blur(8px)',
-        boxShadow: '0 4px 20px rgba(15, 29, 56, 0.35)',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -123,7 +122,7 @@ export function ExamHeader({
                 alignItems: 'center',
                 gap: 6,
                 fontSize: 'clamp(12px, 2.5vw, 14px)',
-                color: 'rgba(255, 255, 255, 0.75)',
+                color: 'var(--text-muted)',
                 fontWeight: 500,
                 fontFamily: "'Manrope', 'Mukta', sans-serif",
                 overflow: 'hidden',
@@ -139,7 +138,7 @@ export function ExamHeader({
                   background: 'none',
                   border: 'none',
                   padding: 0,
-                  color: 'rgba(255, 255, 255, 0.95)',
+                  color: 'var(--ink-black)',
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontSize: 'inherit',
@@ -160,8 +159,8 @@ export function ExamHeader({
 
               {topicName && (
                 <>
-                  <ChevronRight size={13} color="rgba(255, 255, 255, 0.35)" />
-                  <span style={{ color: 'rgba(255, 255, 255, 0.9)', fontWeight: 600 }}>
+                  <ChevronRight size={13} color="#9FB0BC" />
+                  <span style={{ color: 'var(--ink-black)', fontWeight: 600 }}>
                     {topicName}
                   </span>
                 </>
@@ -169,7 +168,7 @@ export function ExamHeader({
 
               {subtopicName && subtopicName !== 'Choose Subtopic' && subtopicName !== topicName && (
                 <>
-                  <ChevronRight size={13} color="rgba(255, 255, 255, 0.35)" />
+                  <ChevronRight size={13} color="#9FB0BC" />
                   <span style={{ color: 'var(--primary-red)', fontWeight: 600 }}>{subtopicName}</span>
                 </>
               )}
@@ -187,12 +186,10 @@ export function ExamHeader({
             alignItems: 'center',
             gap: 6,
             borderRadius: 'var(--radius)',
-            backgroundColor: 'rgba(255, 255, 255, 0.07)',
-            border: '1px solid rgba(255, 255, 255, 0.14)',
-            boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(15, 29, 56, 0.3)',
+            backgroundColor: timerBg,
             backdropFilter: 'blur(4px)',
             WebkitBackdropFilter: 'blur(4px)',
-            padding: '4px 10px',
+            padding: '4px 14px',
             // Phones: the timer is in normal flow; auto margins centre it between logo and controls
             ...(isTabletOrBelow && { margin: '0 auto', flexShrink: 0 }),
           }}
@@ -203,7 +200,7 @@ export function ExamHeader({
               <span
                 style={{
                   fontSize: 8,
-                  color: 'rgba(255, 255, 255, 0.55)',
+                  color: timerColor,
                   textTransform: 'uppercase',
                   letterSpacing: '0.1em',
                   fontWeight: 700,
@@ -251,8 +248,8 @@ export function ExamHeader({
               alignItems: 'stretch',
               padding: 2,
               gap: 2,
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.22)',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid #C5D2DA',
               borderRadius: 'var(--radius)',
               ...controlBox,
               flexShrink: 0,
@@ -277,8 +274,8 @@ export function ExamHeader({
                     padding: '0 8px',
                     border: 'none',
                     borderRadius: 'calc(var(--radius) - 1px)',
-                    backgroundColor: active ? 'var(--bg-card)' : 'transparent',
-                    color: active ? 'var(--deep-navy)' : 'rgba(255, 255, 255, 0.85)',
+                    backgroundColor: active ? '#E1F1EF' : 'transparent',
+                    color: active ? '#155C56' : 'var(--text-secondary)',
                     fontSize: 'clamp(11px, 2vw, 12.5px)',
                     fontWeight: 700,
                     fontFamily: "'Manrope', 'Mukta', sans-serif",
@@ -300,12 +297,12 @@ export function ExamHeader({
               display: 'flex',
               alignItems: 'center',
               gap: 5,
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.22)',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid #C5D2DA',
               borderRadius: 'var(--radius)',
               padding: '0 8px',
               ...controlBox,
-              color: 'var(--bg-card)',
+              color: 'var(--ink-black)',
               flexShrink: 0,
               fontSize: 'clamp(11px, 2vw, 12.5px)',
               fontWeight: 600,
@@ -313,7 +310,7 @@ export function ExamHeader({
             }}
             title={onLanguageChange ? 'Set a secondary language in your Profile to switch languages here.' : 'Language for this session.'}
           >
-            {!isMobile && <Globe size={14} style={{ color: 'rgba(255, 255, 255, 0.7)', flexShrink: 0 }} />}
+            {!isMobile && <Globe size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />}
             {/* Phones only have room for the short native name */}
             <span>{isMobile ? getLanguageOption(language).nativeName : `${getLanguageOption(language).nativeName} (${getLanguageOption(language).name})`}</span>
           </div>
@@ -331,9 +328,9 @@ export function ExamHeader({
               minWidth: controlSize,
               ...controlBox,
               borderRadius: 'var(--radius)',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              backgroundColor: 'rgba(255, 255, 255, 0.09)',
-              color: 'var(--bg-card)',
+              border: '1px solid #C5D2DA',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--ink-black)',
               cursor: 'pointer',
               flexShrink: 0,
               transition: 'all 0.15s ease',
@@ -359,9 +356,9 @@ export function ExamHeader({
               ...controlBox,
               padding: recsCount ? '0 8px' : 0,
               borderRadius: 'var(--radius)',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              backgroundColor: 'rgba(255, 255, 255, 0.09)',
-              color: 'var(--bg-card)',
+              border: '1px solid #C5D2DA',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--ink-black)',
               cursor: 'pointer',
               flexShrink: 0,
               fontSize: 11.5,
@@ -389,9 +386,9 @@ export function ExamHeader({
               minWidth: controlSize,
               ...controlBox,
               borderRadius: 'var(--radius)',
-              border: `1px solid ${focusMode ? 'rgba(var(--primary-red-rgb), 0.5)' : 'rgba(255, 255, 255, 0.25)'}`,
-              backgroundColor: focusMode ? 'rgba(var(--primary-red-rgb), 0.18)' : 'rgba(255, 255, 255, 0.09)',
-              color: 'var(--bg-card)',
+              border: `1px solid ${focusMode ? 'var(--primary-red)' : '#C5D2DA'}`,
+              backgroundColor: focusMode ? '#E1F1EF' : 'var(--bg-card)',
+              color: 'var(--ink-black)',
               fontSize: 'clamp(11.5px, 2.5vw, 12.5px)',
               fontWeight: 600,
               cursor: 'pointer',
@@ -415,9 +412,9 @@ export function ExamHeader({
               ...controlBox,
               flexShrink: 0,
               borderRadius: 'var(--radius)',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              backgroundColor: 'rgba(255, 255, 255, 0.09)',
-              color: 'var(--bg-card)',
+              border: '1px solid #C5D2DA',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--ink-black)',
               fontSize: 'clamp(11.5px, 2.5vw, 12.5px)',
               fontWeight: 600,
               cursor: isSubmitting ? 'not-allowed' : 'pointer',
@@ -427,11 +424,11 @@ export function ExamHeader({
             }}
             onMouseEnter={(e) => {
               if (!isSubmitting)
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.18)';
+                e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
             }}
             onMouseLeave={(e) => {
               if (!isSubmitting)
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.09)';
+                e.currentTarget.style.backgroundColor = 'var(--bg-card)';
             }}
           >
             {isSubmitting ? t('submitting') : isMobile ? t('submit') : t('submitTest')}

@@ -117,7 +117,7 @@ export function HeaderSearch({ compact = false }: { compact?: boolean }) {
 
   const input = (
     <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%' }}>
-      <span style={{ position: 'absolute', left: 12, display: 'flex', pointerEvents: 'none', color: 'rgba(255,255,255,0.5)' }}>
+      <span style={{ position: 'absolute', left: 12, display: 'flex', pointerEvents: 'none', color: 'var(--text-muted)' }}>
         <Search size={15} />
       </span>
       <input
@@ -132,14 +132,14 @@ export function HeaderSearch({ compact = false }: { compact?: boolean }) {
         }}
         onFocus={() => setOpen(true)}
         style={{
-          width: '100%', height: 38, paddingLeft: 36, paddingRight: compact ? 12 : 44,
-          borderRadius: 'var(--radius)', border: '1px solid rgba(255,255,255,0.14)',
-          backgroundColor: 'rgba(0,0,0,0.25)', color: '#fff', fontSize: compact ? 16 : 13, // 16px on phones stops iOS zooming into the field
+          width: '100%', height: 44, paddingLeft: 38, paddingRight: compact ? 12 : 44,
+          borderRadius: 999, border: '1px solid #C5D2DA',
+          backgroundColor: 'var(--bg-card)', color: 'var(--ink-black)', fontSize: compact ? 16 : 14, // 16px on phones stops iOS zooming into the field
           outline: 'none', boxSizing: 'border-box',
         }}
       />
       {!compact && !query && (
-        <span style={{ position: 'absolute', right: 10, fontSize: 10.5, fontWeight: 600, color: 'rgba(255,255,255,0.45)', backgroundColor: 'rgba(255,255,255,0.08)', padding: '2px 6px', borderRadius: 4, border: '1px solid rgba(255,255,255,0.1)', pointerEvents: 'none' }}>
+        <span style={{ position: 'absolute', right: 10, fontSize: 10.5, fontWeight: 600, color: 'var(--text-muted)', backgroundColor: 'var(--bg-secondary)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border-color)', pointerEvents: 'none' }}>
           ⌘K
         </span>
       )}
@@ -208,12 +208,12 @@ export function HeaderSearch({ compact = false }: { compact?: boolean }) {
           }}
           className="touch-target"
           aria-label={expanded ? 'Close search' : 'Search'}
-          style={{ background: 'transparent', border: 'none', color: 'var(--bg-card)', cursor: 'pointer', padding: 8, display: 'flex' }}
+          style={{ background: 'transparent', border: 'none', color: 'var(--ink-black)', cursor: 'pointer', padding: 8, display: 'flex' }}
         >
           {expanded ? <X size={19} /> : <Search size={19} />}
         </button>
         {expanded && (
-          <div style={{ position: 'fixed', top: 'var(--header-height, 60px)', left: 0, right: 0, padding: '8px 16px', backgroundColor: '#10222C', zIndex: 205, boxShadow: '0 8px 16px rgba(0,0,0,0.2)' }}>
+          <div style={{ position: 'fixed', top: 'var(--header-height, 60px)', left: 0, right: 0, padding: '8px 16px', backgroundColor: 'var(--bg-card)', borderBottom: '1px solid var(--border-color)', zIndex: 205, boxShadow: '0 8px 16px rgba(0,0,0,0.2)' }}>
             <div style={{ position: 'relative' }}>
               {input}
               {dropdown}

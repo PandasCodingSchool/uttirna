@@ -12,7 +12,6 @@ import {
   Check,
   Menu,
   Zap,
-  Flame,
   X,
   MessageSquareWarning
 } from 'lucide-react';
@@ -21,6 +20,11 @@ import { ReportProblemModal } from './ReportProblemModal';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { guardedFetch } from '../../utils/apiGuard';
 import { HeaderSearch } from './HeaderSearch';
+
+/** Pages that show a one-line description under their title. */
+const PAGE_SUBTITLES: Record<string, string> = {
+  Practice: 'Previous year questions, as papers, by subject or as your own test',
+};
 
 interface StudentTopHeaderProps {
   user: any;
@@ -236,99 +240,25 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
       ref={headerRef}
       className="app-top-header"
     >
-      {/* Left: Hamburger menu (mobile), Brand Logo & Page Title */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-        {onToggleSidebar && (
-          <button
-            type="button"
-            onClick={onToggleSidebar}
-            className="touch-target"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--bg-card)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 6,
-              borderRadius: 'var(--radius)',
-              marginRight: -4,
-            }}
-            title="Toggle Navigation Menu"
-            aria-label="Toggle navigation menu"
-          >
+      {/* Left: menu button (small screens) and page title */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, marginRight: 'auto' }}>
+        {onToggleSidebar && isTabletOrBelow && (
+          <button type="button" onClick={onToggleSidebar} className="u-icon-btn" aria-label="Toggle navigation menu">
             <Menu size={22} />
           </button>
         )}
-
-        <a
-          href="https://examplanner.in"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 9,
-            textDecoration: 'none',
-            flexShrink: 0
-          }}
-        >
-          <img
-            src="/logo.svg"
-            alt="Uttirna"
-            style={{
-              width: 28,
-              height: 28,
-              objectFit: 'contain',
-              borderRadius: 4,
-            }}
-          />
-          {!isMobile && (
-            <div style={{ lineHeight: 1.15, display: 'flex', alignItems: 'center' }}>
-              <span style={{ fontSize: 17, fontWeight: 800, letterSpacing: '0.01em', color: '#FFFFFF', fontFamily: 'Manrope, Mukta, sans-serif' }}>uttirna</span>
-            </div>
-          )}
-        </a>
-
-        {!isTabletOrBelow && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
-            <span style={{ color: 'var(--bg-card)', fontWeight: 600 }}>
-              {pageTitle}
-            </span>
-          </div>
-        )}
+        <div style={{ minWidth: 0 }}>
+          <div className="u-page-title" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pageTitle}</div>
+          {PAGE_SUBTITLES[pageTitle] && !isTabletOrBelow && <div className="u-page-sub">{PAGE_SUBTITLES[pageTitle]}</div>}
+        </div>
       </div>
 
       {/* Center: search (questions, papers, topics) */}
-      {showInlineSearch && <HeaderSearch />}
+      {showInlineSearch && <div style={{ width: 'min(340px, 40vw)', display: 'flex' }}><HeaderSearch /></div>}
 
       {/* Right Controls: Search (phones), Streak, Notification Bell, User Avatar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 16, position: 'relative', flexShrink: 0 }}>
         {!showInlineSearch && <HeaderSearch compact />}
-
-        {/* Current study streak */}
-        {typeof currentUser?.current_streak === 'number' && (
-          <div
-            title={`Current streak: ${currentUser.current_streak} day${currentUser.current_streak === 1 ? '' : 's'}`}
-            aria-label={`Current streak: ${currentUser.current_streak} day${currentUser.current_streak === 1 ? '' : 's'}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-              padding: '4px 10px',
-              borderRadius: 999,
-              backgroundColor: 'rgba(249, 115, 22, 0.15)',
-              border: '1px solid rgba(249, 115, 22, 0.4)',
-              color: 'var(--bg-card)',
-              fontSize: 13,
-              fontWeight: 700,
-              lineHeight: 1,
-            }}
-          >
-            <Flame size={16} color="#F97316" fill={currentUser.current_streak > 0 ? '#F97316' : 'none'} />
-            <span>{currentUser.current_streak}</span>
-            {!isMobile && <span style={{ fontWeight: 500, opacity: 0.8 }}>day{currentUser.current_streak === 1 ? '' : 's'}</span>}
-          </div>
-        )}
 
         {/* Notification Bell */}
         <div style={{ position: 'relative' }}>
@@ -347,14 +277,14 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: 'var(--bg-card)',
+              color: 'var(--ink-black)',
               transition: 'all 0.15s ease',
               padding: 8,
             }}
             title="Notifications"
             aria-label="Notifications"
           >
-            <Bell size={19} color="var(--bg-card)" />
+            <Bell size={20} color="var(--ink-black)" />
             {unreadCount > 0 && (
               <span
                 style={{
@@ -562,7 +492,6 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 2px 6px rgba(var(--primary-red-rgb), 0.3)',
               backgroundColor: 'transparent'
             }}
             aria-label="User menu"

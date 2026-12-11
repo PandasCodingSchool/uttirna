@@ -5,6 +5,9 @@ import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { UserRole } from './types/auth';
 
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
+const PracticeHubPage = lazy(() =>
+  import('./pages/PracticeHubPage').then((m) => ({ default: m.PracticeHubPage })),
+);
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 );
@@ -209,6 +212,7 @@ export default function App() {
             }
           >
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/practice" element={<PracticeHubPage />} />
             <Route path="/learn/current-affairs" element={<CurrentAffairsPage />} />
             <Route path="/learn/current-affairs/:id" element={<CurrentAffairsDetailPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />

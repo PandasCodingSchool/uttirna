@@ -1,23 +1,52 @@
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import {
-  LayoutDashboard,
-  Calendar,
-  BookOpen,
-  Brain,
-  BarChart2,
-  Trophy,
-  Medal,
-  Crown,
-  X,
-  Bookmark,
-  Globe,
-  Bell,
-  Swords,
-  NotebookPen,
-} from 'lucide-react';
+import { Home, List, Calendar, TrendingUp, Repeat, Trophy, Newspaper, Settings, Star, X } from 'lucide-react';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { prefetchRoute } from '../../utils/routePrefetch';
+import { useDailyUsage } from '../../hooks/useDailyUsage';
+
+interface Section {
+  icon: typeof Home;
+  label: string;
+  to: string;
+  also?: string[];
+  children?: { label: string; to: string }[];
+}
+
+const SECTIONS: Section[] = [
+  { icon: Home, label: 'Home', to: '/dashboard' },
+  { icon: List, label: 'Practice', to: '/practice', also: ['/pyq', '/mocks'] },
+  { icon: Calendar, label: 'Planner', to: '/study-planner' },
+  {
+    icon: TrendingUp, label: 'Progress', to: '/analytics',
+    children: [
+      { label: 'Analytics', to: '/analytics' },
+      { label: 'Weekly insights', to: '/reports/weekly' },
+      { label: 'Performance rank', to: '/reports/monthly' },
+    ],
+  },
+  {
+    icon: Repeat, label: 'Revision', to: '/mistakes',
+    children: [
+      { label: 'Mistake notebook', to: '/mistakes' },
+      { label: 'Bookmarks', to: '/bookmarks' },
+    ],
+  },
+  {
+    icon: Trophy, label: 'Compete', to: '/challenges',
+    children: [
+      { label: 'Challenges', to: '/challenges' },
+      { label: 'Leaderboard', to: '/leaderboard' },
+    ],
+  },
+  {
+    icon: Newspaper, label: 'Updates', to: '/learn/current-affairs',
+    children: [
+      { label: 'Current affairs', to: '/learn/current-affairs' },
+      { label: 'Announcements', to: '/notifications' },
+    ],
+  },
+];
 
 interface StudentSidebarProps {
   user?: any;
@@ -29,7 +58,6 @@ interface StudentSidebarProps {
 
 export function StudentSidebar({
   user,
-  collapsed,
   mobileOpen,
   onCloseMobile,
 }: StudentSidebarProps) {
@@ -62,88 +90,10 @@ export function StudentSidebar({
     };
   }, [isMobile, mobileOpen]);
 
-  const navItems = [
-    { icon: LayoutDashboard, label: 'Dashboard', to: '/dashboard' },
-    { icon: BookOpen, label: 'PYQs Simulation', to: '/pyq' },
-    { icon: Brain, label: 'Analyse & Practice PYQs', to: '/mocks' },
-    { icon: Calendar, label: 'Study Planner', to: '/study-planner' },
-    { icon: Swords, label: 'Challenges', to: '/challenges' },
-    { icon: BarChart2, label: 'Analytics', to: '/analytics' },
-    { icon: Globe, label: 'Current Affairs', to: '/learn/current-affairs' },
-    { icon: Bell, label: 'Announcements', to: '/notifications' },
-    { icon: Bookmark, label: 'Bookmarks', to: '/bookmarks' },
-    { icon: NotebookPen, label: 'Mistake Notebook', to: '/mistakes' },
-  ];
+  const usage = useDailyUsage(user);
+  const isFree = user?.subscription_tier !== 'PREMIUM';
 
-  const reportItems = [
-    { icon: BarChart2, label: 'Weekly Insights', to: '/reports/weekly' },
-    { icon: Medal, label: 'Leaderboard', to: '/leaderboard' },
-    { icon: Trophy, label: 'Performance Rank', to: '/reports/monthly' },
-  ];
-
-  const isCollapsedDesktop = collapsed && !isMobile;
-
-  const renderNavItem = (item: { icon: any; label: string; to: string }) => {
-    const isActive = currentPath === item.to;
-    const Icon = item.icon;
-
-    return (
-      <Link
-        key={item.to}
-        to={item.to}
-        onClick={onCloseMobile}
-        title={isCollapsedDesktop ? item.label : undefined}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          padding: isCollapsedDesktop ? '10px 0' : '10px 14px',
-          justifyContent: isCollapsedDesktop ? 'center' : 'flex-start',
-          borderRadius: 'var(--radius)',
-          textDecoration: 'none',
-          fontSize: 13.5,
-          fontWeight: isActive ? 600 : 400,
-          color: isActive ? 'var(--bg-card)' : 'rgba(255, 255, 255, 0.65)',
-          backgroundColor: isActive ? 'rgba(var(--primary-red-rgb), 0.15)' : 'transparent',
-          borderLeft:
-            isActive && !isCollapsedDesktop ? '3px solid var(--primary-red)' : '3px solid transparent',
-          transition: 'all 0.15s ease',
-          position: 'relative',
-          minHeight: 44 /* Touch target */,
-        }}
-        onTouchStart={() => prefetchRoute(item.to)}
-        onMouseEnter={(e) => {
-          prefetchRoute(item.to);
-          if (!isActive) {
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-            e.currentTarget.style.color = 'var(--bg-card)';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isActive) {
-            e.currentTarget.style.backgroundColor = 'transparent';
-            e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)';
-          }
-        }}
-      >
-        <Icon
-          size={17}
-          color={isActive ? 'var(--primary-red)' : 'rgba(255, 255, 255, 0.65)'}
-          style={{ flexShrink: 0 }}
-        />
-        {!isCollapsedDesktop && <span>{item.label}</span>}
-      </Link>
-    );
-  };
-
-  // Build sidebar CSS class
-  const sidebarClass = [
-    'app-sidebar',
-    isCollapsedDesktop ? 'collapsed' : '',
-    isMobile && mobileOpen ? 'mobile-open' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const sidebarClass = ['app-sidebar', isMobile && mobileOpen ? 'mobile-open' : ''].filter(Boolean).join(' ');
 
   return (
     <>
@@ -152,156 +102,73 @@ export function StudentSidebar({
         <div className="sidebar-backdrop" onClick={onCloseMobile} aria-hidden="true" />
       )}
 
-      {/* Sidebar */}
       <aside
         className={sidebarClass}
         role="navigation"
         aria-label="Main navigation"
         aria-hidden={isMobile && !mobileOpen ? 'true' : undefined}
       >
-        {/* Label row — the header hamburger is the only sidebar toggle; mobile keeps a close X */}
-        {(!isCollapsedDesktop || isMobile) && (
-          <div
-            style={{
-              padding: '16px 16px 6px 20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <span
-              style={{
-                fontSize: 11,
-                textTransform: 'uppercase',
-                fontWeight: 700,
-                color: 'rgba(255, 255, 255, 0.4)',
-                letterSpacing: '0.08em',
-                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-              }}
-            >
-              Main Navigation
-            </span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Link to="/dashboard" className="u-brand" onClick={onCloseMobile}>
+            <img src="/logo.svg" alt="" />
+            uttirna
+          </Link>
+          {isMobile && (
+            <button type="button" onClick={onCloseMobile} className="u-icon-btn" aria-label="Close navigation">
+              <X size={20} />
+            </button>
+          )}
+        </div>
 
-            {isMobile && (
-              <button
-                onClick={onCloseMobile}
-                className="touch-target"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'rgba(255, 255, 255, 0.6)',
-                  cursor: 'pointer',
-                  padding: 4,
-                }}
-                aria-label="Close navigation"
-              >
-                <X size={18} />
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Primary Nav Links */}
-        <nav
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 4,
-            padding: isCollapsedDesktop ? '8px' : '0 12px',
-            flex: 1,
-            overflowY: 'auto',
-          }}
-        >
-          {navItems.map(renderNavItem)}
-
-          <div
-            style={{
-              margin: '16px 0 8px 0',
-              padding: isCollapsedDesktop ? '0' : '0 8px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-              paddingTop: 16,
-            }}
-          >
-            {!isCollapsedDesktop && (
-              <span
-                style={{
-                  fontSize: 11,
-                  textTransform: 'uppercase',
-                  fontWeight: 700,
-                  color: 'rgba(255, 255, 255, 0.4)',
-                  letterSpacing: '0.08em',
-                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                  display: 'block',
-                  marginBottom: 8,
-                }}
-              >
-                Performance Reports
-              </span>
-            )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {reportItems.map(renderNavItem)}
-            </div>
-          </div>
+        <nav className="u-nav">
+          {SECTIONS.map(({ icon: Icon, label, to, also = [], children }) => {
+            const paths = [to, ...also, ...(children?.map((c) => c.to) ?? [])];
+            const active = paths.some((p) => currentPath === p || currentPath.startsWith(`${p}/`));
+            return (
+              <React.Fragment key={to}>
+                <Link
+                  to={to}
+                  className={active ? 'active' : undefined}
+                  aria-current={currentPath === to ? 'page' : undefined}
+                  onClick={onCloseMobile}
+                  onMouseEnter={() => prefetchRoute(to)}
+                  onTouchStart={() => prefetchRoute(to)}
+                >
+                  <Icon size={18} style={{ flexShrink: 0 }} />
+                  {label}
+                </Link>
+                {/* Pages inside a section show once you are in it */}
+                {active && children && (
+                  <div className="u-subnav">
+                    {children.map((c) => (
+                      <Link key={c.to} to={c.to} aria-current={currentPath.startsWith(c.to) ? 'page' : undefined} onClick={onCloseMobile}>
+                        {c.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
         </nav>
 
-        {/* Upgrade to PRO Box preserved at bottom — hidden for students already on Premium */}
-        {!isCollapsedDesktop && user?.subscription_tier !== 'PREMIUM' && (
-          <div style={{ padding: 12 }}>
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 'var(--radius)',
-                background: '#10222C',
-                border: '1px solid #F2B84B',
-                boxShadow: '0 4px 16px rgba(0, 0, 0, 0.25)',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  color: '#F2B84B',
-                  fontWeight: 700,
-                  fontSize: 13,
-                  marginBottom: 6,
-                }}
-              >
-                <Crown size={16} /> Upgrade to PRO
-              </div>
-              <p
-                style={{
-                  fontSize: 11,
-                  color: 'rgba(255, 255, 255, 0.7)',
-                  margin: '0 0 10px 0',
-                  lineHeight: 1.4,
-                }}
-              >
-                Unlock AI insights, detailed analytics and unlimited test attempts.
-              </p>
-              <Link
-                to="/billing"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '6px 12px',
-                  borderRadius: 'var(--radius)',
-                  border: '1px solid #F2B84B',
-                  backgroundColor: 'transparent',
-                  color: '#F2B84B',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  transition: 'all 0.15s ease',
-                  minHeight: 44 /* Touch target */,
-                }}
-              >
-                Explore PRO &rarr;
-              </Link>
-            </div>
+        {isFree && (
+          <div className="u-plan-card">
+            <strong><Star size={16} /> Free plan</strong>
+            {usage?.limit != null && (
+              <>
+                <p>{Math.max(usage.limit - usage.used, 0)} of {usage.limit} questions left today</p>
+                <div className="u-plan-bar"><span style={{ width: `${Math.min((usage.used / usage.limit) * 100, 100)}%` }} /></div>
+              </>
+            )}
+            <Link to="/billing" onClick={onCloseMobile}>See Pro →</Link>
           </div>
         )}
+        <nav className={`u-nav u-sidebar-foot${isFree ? '' : ' solo'}`}>
+          <Link to="/profile" aria-current={currentPath === '/profile' ? 'page' : undefined} onClick={onCloseMobile}>
+            <Settings size={18} /> Settings
+          </Link>
+        </nav>
       </aside>
     </>
   );

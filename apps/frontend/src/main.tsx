@@ -6,6 +6,7 @@ import App from './App';
 import './index.css';
 import './styles/index.css';
 import './styles/themes.css';
+import './styles/uttirna.css';
 
 import { ClerkProvider } from '@clerk/clerk-react';
 import { initMonitoring } from './utils/monitoring';
