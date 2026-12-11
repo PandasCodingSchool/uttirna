@@ -1,16 +1,73 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView } from 'react-native';
+import { ExamType, fetchExamTypes } from '../../api/auth';
+import { useOnboarding } from '../../auth/onboarding';
+import { StepHeader } from '../../ui/StepHeader';
 import { makeStyles, useTheme } from '../../theme';
 import { Screen, Field, Press, T, V } from '../../ui/primitives';
-import { back, go } from '../../ui/nav';
-import { Art_34f6c7, Art_37d227, Art_5a9ba1, Art_68e8b5 } from '../../ui/art';
+import { go } from '../../ui/nav';
+import { Art_37d227, Art_5a9ba1 } from '../../ui/art';
 
 export default function OnbExamScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
-  const [g0, set_g0] = useState(0);
+  const { draft, patch } = useOnboarding();
+  const [exams, setExams] = useState<ExamType[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
+
+  const load = useCallback(() => {
+    setFailed(false);
+    fetchExamTypes().then(setExams).catch(() => setFailed(true));
+  }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a fetch on mount; state is set after the request starts
+  useEffect(load, [load]);
+
+  const shown = (exams ?? []).filter((e) => e.name.toLowerCase().includes(query.trim().toLowerCase()));
+
   return (
     <Screen top="bg" bottom="bg">
-      <V style={s.s28}><V style={s.s7}><Press style={s.s0} onPress={back('entry-verify')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press><V style={s.s5} accessibilityLabel={"Step 1 of 4"}><V style={s.s1} /><V style={s.s2} /><V style={s.s3} /><V style={s.s4} /></V><T style={s.s6}>{"1 of 4"}</T></V><V style={s.s10}><T style={s.s8}>{"Which exam are you preparing for?"}</T><T style={s.s9}>{"We’ll show that exam’s PYQs first. You can add more later."}</T></V><V style={s.s13}><V><V style={s.s11}><Art_5a9ba1 /></V><Field style={s.s12} placeholder={"Search, e.g. RPSC, UPPSC"} /></V></V><V style={s.s24} accessibilityLabel={"Target exam"}>{g0 === 0 ? (<Press onPress={() => set_g0(0)} style={s.s18} accessibilityRole="radio" accessibilityState={{ checked: true }}><V style={s.s17}><V><T style={s.s14}>{"UPSC Civil Services"}</T></V><V><T style={s.s15}>{"Prelims GS I & CSAT · English & "}<T style={s.s16}>{"हिंदी"}</T></T></V></V><Art_37d227 /></Press>) : (<Press onPress={() => set_g0(0)} style={s.s22} accessibilityRole="radio" accessibilityState={{ checked: false }}><V style={s.s17}><V><T style={s.s19}>{"UPSC Civil Services"}</T></V><V><T style={s.s20}>{"Prelims GS I & CSAT · English & "}<T style={s.s21}>{"हिंदी"}</T></T></V></V></Press>)}{g0 === 1 ? (<Press onPress={() => set_g0(1)} style={s.s18} accessibilityRole="radio" accessibilityState={{ checked: true }}><V style={s.s17}><V><T style={s.s14}>{"MPSC Rajyaseva"}</T></V><V><T style={s.s15}>{"Maharashtra · English & "}<T style={s.s16}>{"मराठी"}</T></T></V></V><V style={s.s23} /><Art_37d227 /></Press>) : (<Press onPress={() => set_g0(1)} style={s.s22} accessibilityRole="radio" accessibilityState={{ checked: false }}><V style={s.s17}><V><T style={s.s19}>{"MPSC Rajyaseva"}</T></V><V><T style={s.s20}>{"Maharashtra · English & "}<T style={s.s21}>{"मराठी"}</T></T></V></V><V style={s.s23} /></Press>)}{g0 === 2 ? (<Press onPress={() => set_g0(2)} style={s.s18} accessibilityRole="radio" accessibilityState={{ checked: true }}><V style={s.s17}><V><T style={s.s14}>{"BPSC Combined Competitive"}</T></V><V><T style={s.s15}>{"Bihar · English & "}<T style={s.s16}>{"हिंदी"}</T></T></V></V><V style={s.s23} /><Art_37d227 /></Press>) : (<Press onPress={() => set_g0(2)} style={s.s22} accessibilityRole="radio" accessibilityState={{ checked: false }}><V style={s.s17}><V><T style={s.s19}>{"BPSC Combined Competitive"}</T></V><V><T style={s.s20}>{"Bihar · English & "}<T style={s.s21}>{"हिंदी"}</T></T></V></V><V style={s.s23} /></Press>)}{g0 === 3 ? (<Press onPress={() => set_g0(3)} style={s.s18} accessibilityRole="radio" accessibilityState={{ checked: true }}><V style={s.s17}><V><T style={s.s14}>{"Other state PSC"}</T></V><V><T style={s.s15}>{"RPSC, UPPSC, MPPSC and more"}</T></V></V><Art_37d227 /></Press>) : (<Press onPress={() => set_g0(3)} style={s.s22} accessibilityRole="radio" accessibilityState={{ checked: false }}><V style={s.s17}><V><T style={s.s19}>{"Other state PSC"}</T></V><V><T style={s.s20}>{"RPSC, UPPSC, MPPSC and more"}</T></V></V><Art_68e8b5 /></Press>)}</V><V style={s.s17} /><V style={s.s27}><Press style={s.s25} onPress={go('onb-year')}><T style={s.s26}>{"Continue"}</T></Press></V></V>
+      <V style={s.s28}>
+        <StepHeader step={1} backTo="entry-verify" />
+        <V style={s.s10}>
+          <T style={s.s8}>{"Which exam are you preparing for?"}</T>
+          <T style={s.s9}>{"We’ll show that exam’s PYQs first. You can add more later."}</T>
+        </V>
+        <V style={s.s13}>
+          <V>
+            <V style={s.s11}>
+              <Art_5a9ba1 />
+            </V>
+            <Field style={s.s12} placeholder={"Search, e.g. RPSC, UPPSC"} value={query} onChangeText={setQuery} autoCorrect={false} />
+          </V>
+        </V>
+        <ScrollView style={s.s17} contentContainerStyle={s.s24} accessibilityLabel={"Target exam"}>
+          {exams === null && !failed ? <ActivityIndicator color={c.pri} style={{ marginTop: 24 }} /> : null}
+          {failed ? (
+            <Press onPress={load} style={s.s22}>
+              <T style={s.s19}>{"Couldn’t load exams. Tap to retry."}</T>
+            </Press>
+          ) : null}
+          {exams && !shown.length ? <T style={[s.s20, { textAlign: 'center', marginTop: 16 }]}>{"No exam matches that search."}</T> : null}
+          {shown.map((e) => {
+            const on = draft.exam === e.name;
+            return (
+              <Press key={e.id} onPress={() => patch({ exam: e.name })} style={on ? s.s18 : s.s22} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+                <V style={s.s17}>
+                  <T style={on ? s.s14 : s.s19}>{e.name}</T>
+                  {e.description ? <T style={on ? s.s15 : s.s20} numberOfLines={1}>{e.description}</T> : null}
+                </V>
+                {on ? <Art_37d227 /> : <V style={s.s23} />}
+              </Press>
+            );
+          })}
+        </ScrollView>
+        <V style={s.s27}>
+          <Press style={[s.s25, !draft.exam && { opacity: 0.4 }]} disabled={!draft.exam} onPress={go('onb-year')}>
+            <T style={s.s26}>{"Continue"}</T>
+          </Press>
+        </V>
+      </V>
     </Screen>
   );
 }

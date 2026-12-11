@@ -147,7 +147,7 @@ export function Footer() {
           }}
         >
           <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            © {new Date().getFullYear()} ExamPlanner. All rights reserved.
+            © {new Date().getFullYear()} Uttirna. All rights reserved.
           </div>
           {/* TODO: Add real social media links once available */}
           {/* <div style={{ display: 'flex', gap: 'clamp(12px, 3vw, 24px)', flexWrap: 'wrap' }}>

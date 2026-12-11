@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Crown, X } from 'lucide-react';
 
 interface Props {
   open: boolean;
@@ -29,74 +28,27 @@ export function FreePlanLimitModal({ open, onClose, limit }: Props) {
         position: 'fixed',
         inset: 0,
         zIndex: 10000,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
+        backgroundColor: 'rgba(16, 34, 44, 0.55)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 16,
       }}
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 420,
-          backgroundColor: 'var(--bg-card)',
-          borderRadius: 'var(--radius)',
-          border: '1px solid var(--border-color)',
-          padding: 24,
-          boxShadow: '0 20px 48px rgba(15, 23, 42, 0.25)',
-          position: 'relative',
-        }}
-      >
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          style={{ position: 'absolute', top: 12, right: 12, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 6 }}
-        >
-          <X size={18} />
-        </button>
-        <div style={{ display: 'inline-flex', padding: 10, borderRadius: 'var(--radius)', backgroundColor: '#FFFBEB', color: '#D97706', marginBottom: 12 }}>
-          <Crown size={22} />
-        </div>
-        <h2 id="free-limit-title" style={{ fontSize: 19, fontWeight: 800, margin: '0 0 8px', color: 'var(--text-primary)' }}>
-          You've used today's free questions
+      <div className="u-card" style={{ width: '100%', maxWidth: 480, padding: '32px 28px', textAlign: 'center', boxShadow: '0 20px 48px rgba(16, 34, 44, 0.25)' }}>
+        <svg width="84" height="56" viewBox="0 0 84 56" aria-hidden="true" style={{ marginBottom: 8 }}>
+          <path d="M4 52h16V40h16V28h16V16h16V8" fill="none" stroke="#1F7F77" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="76" cy="8" r="6" fill="#F2B84B" />
+        </svg>
+        <h2 id="free-limit-title" style={{ fontSize: 24, fontWeight: 800, margin: '0 0 8px', color: 'var(--text-primary)' }}>
+          That's {limit ?? 20} of {limit ?? 20} for today
         </h2>
-        <p style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--text-secondary)', margin: '0 0 20px' }}>
-          The free plan includes {limit ?? 20} questions a day. Your count resets at midnight. You can still submit this
-          test to see your score, answers and explanations, or upgrade to Pro for unlimited practice and full analysis.
+        <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--text-secondary)', margin: '0 0 20px' }}>
+          Free questions reset at midnight. You can still submit this test to see your score and answers. With Pro you can keep going now.
         </p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Link
-            to="/billing"
-            style={{
-              padding: '11px 18px',
-              borderRadius: 'var(--radius)',
-              backgroundColor: 'var(--primary-red)',
-              color: '#fff',
-              fontWeight: 700,
-              fontSize: 14,
-              textDecoration: 'none',
-            }}
-          >
-            Upgrade to Pro
-          </Link>
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              padding: '11px 18px',
-              borderRadius: 'var(--radius)',
-              border: '1px solid var(--border-color)',
-              backgroundColor: 'var(--bg-card)',
-              color: 'var(--text-primary)',
-              fontWeight: 700,
-              fontSize: 14,
-              cursor: 'pointer',
-            }}
-          >
-            Continue tomorrow
-          </button>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <button type="button" className="u-btn" onClick={onClose}>Done for today</button>
+          <Link to="/billing" className="u-btn u-btn-primary">See Pro plans</Link>
         </div>
       </div>
     </div>

@@ -44,8 +44,8 @@ function Toggle({ checked, onChange, label, hint, children }: {
 }) {
   return (
     <div style={{ padding: '14px 0', borderTop: '1px solid var(--border-color)' }}>
-      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
-        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} style={{ marginTop: 3, width: 16, height: 16, flexShrink: 0 }} />
+      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexDirection: 'row-reverse', gap: 10, cursor: 'pointer' }}>
+        <input type="checkbox" className="u-switch" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
         <span>
           <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{label}</span>
           <span style={{ display: 'block', fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.45 }}>{hint}</span>

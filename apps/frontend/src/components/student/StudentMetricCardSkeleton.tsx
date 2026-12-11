@@ -10,7 +10,7 @@ export function StudentMetricCardSkeleton({ showProgress = false }: StudentMetri
     <div
       style={{
         background: 'var(--bg-card)',
-        border: '1px solid #E2E8F0',
+        border: '1px solid #DCE5EA',
         borderRadius: 'var(--radius)',
         position: 'relative',
         overflow: 'hidden',
@@ -20,7 +20,7 @@ export function StudentMetricCardSkeleton({ showProgress = false }: StudentMetri
         flexDirection: 'column',
         justifyContent: 'space-between',
         minHeight: 136,
-        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        fontFamily: "'Manrope', 'Mukta', system-ui, sans-serif",
       }}
     >
       {/* Header Row: Title & Top-Right Icon */}

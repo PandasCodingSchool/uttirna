@@ -94,7 +94,7 @@ export function ExamQuestionPalette({
           justifyContent: 'space-between',
           marginBottom: 14,
           paddingBottom: 10,
-          borderBottom: '1px solid #F1F5F9',
+          borderBottom: '1px solid #EEF3F5',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -117,7 +117,7 @@ export function ExamQuestionPalette({
               backgroundColor: 'var(--bg-subtle)',
               padding: '2px 8px',
               borderRadius: 'var(--radius)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
             }}
           >
             {totalCount} {t('questions')}
@@ -239,7 +239,7 @@ export function ExamQuestionPalette({
           gap: 3,
           marginBottom: 14,
           backgroundColor: 'var(--bg-subtle)',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #DCE5EA',
           borderRadius: 'var(--radius)',
           padding: 3,
           boxSizing: 'border-box',
@@ -263,7 +263,7 @@ export function ExamQuestionPalette({
                 borderRadius: 'var(--radius)',
                 border: 'none',
                 backgroundColor: isActive ? '#FFFFFF' : 'transparent',
-                color: isActive ? 'var(--primary-red)' : '#64748B',
+                color: isActive ? 'var(--primary-red)' : '#5B6E7B',
                 fontSize: 11,
                 fontWeight: isActive ? 800 : 600,
                 cursor: 'pointer',
@@ -290,7 +290,7 @@ export function ExamQuestionPalette({
         className="no-scrollbar"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))',
+          gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
           gap: 6,
           overflowY: 'auto',
           overflowX: 'hidden',
@@ -323,31 +323,26 @@ export function ExamQuestionPalette({
           )
             return null;
 
-          // Default styling variables
-          let bgColor = 'var(--bg-subtle)';
+          // Answered: teal fill. Marked: amber with a dashed edge. Current: dark outline.
+          let bgColor = 'var(--bg-card)';
           let textColor = 'var(--text-secondary)';
-          let borderColor = 'var(--border-color)';
+          let border = '1px solid #C5D2DA';
 
           if (status === 'ANSWERED') {
-            bgColor = 'var(--status-success-bg)';
-            textColor = '#15803D';
-            borderColor = '#86EFAC';
-          } else if (status === 'MARKED_FOR_REVIEW') {
-            bgColor = 'var(--status-warning-bg)';
-            textColor = 'var(--status-warning)';
-            borderColor = '#FDE68A';
-          } else if (status === 'ANSWERED_AND_MARKED') {
-            bgColor = 'var(--border-color)';
-            textColor = '#A4161A';
-            borderColor = '#93C5FD';
-          }
-
-          // Active / Current question styling override
-          if (isCurrent) {
             bgColor = 'var(--primary-red)';
             textColor = '#FFFFFF';
-            borderColor = 'var(--primary-red)';
+            border = '1px solid var(--primary-red)';
+          } else if (status === 'MARKED_FOR_REVIEW') {
+            bgColor = '#FDF1D8';
+            textColor = '#7A4F00';
+            border = '1px dashed #B07A12';
+          } else if (status === 'ANSWERED_AND_MARKED') {
+            bgColor = 'var(--primary-red)';
+            textColor = '#FFFFFF';
+            border = '2px dashed #F2B84B';
           }
+
+          if (isCurrent) border = '2px solid var(--ink-black)';
 
           return (
             <button
@@ -361,7 +356,7 @@ export function ExamQuestionPalette({
                 minHeight: 34,
                 maxHeight: 44,
                 borderRadius: 'var(--radius)',
-                border: `1px solid ${borderColor}`,
+                border,
                 backgroundColor: bgColor,
                 color: textColor,
                 fontSize: 12.5,
@@ -373,23 +368,8 @@ export function ExamQuestionPalette({
                 textAlign: 'center',
                 transition: 'all 0.15s ease',
                 fontVariantNumeric: 'tabular-nums',
-                boxShadow: isCurrent
-                  ? '0 2px 8px rgba(23, 32, 51, 0.3)'
-                  : '0 1px 2px rgba(15, 23, 42, 0.02)',
                 boxSizing: 'border-box',
                 padding: 0,
-              }}
-              onMouseEnter={(e) => {
-                if (!isCurrent) {
-                  e.currentTarget.style.borderColor = 'var(--text-disabled)';
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isCurrent) {
-                  e.currentTarget.style.borderColor = borderColor;
-                  e.currentTarget.style.transform = 'translateY(0)';
-                }
               }}
             >
               {String(idx + 1).padStart(2, '0')}
@@ -491,14 +471,13 @@ export function ExamQuestionPalette({
       className="exam-palette-sidebar"
       style={{
         backgroundColor: 'var(--bg-card)',
-        border: '1px solid #E2E8F0',
-        borderRadius: 'var(--radius)',
+        border: '1px solid #DCE5EA',
+        borderRadius: 18,
         display: 'flex',
         flexDirection: 'column',
-        padding: '16px 14px',
+        padding: '18px 16px',
         boxSizing: 'border-box',
         overflow: 'hidden',
-        boxShadow: '0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.03)',
         fontFamily: "'Manrope', 'Inter', system-ui, sans-serif",
       }}
     >

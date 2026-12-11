@@ -17,7 +17,7 @@ export function StudyPlannerSkeleton() {
       <div
         style={{
           backgroundColor: 'var(--bg-card)',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #DCE5EA',
           borderRadius: 'var(--radius)',
           padding: 24,
           display: 'flex',
@@ -40,14 +40,14 @@ export function StudyPlannerSkeleton() {
         {/* Categories / Task Lists Skeletons */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 8 }}>
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} style={{ border: '1px solid #E2E8F0' }}>
+            <div key={i} style={{ border: '1px solid #DCE5EA' }}>
               <div style={{ padding: '14px 18px', backgroundColor: 'var(--bg-subtle)', display: 'flex', justifyContent: 'space-between' }}>
                 <SkeletonText lines={1} fontSize={14} width={120} />
                 <SkeletonBox width={80} height={20} />
               </div>
               <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {Array.from({ length: i === 0 ? 2 : 1 }).map((_, j) => (
-                  <div key={j} style={{ padding: 14, border: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div key={j} style={{ padding: 14, border: '1px solid #DCE5EA', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '60%' }}>
                       <SkeletonBox width={22} height={22} />
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}>

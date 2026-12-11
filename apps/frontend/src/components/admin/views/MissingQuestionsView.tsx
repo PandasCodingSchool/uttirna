@@ -250,7 +250,7 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
   };
 
   return (
-    <div style={{ padding: '24px 32px', width: '100%', maxWidth: 1400, margin: '0 auto', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ padding: '24px 32px', width: '100%', maxWidth: 1400, margin: '0 auto', fontFamily: 'Manrope, Mukta, sans-serif' }}>
       {/* Header Banner */}
       <div
         style={{
@@ -326,7 +326,7 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
             backgroundColor: 'var(--bg-card)',
             padding: '20px 24px',
             borderRadius: 'var(--radius)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
             display: 'flex',
             alignItems: 'center',
@@ -337,7 +337,7 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
             <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', marginBottom: 4 }}>Total Exam Papers</div>
             <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--deep-navy)' }}>{metrics.totalExamsCount}</div>
           </div>
-          <div style={{ width: 44, height: 44, borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-subtle)', border: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
+          <div style={{ width: 44, height: 44, borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-subtle)', border: '1px solid #DCE5EA', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
             <Layers size={22} />
           </div>
         </div>
@@ -347,7 +347,7 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
             backgroundColor: 'var(--bg-card)',
             padding: '20px 24px',
             borderRadius: 'var(--radius)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             borderLeft: '4px solid #EF4444',
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
             display: 'flex',
@@ -369,7 +369,7 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
             backgroundColor: 'var(--bg-card)',
             padding: '20px 24px',
             borderRadius: 'var(--radius)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             borderLeft: '4px solid #F59E0B',
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
             display: 'flex',
@@ -391,7 +391,7 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
             backgroundColor: 'var(--bg-card)',
             padding: '20px 24px',
             borderRadius: 'var(--radius)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
             display: 'flex',
             alignItems: 'center',
@@ -420,7 +420,7 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
           backgroundColor: 'var(--bg-card)',
           padding: '14px 20px',
           borderRadius: 'var(--radius)',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #DCE5EA',
           marginBottom: 20,
           flexWrap: 'wrap',
           boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
@@ -497,11 +497,11 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
             borderRadius: 'var(--radius)',
             padding: '48px 24px',
             textAlign: 'center',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
           }}
         >
           <CheckCircle2 size={40} color="var(--status-success)" style={{ margin: '0 auto 12px auto' }} />
-          <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1E293B', margin: '0 0 6px 0' }}>
+          <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1B2D3A', margin: '0 0 6px 0' }}>
             No Missing Questions Found
           </h3>
           <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>
@@ -537,7 +537,7 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
                 style={{
                   backgroundColor: 'var(--bg-card)',
                   borderRadius: 'var(--radius)',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #DCE5EA',
                   borderLeft: isExtracting ? '4px solid #3B82F6' : (missingCount > 0 ? '4px solid #EF4444' : '4px solid #10B981'),
                   boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
                   padding: '20px 24px',
@@ -624,7 +624,7 @@ export function MissingQuestionsView({ onSelectExam }: MissingQuestionsViewProps
                             borderRadius: 'var(--radius)',
                             fontSize: 13,
                             fontWeight: 500,
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #DCE5EA',
                             cursor: 'not-allowed',
                           }}
                           title="Paper is currently undergoing extraction — review is locked"

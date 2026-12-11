@@ -320,8 +320,8 @@ export function CandidateDetailView({
       {/* Hero Profile Overview Card */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
-          border: '1px solid #e2e8f0',
+          background: 'linear-gradient(135deg, #ffffff 0%, #F6F9FA 100%)',
+          border: '1px solid #DCE5EA',
           borderRadius: 12,
           padding: 24,
           marginBottom: 24,
@@ -487,7 +487,7 @@ export function CandidateDetailView({
               padding: 18,
               borderRadius: 10,
               backgroundColor: 'var(--bg-card)',
-              border: '1px solid #e2e8f0',
+              border: '1px solid #DCE5EA',
               boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
               display: 'flex',
               alignItems: 'center',
@@ -524,7 +524,7 @@ export function CandidateDetailView({
               padding: 18,
               borderRadius: 10,
               backgroundColor: 'var(--bg-card)',
-              border: '1px solid #e2e8f0',
+              border: '1px solid #DCE5EA',
               boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
               display: 'flex',
               alignItems: 'center',
@@ -561,7 +561,7 @@ export function CandidateDetailView({
               padding: 18,
               borderRadius: 10,
               backgroundColor: 'var(--bg-card)',
-              border: '1px solid #e2e8f0',
+              border: '1px solid #DCE5EA',
               boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
               display: 'flex',
               alignItems: 'center',
@@ -598,7 +598,7 @@ export function CandidateDetailView({
               padding: 18,
               borderRadius: 10,
               backgroundColor: 'var(--bg-card)',
-              border: '1px solid #e2e8f0',
+              border: '1px solid #DCE5EA',
               boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
               display: 'flex',
               alignItems: 'center',
@@ -637,7 +637,7 @@ export function CandidateDetailView({
         <div
           style={{
             background: 'var(--bg-card)',
-            border: isPremium ? '1px solid #fde68a' : '1px solid #e2e8f0',
+            border: isPremium ? '1px solid #fde68a' : '1px solid #DCE5EA',
             borderRadius: 12,
             padding: 20,
             boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
@@ -730,7 +730,7 @@ export function CandidateDetailView({
         <div
           style={{
             background: 'var(--bg-card)',
-            border: '1px solid #e2e8f0',
+            border: '1px solid #DCE5EA',
             borderRadius: 12,
             padding: 20,
             boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
@@ -745,7 +745,7 @@ export function CandidateDetailView({
                 borderRadius: 8,
                 backgroundColor: 'var(--bg-subtle)',
                 color: 'var(--primary-red)',
-                border: '1px solid #e2e8f0',
+                border: '1px solid #DCE5EA',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -766,7 +766,7 @@ export function CandidateDetailView({
               { label: 'Optional Subject', value: candidate.optional_subject },
               { label: 'Weekly Study Goal', value: candidate.weekly_hours ? `${candidate.weekly_hours} hrs / week` : null },
             ].map(({ label, value }) => (
-              <div key={label} style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #e2e8f0' }}>
+              <div key={label} style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #DCE5EA' }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>{label}</div>
                 <div
                   style={{
@@ -794,10 +794,10 @@ export function CandidateDetailView({
                       key={subject}
                       style={{
                         fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 20,
-                        backgroundColor: 'var(--bg-subtle)', border: '1px solid #e2e8f0', color: 'var(--deep-navy)',
+                        backgroundColor: 'var(--bg-subtle)', border: '1px solid #DCE5EA', color: 'var(--deep-navy)',
                       }}
                     >
-                      {subject} <span style={{ color: rating <= 2 ? '#DC2626' : rating >= 4 ? '#3A8B53' : '#D97706' }}>{rating}/5</span>
+                      {subject} <span style={{ color: rating <= 2 ? '#DC2626' : rating >= 4 ? '#1E7A4C' : '#D97706' }}>{rating}/5</span>
                     </span>
                   ))}
               </div>
@@ -809,7 +809,7 @@ export function CandidateDetailView({
         <div
           style={{
             background: 'var(--bg-card)',
-            border: '1px solid #e2e8f0',
+            border: '1px solid #DCE5EA',
             borderRadius: 12,
             padding: 20,
             boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
@@ -823,7 +823,7 @@ export function CandidateDetailView({
                 borderRadius: 8,
                 backgroundColor: 'var(--bg-subtle)',
                 color: 'var(--primary-red)',
-                border: '1px solid #e2e8f0',
+                border: '1px solid #DCE5EA',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -838,7 +838,7 @@ export function CandidateDetailView({
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
-            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #e2e8f0' }}>
+            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #DCE5EA' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
                 <Clock size={12} />
                 <span>Timezone</span>
@@ -848,7 +848,7 @@ export function CandidateDetailView({
               </div>
             </div>
 
-            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #e2e8f0' }}>
+            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #DCE5EA' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
                 <Calendar size={12} />
                 <span>Registration Date</span>
@@ -858,7 +858,7 @@ export function CandidateDetailView({
               </div>
             </div>
 
-            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #e2e8f0' }}>
+            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #DCE5EA' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
                 <RefreshCw size={12} />
                 <span>Last Activity</span>
@@ -868,7 +868,7 @@ export function CandidateDetailView({
               </div>
             </div>
 
-            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #e2e8f0' }}>
+            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #DCE5EA' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
                 <Globe size={12} />
                 <span>Preferred Lang</span>
@@ -878,7 +878,7 @@ export function CandidateDetailView({
               </div>
             </div>
 
-            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #e2e8f0', gridColumn: '1 / -1' }}>
+            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--bg-subtle)', border: '1px solid #DCE5EA', gridColumn: '1 / -1' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
                 <Phone size={12} />
                 <span>Mobile No.</span>
@@ -915,7 +915,7 @@ export function CandidateDetailView({
               backgroundColor: 'var(--bg-card)',
               borderRadius: 12,
               boxShadow: '0 20px 40px -15px rgba(15, 23, 42, 0.3)',
-              border: '1px solid #e2e8f0',
+              border: '1px solid #DCE5EA',
               overflow: 'hidden',
             }}
           >
@@ -923,7 +923,7 @@ export function CandidateDetailView({
             <div
               style={{
                 padding: '16px 20px',
-                borderBottom: '1px solid #f1f5f9',
+                borderBottom: '1px solid #EEF3F5',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -1096,7 +1096,7 @@ export function CandidateDetailView({
                   gap: 10,
                   marginTop: 24,
                   paddingTop: 16,
-                  borderTop: '1px solid #f1f5f9',
+                  borderTop: '1px solid #EEF3F5',
                 }}
               >
                 <button

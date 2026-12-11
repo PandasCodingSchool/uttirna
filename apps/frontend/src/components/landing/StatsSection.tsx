@@ -120,9 +120,9 @@ function StatCard({ value, suffix, label, icon: Icon, color, bg }: StatProps) {
 export function StatsSection() {
   const stats: StatProps[] = [
     { value: 100000, suffix: '+', label: 'Questions in Bank',           icon: BookOpen,  color: 'var(--primary-red)', bg: 'rgba(var(--primary-red-rgb), 0.15)'   },
-    { value: 95,     suffix: '%', label: 'Diagnostic Classification Accuracy', icon: BarChart2,  color: '#3A8B53', bg: 'rgba(58, 139, 83, 0.15)'  },
-    { value: 50,     suffix: '+', label: 'Subjects Covered',            icon: FileText,  color: '#199EAE', bg: 'rgba(25, 158, 174, 0.15)'  },
-    { value: 100,    suffix: '+', label: 'Smart Insights Daily',           icon: Zap,       color: '#F2B623', bg: 'rgba(242, 182, 35, 0.15)'  },
+    { value: 95,     suffix: '%', label: 'Diagnostic Classification Accuracy', icon: BarChart2,  color: '#1E7A4C', bg: 'rgba(30, 122, 76, 0.15)'  },
+    { value: 50,     suffix: '+', label: 'Subjects Covered',            icon: FileText,  color: '#1F7F77', bg: 'rgba(25, 158, 174, 0.15)'  },
+    { value: 100,    suffix: '+', label: 'Smart Insights Daily',           icon: Zap,       color: '#F2B84B', bg: 'rgba(242, 184, 75, 0.15)'  },
   ];
 
   return (

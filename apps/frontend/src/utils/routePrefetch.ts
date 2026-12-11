@@ -27,6 +27,9 @@ export function prefetchRoute(routePath: string) {
     case '/challenges':
       import('../pages/ChallengesPage');
       break;
+    case '/practice':
+      import('../pages/PracticeHubPage');
+      break;
     case '/mocks':
       import('../pages/MockSelectionPage');
       break;

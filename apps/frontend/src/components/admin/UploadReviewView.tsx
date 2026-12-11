@@ -69,7 +69,7 @@ function MetricCard({ title, value, supportingText, icon, isProcessing = false, 
       onMouseLeave={() => setIsHovered(false)}
       style={{
         background: 'var(--bg-card)',
-        border: '1px solid #E2E8F0',
+        border: '1px solid #DCE5EA',
         borderRadius: 'var(--radius)',
         position: 'relative',
         overflow: 'hidden',
@@ -224,7 +224,7 @@ function TableRowItem({
         setHoveredStageIndex(null);
       }}
       style={{
-        borderBottom: isLast ? 'none' : '1px solid #E2E8F0',
+        borderBottom: isLast ? 'none' : '1px solid #DCE5EA',
         backgroundColor: rowHovered ? 'var(--bg-subtle)' : 'var(--bg-card)',
         cursor: 'pointer',
         transition: 'background-color 150ms ease-out',
@@ -326,7 +326,7 @@ function TableRowItem({
               fontWeight: 600,
               color: 'var(--deep-navy)',
               background: 'var(--bg-card)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               borderRadius: 'var(--radius)',
               cursor: 'pointer',
               boxShadow: rowHovered ? '0 1px 2px rgba(15, 23, 42, 0.05)' : 'none',
@@ -349,7 +349,7 @@ function TableRowItem({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 cursor: 'not-allowed',
               }}
               title="Exam is currently undergoing extraction — review is locked"
@@ -399,7 +399,7 @@ function TableRowItem({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
               }}
               title="Review will be available once all pipeline stages complete"
             >
@@ -478,7 +478,7 @@ function MobilePipelineCard({
       onClick={() => onSelect(exam)}
       style={{
         backgroundColor: 'var(--bg-card)',
-        border: '1px solid #E2E8F0',
+        border: '1px solid #DCE5EA',
         borderRadius: 'var(--radius)',
         padding: '14px 14px',
         display: 'flex',
@@ -507,7 +507,7 @@ function MobilePipelineCard({
       </div>
 
       {/* Middle Row: Extraction Progress */}
-      <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid #E2E8F0', borderRadius: 'var(--radius)', padding: '10px 12px' }}>
+      <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid #DCE5EA', borderRadius: 'var(--radius)', padding: '10px 12px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
           <span
             style={{
@@ -604,7 +604,7 @@ function MobilePipelineCard({
               alignItems: 'center',
               justifyContent: 'center',
               gap: 6,
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               cursor: 'not-allowed',
             }}
           >
@@ -652,7 +652,7 @@ function MobilePipelineCard({
               alignItems: 'center',
               justifyContent: 'center',
               gap: 6,
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
             }}
           >
             <Loader2 size={12} className="animate-spin" />
@@ -1115,14 +1115,14 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
           gap: 5,
         }}
       >
-        <span style={{ width: 6, height: 6, borderRadius: 'var(--radius)', backgroundColor: '#F2B623' }} />
+        <span style={{ width: 6, height: 6, borderRadius: 'var(--radius)', backgroundColor: '#F2B84B' }} />
         Pending Review
       </span>
     );
   };
 
   return (
-    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Inter, sans-serif', paddingBottom: 60 }}>
+    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Manrope, Mukta, sans-serif', paddingBottom: 60 }}>
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -1195,7 +1195,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                 borderRadius: 'var(--radius)',
                 backgroundColor: 'var(--bg-card)',
                 color: 'var(--deep-navy)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 cursor: loadingQueue ? 'not-allowed' : 'pointer',
                 transition: 'all 0.15s ease',
                 boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
@@ -1220,7 +1220,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                 borderRadius: 'var(--radius)',
                 backgroundColor: 'var(--deep-navy)',
                 color: 'var(--bg-card)',
-                border: '1px solid #172033',
+                border: '1px solid #10222C',
                 cursor: 'pointer',
                 boxShadow: '0 1px 2px rgba(15, 23, 42, 0.08)',
                 transition: 'background 0.15s ease',
@@ -1398,7 +1398,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
               maxHeight: '90vh',
               overflowY: 'auto',
               background: 'var(--bg-card)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               borderRadius: 'var(--radius)',
               padding: isMobile ? '18px 14px' : 28,
               boxShadow: '0 20px 40px rgba(15, 23, 42, 0.2)',
@@ -1774,7 +1774,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
         <div
           style={{
             background: 'var(--bg-card)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             borderRadius: 'var(--radius)',
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
             overflow: 'hidden',
@@ -1784,7 +1784,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
           <div
             style={{
               padding: isMobile ? '12px 14px' : '16px 20px',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid #DCE5EA',
               display: 'flex',
               gap: 10,
               alignItems: 'center',
@@ -1961,7 +1961,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                     justify-content: flex-start !important;
                     padding: 14px 16px !important;
                     gap: 12px 16px !important;
-                    border-bottom: 1px solid #E2E8F0 !important;
+                    border-bottom: 1px solid #DCE5EA !important;
                     height: auto !important;
                     min-height: auto !important;
                   }
@@ -2030,7 +2030,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
               `}</style>
               <table className="pipeline-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13.5 }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: 'var(--bg-subtle)' }}>
+                  <tr style={{ borderBottom: '1px solid #DCE5EA', backgroundColor: 'var(--bg-subtle)' }}>
                     <th style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.04em' }}>
                       EXAM PAPER
                     </th>
@@ -2077,7 +2077,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                 justifyContent: 'space-between',
                 flexDirection: isMobile ? 'column' : 'row',
                 padding: isMobile ? '12px 14px' : '14px 20px',
-                borderTop: '1px solid #E2E8F0',
+                borderTop: '1px solid #DCE5EA',
                 backgroundColor: 'var(--bg-subtle)',
                 flexWrap: 'wrap',
                 gap: 12,
@@ -2126,7 +2126,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                       borderRadius: 'var(--radius)',
                       border: '1px solid #CBD5E1',
                       backgroundColor: 'var(--bg-card)',
-                      color: '#1E293B',
+                      color: '#1B2D3A',
                       cursor: 'pointer',
                       outline: 'none',
                     }}
@@ -2220,8 +2220,8 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                           borderRadius: 'var(--radius)',
                           fontSize: 13,
                           fontWeight: safeCurrentPage === item ? 700 : 500,
-                          border: safeCurrentPage === item ? '1px solid #E31B23' : '1px solid #CBD5E1',
-                          backgroundColor: safeCurrentPage === item ? '#E31B23' : 'var(--bg-card)',
+                          border: safeCurrentPage === item ? '1px solid #1F7F77' : '1px solid #CBD5E1',
+                          backgroundColor: safeCurrentPage === item ? '#1F7F77' : 'var(--bg-card)',
                           color: safeCurrentPage === item ? 'var(--bg-card)' : 'var(--text-secondary)',
                           cursor: 'pointer',
                           transition: 'all 0.15s ease',
@@ -2308,14 +2308,14 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
               zIndex: 200,
               display: 'flex',
               flexDirection: 'column',
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: 'Manrope, Mukta, sans-serif',
             }}
           >
             {/* Drawer Header */}
             <div
               style={{
                 padding: isMobile ? '16px 18px' : '20px 24px',
-                borderBottom: '1px solid #E2E8F0',
+                borderBottom: '1px solid #DCE5EA',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'flex-start',
@@ -2354,7 +2354,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                 <div>{renderOverallStatusBadge(selectedExam)}</div>
               </div>
 
-              <hr style={{ border: 'none', borderTop: '1px solid #E2E8F0', margin: 0 }} />
+              <hr style={{ border: 'none', borderTop: '1px solid #DCE5EA', margin: 0 }} />
 
               {/* Prerequisites Check */}
               <div>
@@ -2396,7 +2396,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                 </div>
               </div>
 
-              <hr style={{ border: 'none', borderTop: '1px solid #E2E8F0', margin: 0 }} />
+              <hr style={{ border: 'none', borderTop: '1px solid #DCE5EA', margin: 0 }} />
 
               {/* Extraction Pipeline Details */}
               <div>
@@ -2405,7 +2405,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div style={{ background: 'var(--bg-subtle)', border: '1px solid #E2E8F0', borderRadius: 'var(--radius)', padding: 12 }}>
+                  <div style={{ background: 'var(--bg-subtle)', border: '1px solid #DCE5EA', borderRadius: 'var(--radius)', padding: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                       <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--deep-navy)' }}>One-Pass Content Extraction</span>
                       <span style={{ fontSize: 12, fontWeight: 700, color: '#15803D' }}>
@@ -2428,14 +2428,14 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                 </div>
               </div>
 
-              <hr style={{ border: 'none', borderTop: '1px solid #E2E8F0', margin: 0 }} />
+              <hr style={{ border: 'none', borderTop: '1px solid #DCE5EA', margin: 0 }} />
 
               {/* Artifact Paths */}
               <div>
                 <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
                   ARTIFACT PATHS & DEPLOYMENT
                 </div>
-                <div style={{ background: 'var(--bg-subtle)', padding: 12, borderRadius: 'var(--radius)', border: '1px solid #E2E8F0', fontFamily: 'monospace', fontSize: 11.5, color: 'var(--text-secondary)', wordBreak: 'break-all' }}>
+                <div style={{ background: 'var(--bg-subtle)', padding: 12, borderRadius: 'var(--radius)', border: '1px solid #DCE5EA', fontFamily: 'monospace', fontSize: 11.5, color: 'var(--text-secondary)', wordBreak: 'break-all' }}>
                   <div>Questions JSON: {selectedExam.questions_json_path || 'artifacts/json/questions.json'}</div>
                   <div style={{ marginTop: 6 }}>Solutions JSON: {selectedExam.solutions_json_path || 'artifacts/json/solutions.json'}</div>
                 </div>
@@ -2443,7 +2443,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
             </div>
 
             {/* Drawer Actions */}
-            <div style={{ padding: 20, borderTop: '1px solid #E2E8F0', backgroundColor: 'var(--bg-subtle)' }}>
+            <div style={{ padding: 20, borderTop: '1px solid #DCE5EA', backgroundColor: 'var(--bg-subtle)' }}>
             <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
               <button
                 onClick={() => setIsDrawerOpen(false)}
@@ -2498,7 +2498,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                         fontSize: 12.5,
                         fontWeight: 600,
                         backgroundColor: 'var(--bg-hover)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         color: 'var(--text-disabled)',
                         cursor: 'not-allowed',
                         display: 'inline-flex',
@@ -2551,7 +2551,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                       fontSize: 12.5,
                       fontWeight: 600,
                       backgroundColor: 'var(--bg-hover)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       color: 'var(--text-muted)',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -2715,8 +2715,8 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
               width: '100%',
               padding: 28,
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
-              border: '1px solid #E2E8F0',
-              fontFamily: 'Inter, sans-serif',
+              border: '1px solid #DCE5EA',
+              fontFamily: 'Manrope, Mukta, sans-serif',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
@@ -2725,7 +2725,7 @@ export function UploadReviewView({ onNavigate, initialTab = 'PIPELINE_ONLY' }: U
                   padding: 10,
                   borderRadius: 'var(--radius)',
                   backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                  color: '#F2B623',
+                  color: '#F2B84B',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

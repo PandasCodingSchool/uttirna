@@ -23,7 +23,7 @@ export function PointsView() {
         borderRadius: 'var(--radius)',
         padding: 32,
         boxShadow: '0 12px 36px -10px rgba(15, 29, 56, 0.08)',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'Manrope, Mukta, sans-serif',
       }}
     >
       <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-main)', margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
@@ -68,7 +68,7 @@ export function PointsView() {
                 gap: 14,
               }}
             >
-              <div style={{ padding: 10, background: 'rgba(244, 123, 53, 0.12)', color: '#F47B35' }}>
+              <div style={{ padding: 10, background: 'rgba(244, 123, 53, 0.12)', color: '#F2B84B' }}>
                 <Trophy size={22} />
               </div>
               <div>
@@ -91,7 +91,7 @@ export function PointsView() {
                 gap: 14,
               }}
             >
-              <div style={{ padding: 10, background: 'rgba(16, 185, 129, 0.12)', color: '#3A8B53' }}>
+              <div style={{ padding: 10, background: 'rgba(16, 185, 129, 0.12)', color: '#1E7A4C' }}>
                 <CheckCircle2 size={22} />
               </div>
               <div>
@@ -137,7 +137,7 @@ export function PointsView() {
                             fontSize: 11.5,
                             fontWeight: 700,
                             padding: '3px 9px',
-                            color: log.action === 'APPROVE' ? '#3A8B53' : 'var(--primary-red)',
+                            color: log.action === 'APPROVE' ? '#1E7A4C' : 'var(--primary-red)',
                             background: log.action === 'APPROVE' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(var(--primary-red-rgb), 0.1)',
                             border: `1px solid ${log.action === 'APPROVE' ? 'rgba(16,185,129,0.25)' : 'rgba(var(--primary-red-rgb), 0.25)'}`,
                           }}
@@ -146,7 +146,7 @@ export function PointsView() {
                           {log.action}
                         </span>
                       </td>
-                      <td style={{ padding: '12px 16px', fontWeight: 700, color: '#F47B35' }}>+{log.points}</td>
+                      <td style={{ padding: '12px 16px', fontWeight: 700, color: '#F2B84B' }}>+{log.points}</td>
                       <td style={{ padding: '12px 16px', color: 'var(--text-muted)' }}>
                         {new Date(log.created_at).toLocaleDateString()}
                       </td>

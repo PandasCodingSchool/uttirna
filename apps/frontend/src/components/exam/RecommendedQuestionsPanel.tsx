@@ -32,7 +32,7 @@ interface RecommendedQuestionsPanelProps {
 }
 
 export function RecommendedQuestionsPanel({
-  title = 'Cross Exam Similar Questions',
+  title = 'Similar questions',
   subtitle,
   questions,
   isLoading,
@@ -67,8 +67,8 @@ export function RecommendedQuestionsPanel({
         flexWrap: 'wrap',
         padding: '6px 8px',
         backgroundColor: 'var(--bg-subtle)',
-        border: '1px solid #E2E8F0',
-        borderRadius: 4,
+        border: '1px solid #DCE5EA',
+        borderRadius: 12,
         marginTop: 6,
       }}
     >
@@ -99,10 +99,10 @@ export function RecommendedQuestionsPanel({
               alignItems: 'center',
               gap: 5,
               padding: '3px 8px',
-              borderRadius: 4,
+              borderRadius: 999,
               border: isActive ? '1px solid var(--primary-red)' : '1px solid #CBD5E1',
-              backgroundColor: isActive ? '#EFF6FF' : '#FFFFFF',
-              color: isActive ? 'var(--primary-red)' : '#64748B',
+              backgroundColor: isActive ? '#E1F1EF' : '#FFFFFF',
+              color: isActive ? 'var(--primary-red)' : '#5B6E7B',
               fontSize: 10.5,
               fontWeight: 700,
               cursor: 'pointer',
@@ -116,8 +116,8 @@ export function RecommendedQuestionsPanel({
                 fontSize: 9,
                 fontWeight: 800,
                 padding: '1px 5px',
-                borderRadius: 3,
-                backgroundColor: isActive ? 'var(--primary-red)' : '#94A3B8',
+                borderRadius: 999,
+                backgroundColor: isActive ? 'var(--primary-red)' : '#9FB0BC',
                 color: '#FFFFFF',
                 letterSpacing: '0.04em',
                 lineHeight: 1.2,
@@ -144,20 +144,7 @@ export function RecommendedQuestionsPanel({
               marginBottom: 4,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <div style={{ width: 7, height: 7, borderRadius: 'var(--radius)', backgroundColor: 'var(--primary-red)' }} />
-              <span
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  color: 'var(--primary-red)',
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {title}
-              </span>
-            </div>
+            <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-black)', margin: 0 }}>{title}</h2>
             <span
               style={{
                 fontSize: 10,

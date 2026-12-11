@@ -1,0 +1,107 @@
+/* Shared pieces of the Uttirna web design: app shell, cards, buttons, tabs, filters. */
+
+/* ── Shell ── */
+:root { --sidebar-width: 248px; --header-height: 80px; }
+.student-layout-root { background: var(--bg-body); color: var(--text-main); }
+
+.app-sidebar {
+  top: 0; height: 100dvh; background: var(--bg-card); border-right: 1px solid var(--border-color);
+  padding: 20px 16px; gap: 4px; overflow-y: auto;
+}
+.u-brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; text-decoration: none; color: var(--ink-black); font-size: 22px; font-weight: 800; }
+.u-brand img { width: 28px; height: 28px; }
+.u-nav { display: flex; flex-direction: column; gap: 2px; }
+.u-nav a {
+  display: flex; align-items: center; gap: 14px; min-height: 44px; padding: 0 14px; border-radius: 12px;
+  color: var(--text-secondary); font-size: 15px; font-weight: 600; text-decoration: none;
+}
+.u-nav a:hover { background: var(--bg-hover); }
+.u-nav a[aria-current='page'], .u-nav a.active { background: #E1F1EF; color: #155C56; font-weight: 700; }
+.u-subnav { display: flex; flex-direction: column; margin: 2px 0 4px 32px; }
+.u-nav .u-subnav a { min-height: 36px; font-size: 13.5px; font-weight: 500; }
+.u-nav .u-subnav a[aria-current='page'] { background: transparent; color: #155C56; font-weight: 800; }
+.u-plan-card { margin-top: auto; background: #FDF1D8; border-radius: 16px; padding: 14px; color: #7A4F00; font-size: 13px; }
+.u-plan-card strong { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-black); margin-bottom: 4px; }
+.u-plan-card p { color: var(--text-secondary); margin: 0 0 8px; }
+.u-plan-card a { color: #7A4F00; font-weight: 800; text-decoration: none; }
+.u-plan-bar { height: 5px; border-radius: 3px; background: #fff; overflow: hidden; margin-bottom: 8px; }
+.u-plan-bar span { display: block; height: 100%; background: #B07A12; }
+.u-sidebar-foot { margin-top: 8px; }
+.u-sidebar-foot.solo { margin-top: auto; }
+
+.app-top-header {
+  background: var(--bg-body); border-bottom: 1px solid var(--border-color); box-shadow: none;
+  padding: 0 clamp(16px, 3vw, 40px); gap: 16px;
+}
+@media (min-width: 835px) {
+  .app-top-header { left: var(--sidebar-width); width: auto; }
+  .student-main-container .student-content-area,
+  .student-content-area.sidebar-collapsed { margin-left: var(--sidebar-width); }
+}
+@media (max-width: 834px) {
+  :root { --header-height: 64px; }
+  .sidebar-backdrop { top: 0; }
+  .app-sidebar { z-index: 130; }
+}
+.u-page-title { font-size: clamp(19px, 2.4vw, 27px); font-weight: 800; color: var(--ink-black); letter-spacing: -0.02em; line-height: 1.15; }
+.u-page-sub { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+.u-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink-black); cursor: pointer; border-radius: 12px; }
+.u-icon-btn:hover { background: var(--bg-hover); }
+
+/* ── Building blocks ── */
+.u-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 22px; }
+.u-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 18px;
+  border-radius: 12px; border: 1px solid #C5D2DA; background: var(--bg-card); color: var(--ink-black);
+  font: 700 14px/1 var(--font-body); cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.u-btn:hover:not(:disabled) { background: var(--bg-hover); }
+.u-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.u-btn-primary { background: var(--primary-red); border-color: var(--primary-red); color: #fff; }
+.u-btn-primary:hover:not(:disabled) { background: var(--accent-darker); }
+.u-btn-amber { background: #F2B84B; border-color: #F2B84B; color: #1A1406; }
+.u-btn-amber:hover:not(:disabled) { background: #E5A933; }
+.u-btn-block { width: 100%; }
+.u-link { color: #155C56; font-weight: 800; font-size: 14px; text-decoration: none; background: none; border: 0; cursor: pointer; padding: 0; font-family: inherit; }
+.u-muted { color: var(--text-muted); font-size: 13px; }
+.u-bar { height: 6px; border-radius: 3px; background: var(--bg-secondary); overflow: hidden; }
+.u-bar span { display: block; height: 100%; background: var(--primary-red); border-radius: 3px; }
+
+.u-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--border-color); margin-bottom: 24px; overflow-x: auto; }
+.u-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 2px 12px; font: 500 14px var(--font-body); color: var(--text-muted); cursor: pointer; white-space: nowrap; border-radius: 0; }
+.u-tabs button[aria-selected='true'] { color: var(--ink-black); font-weight: 800; border-bottom-color: var(--primary-red); }
+
+.u-seg { display: flex; background: var(--bg-secondary); border-radius: 12px; padding: 3px; gap: 2px; }
+.u-seg button { flex: 1; border: 0; background: transparent; min-height: 36px; padding: 0 10px; border-radius: 10px; font: 500 13px var(--font-body); color: var(--text-secondary); cursor: pointer; }
+.u-seg button[aria-pressed='true'] { background: var(--bg-card); color: var(--ink-black); font-weight: 800; box-shadow: 0 1px 3px rgba(16, 34, 44, 0.14); }
+
+.u-chip { border: 1px solid #C5D2DA; background: var(--bg-card); color: var(--text-secondary); border-radius: 999px; min-height: 36px; padding: 0 15px; font: 500 13px var(--font-body); cursor: pointer; }
+.u-chip[aria-pressed='true'] { background: #10222C; border-color: #10222C; color: #fff; font-weight: 700; }
+button.u-chip, .u-seg button, .u-tabs button { text-transform: none; }
+
+.u-label { display: block; font-size: 14px; font-weight: 800; color: var(--ink-black); margin-bottom: 8px; }
+.u-select { width: 100%; height: 48px; border: 1px solid #C5D2DA; border-radius: 12px; background: var(--bg-card); color: var(--ink-black); padding: 0 12px; font: 500 15px var(--font-body); }
+
+.u-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--bg-secondary); color: var(--text-secondary); white-space: nowrap; }
+.u-badge.teal { background: #E1F1EF; color: #155C56; }
+.u-badge.ok { background: #E4F3EA; color: #155C3A; }
+.u-badge.amber { background: #FDF1D8; color: #7A4F00; }
+
+.u-error { background: #FBEAE8; color: #7D1A14; border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+.u-empty { text-align: center; color: var(--text-muted); padding: 36px 16px; font-size: 14px; }
+.u-skel { background: var(--bg-secondary); border-radius: 10px; height: 18px; animation: u-pulse 1.2s ease-in-out infinite; }
+@keyframes u-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .u-skel { animation: none; } }
+
+/* The global `aside` reset squares this card off */
+.exam-palette-sidebar { border-radius: 18px !important; }
+
+/* Test mode: flat white top bar */
+.exam-top-header, .exam-timer-center { box-shadow: none !important; }
+
+/* Toggle switch (checkbox with role="switch") */
+.u-switch { appearance: none; -webkit-appearance: none; width: 52px; height: 30px; border-radius: 999px; background: #E3EAEE; border: 1px solid #C5D2DA; position: relative; cursor: pointer; flex-shrink: 0; margin: 0; transition: background .15s; }
+.u-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #5B6E7B; transition: transform .15s, background .15s; }
+.u-switch:checked { background: #1F7F77; border-color: #1F7F77; }
+.u-switch:checked::after { transform: translateX(22px); background: #fff; }
+.u-switch:focus-visible { outline: 2px solid #1F7F77; outline-offset: 2px; }

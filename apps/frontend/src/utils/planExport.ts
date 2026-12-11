@@ -2,7 +2,7 @@ import type { PlannerTask } from '../services/plannerService';
 
 /** Branding on the downloaded PDF, as in the client's planner. */
 const BRAND = 'UPSC PLANNER MENTORSHIP';
-const TAGLINE = 'Exam Planner  |  Smart study plans for UPSC and MPSC';
+const TAGLINE = 'Uttirna  |  Smart study plans for UPSC and MPSC';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const parseKey = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -124,7 +124,7 @@ export function buildPlanIcs(tasks: PlannerTask[]): string {
     if (revs.length) add(`Revise: ${revs.length} topic${revs.length > 1 ? 's' : ''}`, revs.map((t) => t.title).join('\n'), `${date}-rev`);
   });
   if (!ev.length) throw new Error('No plan to export yet.');
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ExamPlanner//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Uttirna//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
 
 export function downloadPlanIcs(tasks: PlannerTask[]) {

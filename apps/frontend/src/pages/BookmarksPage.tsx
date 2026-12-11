@@ -2,13 +2,14 @@ import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import { StudentLayout } from '../components/student/StudentLayout';
 import { listBookmarks, removeBookmark, getBookmarkSolution, BookmarkItem } from '../services/bookmarkService';
 import { formatEnum } from '../utils/formatEnum';
-import { Search, Bookmark, Trash2, Filter, AlertCircle, RefreshCw, ChevronDown, ChevronLeft, ChevronRight, CheckCircle2, PlayCircle } from 'lucide-react';
+import { Search, Bookmark, Trash2, Filter, AlertCircle, ChevronDown, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   QuestionSolutionMarkdownCard,
   QuestionSolutionData,
   DistractorItem,
 } from '../components/exam/QuestionSolutionMarkdownCard';
+import { RevisionTabs } from '../components/student/RevisionTabs';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -30,7 +31,7 @@ const BADGE_DEFAULT_STYLE: React.CSSProperties = { color: '#D97706', background:
 const EXAM_TAG_STYLE: React.CSSProperties = { color: '#7E22CE', background: '#F3E8FF', border: '1px solid #E9D5FF' };
 
 const CARD_BASE_STYLE: React.CSSProperties = {
-  border: '1px solid #E2E8F0',
+  border: '1px solid #DCE5EA',
   borderRadius: 12,
   background: 'var(--bg-card)',
   boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
@@ -72,7 +73,7 @@ const DELETE_BTN_BASE_STYLE: React.CSSProperties = {
 
 const SKELETON_WRAPPER_STYLE: React.CSSProperties = {
   padding: 20,
-  border: '1px solid #E2E8F0',
+  border: '1px solid #DCE5EA',
   borderRadius: 12,
   background: 'var(--bg-card)',
   display: 'flex',
@@ -217,7 +218,7 @@ const BookmarkCard = React.memo(function BookmarkCard({
             flex: 1,
             minWidth: 0,
             fontSize: isMobile ? 14 : 15,
-            color: '#1E293B',
+            color: '#1B2D3A',
             lineHeight: 1.6,
             wordBreak: 'break-word',
           }}
@@ -312,10 +313,10 @@ function BookmarkDetails({ questionId }: { questionId: string }) {
                   gap: 8,
                   padding: '10px 12px',
                   borderRadius: 8,
-                  border: `1px solid ${correct ? '#3A8B53' : '#E2E8F0'}`,
+                  border: `1px solid ${correct ? '#1E7A4C' : '#DCE5EA'}`,
                   background: correct ? '#ECFDF5' : 'var(--bg-card)',
                   fontSize: 14,
-                  color: '#1E293B',
+                  color: '#1B2D3A',
                   lineHeight: 1.5,
                 }}
               >
@@ -509,7 +510,7 @@ export function BookmarksPage(): React.ReactElement {
     justifyContent: 'center',
     gap: 6,
     background: 'var(--bg-subtle)',
-    border: '1px solid #E2E8F0',
+    border: '1px solid #DCE5EA',
     padding: '8px 14px',
     minHeight: 44,
     width: isMobile ? '100%' : 'auto',
@@ -533,11 +534,11 @@ export function BookmarksPage(): React.ReactElement {
     padding: '10px 12px 10px 36px',
     minHeight: 44,
     borderRadius: 8,
-    border: '1px solid #E2E8F0',
+    border: '1px solid #DCE5EA',
     fontSize: 14,
     outline: 'none',
     background: 'var(--bg-card)',
-    color: '#1E293B',
+    color: '#1B2D3A',
     boxSizing: 'border-box',
   };
 
@@ -546,57 +547,34 @@ export function BookmarksPage(): React.ReactElement {
     minHeight: 44,
     width: isMobile ? '100%' : 'auto',
     borderRadius: 8,
-    border: '1px solid #E2E8F0',
+    border: '1px solid #DCE5EA',
     fontSize: 13,
     fontWeight: 600,
     background: 'var(--bg-card)',
-    color: '#1E293B',
+    color: '#1B2D3A',
     cursor: 'pointer',
     outline: 'none',
     boxSizing: 'border-box',
   };
 
   return (
-    <StudentLayout pageTitle="Bookmarked Questions">
+    <StudentLayout pageTitle="Revision">
       <div style={pageContainerStyle}>
-        {/* Header Hero Banner */}
-        <section style={{
-          marginBottom: 32, padding: 32, borderRadius: 'var(--radius)',
-          backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)',
-          boxShadow: 'var(--shadow-color-base)',
-          backgroundImage: 'linear-gradient(135deg, rgba(91,92,235,0.08) 0%, rgba(34,197,94,0.06) 100%)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 20
-        }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', backgroundColor: 'var(--accent-bg)', borderRadius: 'var(--radius)', marginBottom: 10, border: '1px solid var(--accent-border)' }}>
-              <Bookmark size={14} />
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-primary)', textTransform: 'uppercase' }}>Revision Materials</span>
-            </div>
-            <h1 style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>Bookmarked Questions</h1>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>Review and practice questions you saved for later revision.</p>
+            <div className="u-muted" style={{ fontSize: 13, marginBottom: 4 }}>Revision</div>
+            <h1 className="u-page-title" style={{ margin: 0 }}>Bookmarks</h1>
+            <p className="u-page-sub" style={{ margin: '4px 0 0' }}>
+              {total > 0 ? `${total} saved ${total === 1 ? 'question' : 'questions'}` : 'Questions you saved for later revision'}
+            </p>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexDirection: isMobile ? 'column' : 'row' }}>
-            {total > 0 && (
-              <button
-                type="button"
-                onClick={() => navigate('/practice-exam?source=bookmarks')}
-                style={{ ...refreshBtnStyle, background: 'var(--primary-red)', border: 'none', color: '#fff', cursor: 'pointer' }}
-              >
-                <PlayCircle size={14} />
-                <span>Practise these</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={reload}
-              disabled={loading}
-              style={refreshBtnStyle}
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-              <span>Refresh</span>
+          {total > 0 && (
+            <button type="button" className="u-btn u-btn-primary" onClick={() => navigate('/practice-exam?source=bookmarks')} style={{ width: isMobile ? '100%' : undefined }}>
+              Practise all {total}
             </button>
-          </div>
-        </section>
+          )}
+        </div>
+        <RevisionTabs active="bookmarks" />
 
         {/* Search and Filters */}
         {(total > 0 || hasFilters || searchQuery !== '') && (
@@ -650,7 +628,7 @@ export function BookmarksPage(): React.ReactElement {
         ) : total === 0 && !hasFilters ? (
           <div style={EMPTY_CONTAINER_STYLE}>
             <Bookmark size={40} color="var(--text-disabled)" style={{ marginBottom: 12, opacity: 0.7 }} />
-            <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1E293B', margin: '0 0 6px 0' }}>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1B2D3A', margin: '0 0 6px 0' }}>
               No bookmarked questions yet
             </h3>
             <p style={{ fontSize: 14, margin: 0, color: 'var(--text-muted)' }}>

@@ -3,7 +3,7 @@ export function RecommendationSkeletonCard() {
     <div
       style={{
         backgroundColor: 'var(--bg-subtle)',
-        border: '1px solid #E2E8F0',
+        border: '1px solid #DCE5EA',
         borderRadius: 6,
         padding: 12,
         display: 'flex',

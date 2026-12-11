@@ -32,7 +32,7 @@ export function TeacherOverviewView({ user, onNavigate }: TeacherOverviewViewPro
       icon: Trophy,
       label: 'Total Points',
       value: totalPoints,
-      color: '#F47B35',
+      color: '#F2B84B',
       bg: 'rgba(244, 123, 53, 0.1)',
     },
     {
@@ -40,13 +40,13 @@ export function TeacherOverviewView({ user, onNavigate }: TeacherOverviewViewPro
       icon: Gift,
       label: 'Rewards Earned',
       value: rewardsCount,
-      color: '#3A8B53',
+      color: '#1E7A4C',
       bg: 'rgba(16, 185, 129, 0.1)',
     },
   ];
 
   return (
-    <div style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ fontFamily: 'Manrope, Mukta, sans-serif' }}>
       <div
         style={{
           background: 'var(--bg-card)',

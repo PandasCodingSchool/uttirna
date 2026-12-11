@@ -152,3 +152,59 @@ async def test_refresh_token_flow():
 
 
 
+
+
+MOBILE = {"X-Client-Platform": "mobile"}
+
+
+def _new_account() -> dict:
+    return {
+        "email": f"test_mobile_{uuid.uuid4().hex[:8]}@example.com",
+        "password": "Password123!",
+        "full_name": "Test Mobile User",
+        "role": "STUDENT",
+    }
+
+
+@pytest.mark.anyio
+async def test_refresh_token_stays_out_of_the_body_for_web_clients():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        payload = _new_account()
+        reg = await client.post("/api/v1/auth/register", json=payload)
+        assert reg.status_code == 201
+        assert reg.json()["refresh_token"] is None
+
+
+@pytest.mark.anyio
+async def test_mobile_client_gets_a_refresh_token_it_can_rotate():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        payload = _new_account()
+        reg = await client.post("/api/v1/auth/register", json=payload, headers=MOBILE)
+        assert reg.status_code == 201
+        assert reg.json()["refresh_token"]
+
+        first = reg.json()["refresh_token"]
+
+        # No cookie on this client: the token goes in the body and a rotated one comes back in the body.
+        client.cookies.clear()
+        refreshed = await client.post("/api/v1/auth/refresh", json={"refresh_token": first}, headers=MOBILE)
+        assert refreshed.status_code == 200
+        second = refreshed.json()["refresh_token"]
+        assert second and second != first
+
+        client.cookies.clear()
+        replay = await client.post("/api/v1/auth/refresh", json={"refresh_token": first}, headers=MOBILE)
+        assert replay.status_code == 401
+
+
+@pytest.mark.anyio
+async def test_cookie_refresh_never_returns_the_token_in_the_body():
+    """A script on the website could send the mobile header; it must not be able to read the httpOnly token."""
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        reg = await client.post("/api/v1/auth/register", json=_new_account())
+        assert reg.status_code == 201
+        assert client.cookies.get("refresh_token")
+
+        refreshed = await client.post("/api/v1/auth/refresh", headers=MOBILE)
+        assert refreshed.status_code == 200
+        assert refreshed.json()["refresh_token"] is None

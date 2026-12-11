@@ -393,7 +393,7 @@ function YearWiseScreen({ onBack }: { onBack: () => void }) {
                     <span>{exam.totalQuestions} Qs</span><span>•</span><span>{exam.duration}</span>
                   </div>
                   {hasCompleted && exam.scoreText && (
-                    <div style={{ marginTop: 10, padding: '7px 11px', borderRadius: 10, backgroundColor: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', fontSize: 12.5, color: '#3A8B53', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
+                    <div style={{ marginTop: 10, padding: '7px 11px', borderRadius: 10, backgroundColor: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', fontSize: 12.5, color: '#1E7A4C', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
                       <span>Report Ready</span><span>Score: {exam.scoreText}</span>
                     </div>
                   )}
@@ -401,7 +401,7 @@ function YearWiseScreen({ onBack }: { onBack: () => void }) {
                 <div style={{ paddingTop: 12, borderTop: '1px solid var(--border-default)', display: 'flex', gap: 8 }}>
                   {hasInProgress ? (
                     <>
-                      <Link to={`/exam/${exam.id}?type=PYQ`} style={{ flex: 1, padding: '8px 12px', borderRadius: 'var(--radius)', backgroundColor: '#F2B623', color: '#000', fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}><PlayCircle size={13} /> Resume</Link>
+                      <Link to={`/exam/${exam.id}?type=PYQ`} style={{ flex: 1, padding: '8px 12px', borderRadius: 'var(--radius)', backgroundColor: '#F2B84B', color: '#000', fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}><PlayCircle size={13} /> Resume</Link>
                       {hasCompleted && <Link to={`/analytics?attemptId=${exam.completedAttemptId}`} style={{ padding: '8px 12px', borderRadius: 'var(--radius)', backgroundColor: 'var(--primary-red)', color: '#fff', fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}><BarChart2 size={13} /> Report</Link>}
                       <Link to={`/exam/${exam.id}?forceNew=true&type=PYQ`} style={{ padding: '8px 12px', borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)', fontWeight: 600, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4, border: '1px solid var(--border-default)' }}><RotateCcw size={13} /></Link>
                     </>
@@ -524,7 +524,7 @@ function PastSubjectWiseTests() {
                     <td style={{ ...td, whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>{formatAttemptDate(attempt.started_at)}</td>
                     <td style={{ ...td, textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: 6 }}>
-                        {inProgress && <Link to={`/exam/${examRef}?type=PYQ`} style={actionBtn('#F2B623', '#000')}><PlayCircle size={13} /> Resume</Link>}
+                        {inProgress && <Link to={`/exam/${examRef}?type=PYQ`} style={actionBtn('#F2B84B', '#000')}><PlayCircle size={13} /> Resume</Link>}
                         {isDone && <Link to={`/analytics?attemptId=${attempt.attempt_id}`} style={actionBtn('var(--primary-red)')}><BarChart2 size={13} /> Report</Link>}
                         <Link to={`/exam/${examRef}?forceNew=true&type=PYQ`} style={actionBtn('var(--bg-subtle)', 'var(--text-primary)')}><RotateCcw size={13} /> Retake</Link>
                       </div>

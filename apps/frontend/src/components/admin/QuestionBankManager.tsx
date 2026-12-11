@@ -164,7 +164,7 @@ const filterSelectStyle: React.CSSProperties = {
   borderRadius: 'var(--radius)',
   border: '1px solid #CBD5E1',
   fontSize: 13,
-  color: '#172033',
+  color: '#10222C',
   backgroundColor: '#FAFAFA',
   outline: 'none',
   boxSizing: 'border-box',
@@ -471,7 +471,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
   };
 
   return (
-    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Inter, sans-serif', paddingBottom: 60, width: '100%', boxSizing: 'border-box' }}>
+    <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Manrope, Mukta, sans-serif', paddingBottom: 60, width: '100%', boxSizing: 'border-box' }}>
       {/* Global Toast / Alerts */}
       {errorMsg && (
         <div
@@ -609,7 +609,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
           <div
             style={{
               background: 'var(--bg-card)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               borderRadius: 'var(--radius)',
               boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02)',
               overflowX: 'auto',
@@ -626,7 +626,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
               }}
             >
               <thead>
-                <tr style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: 'var(--bg-subtle)' }}>
+                <tr style={{ borderBottom: '1px solid #DCE5EA', backgroundColor: 'var(--bg-subtle)' }}>
                   <th style={{ padding: '12px 20px', fontWeight: 600, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.04em' }}>
                     SUBJECT
                   </th>
@@ -647,7 +647,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
               <tbody>
                 {loadingSubjects ? (
                   Array.from({ length: 7 }).map((_, idx) => (
-                    <tr key={idx} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                    <tr key={idx} style={{ borderBottom: '1px solid #EEF3F5' }}>
                       <td style={{ padding: '16px 20px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <div style={{ width: 36, height: 36, backgroundColor: 'var(--bg-hover)' }} />
@@ -677,7 +677,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                         key={sub.id}
                         onClick={() => setSelectedSubject(sub)}
                         style={{
-                          borderBottom: i < filteredSubjects.length - 1 ? '1px solid #F1F5F9' : 'none',
+                          borderBottom: i < filteredSubjects.length - 1 ? '1px solid #EEF3F5' : 'none',
                           transition: 'background-color 150ms ease-out',
                           cursor: 'pointer',
                         }}
@@ -735,7 +735,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                                 gap: 5,
                               }}
                             >
-                              <span style={{ width: 6, height: 6, borderRadius: 'var(--radius)', backgroundColor: '#F2B623' }} />
+                              <span style={{ width: 6, height: 6, borderRadius: 'var(--radius)', backgroundColor: '#F2B84B' }} />
                               {sub.pendingCount} Pending Review
                             </span>
                           ) : (
@@ -791,7 +791,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
             style={{
               backgroundColor: 'var(--bg-card)',
               borderRadius: 'var(--radius)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               padding: isMobile ? '14px 16px' : '18px 22px',
               marginBottom: 16,
               boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
@@ -889,7 +889,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                     flex: isSmallScreen ? 1 : 'none',
                     padding: '6px 10px',
                     backgroundColor: 'var(--bg-subtle)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     fontSize: 11.5,
                     color: 'var(--text-secondary)',
                     display: 'flex',
@@ -912,7 +912,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                     flex: isSmallScreen ? 1 : 'none',
                     padding: '6px 10px',
                     backgroundColor: 'var(--bg-subtle)',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DCE5EA',
                     fontSize: 11.5,
                     color: 'var(--text-secondary)',
                     display: 'flex',
@@ -945,13 +945,13 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                 padding: '11px 14px',
                 marginBottom: filtersOpen ? 0 : 14,
                 backgroundColor: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                borderBottom: filtersOpen ? '1px solid #F1F5F9' : '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
+                borderBottom: filtersOpen ? '1px solid #EEF3F5' : '1px solid #DCE5EA',
                 borderRadius: 'var(--radius)',
                 cursor: 'pointer',
                 fontSize: 13,
                 fontWeight: 700,
-                color: '#172033',
+                color: '#10222C',
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -963,7 +963,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                   </span>
                 )}
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, color: '#64748B' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, color: '#5B6E7B' }}>
                 {filtersOpen ? 'Hide' : 'Show'}
                 {filtersOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </span>
@@ -975,8 +975,8 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
           <div
             style={{
               background: '#FFFFFF',
-              border: '1px solid #E2E8F0',
-              borderTop: isTabletOrBelow ? 'none' : '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
+              borderTop: isTabletOrBelow ? 'none' : '1px solid #DCE5EA',
               borderRadius: 'var(--radius)',
               padding: isMobile ? 12 : 16,
               marginBottom: 14,
@@ -1047,8 +1047,8 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                   disabled={subtopicDisabled}
                   style={{
                     ...filterSelectStyle,
-                    color: subtopicDisabled ? '#94A3B8' : '#172033',
-                    backgroundColor: subtopicDisabled ? '#F1F5F9' : '#FAFAFA',
+                    color: subtopicDisabled ? '#94A3B8' : '#10222C',
+                    backgroundColor: subtopicDisabled ? '#EEF3F5' : '#FAFAFA',
                     cursor: subtopicDisabled ? 'not-allowed' : 'pointer',
                   }}
                 >
@@ -1088,7 +1088,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
               {/* Difficulty */}
               <div>
                 <label style={filterLabelStyle}>DIFFICULTY</label>
-                <div style={{ display: 'flex', gap: 4, background: '#F1F5F9', padding: 3, borderRadius: 'var(--radius)' }}>
+                <div style={{ display: 'flex', gap: 4, background: '#EEF3F5', padding: 3, borderRadius: 'var(--radius)' }}>
                   {(['ALL', 'EASY', 'MEDIUM', 'HARD'] as const).map((lvl) => (
                     <button
                       key={lvl}
@@ -1104,7 +1104,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                         border: 'none',
                         borderRadius: 'var(--radius)',
                         background: selectedDifficulty === lvl ? '#FFFFFF' : 'transparent',
-                        color: selectedDifficulty === lvl ? '#172033' : '#64748B',
+                        color: selectedDifficulty === lvl ? '#10222C' : '#5B6E7B',
                         cursor: 'pointer',
                         boxShadow: selectedDifficulty === lvl ? '0 1px 2px rgba(15, 23, 42, 0.08)' : 'none',
                       }}
@@ -1119,7 +1119,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
               <div>
                 <label style={filterLabelStyle}>SEARCH</label>
                 <div style={{ position: 'relative' }}>
-                  <Search size={14} style={{ position: 'absolute', left: 10, top: 10, color: '#64748B' }} />
+                  <Search size={14} style={{ position: 'absolute', left: 10, top: 10, color: '#5B6E7B' }} />
                   <input
                     type="text"
                     placeholder="Question text or keywords..."
@@ -1169,19 +1169,19 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                 padding: '11px 14px',
                 marginBottom: 14,
                 backgroundColor: '#FFFFFF',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 borderRadius: 'var(--radius)',
                 cursor: 'pointer',
                 fontSize: 13,
                 fontWeight: 700,
-                color: '#172033',
+                color: '#10222C',
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <Layers size={15} color="var(--primary-red)" />
                 Questions List ({filteredQuestions.length})
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, color: '#64748B' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, color: '#5B6E7B' }}>
                 {listOpen ? 'Hide' : 'Show'}
                 {listOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </span>
@@ -1202,7 +1202,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
               <div
                 style={{
                   background: 'var(--bg-card)',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #DCE5EA',
                   borderRadius: 'var(--radius)',
                   padding: isMobile ? 12 : 14,
                   display: 'flex',
@@ -1211,7 +1211,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                   boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
                 }}
               >
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#172033' }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#10222C' }}>
                   {filteredQuestions.length} Questions Found
                 </span>
 
@@ -1245,8 +1245,8 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                             borderRadius: 'var(--radius)',
                             cursor: 'pointer',
                             backgroundColor: isSelected ? 'var(--bg-subtle)' : 'var(--bg-card)',
-                            border: isSelected ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
-                            borderLeft: isSelected ? '3px solid var(--primary-red)' : '1px solid #E2E8F0',
+                            border: isSelected ? '1px solid #BFDBFE' : '1px solid #DCE5EA',
+                            borderLeft: isSelected ? '3px solid var(--primary-red)' : '1px solid #DCE5EA',
                             transition: 'all 150ms ease-out',
                           }}
                         >
@@ -1310,7 +1310,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
               <div
                 style={{
                   background: 'var(--bg-card)',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #DCE5EA',
                   borderRadius: 'var(--radius)',
                   padding: isMobile ? '16px 14px' : '24px 28px',
                   display: 'flex',
@@ -1358,7 +1358,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                         flexDirection: isMobile ? 'column' : 'row',
                         gap: 12,
                         paddingBottom: 14,
-                        borderBottom: '1px solid #E2E8F0',
+                        borderBottom: '1px solid #DCE5EA',
                       }}
                     >
                       <div>
@@ -1482,7 +1482,7 @@ export function QuestionBankManager({ onNavigate }: QuestionBankManagerProps) {
                         justifyContent: 'space-between',
                         alignItems: 'center',
                         paddingTop: 16,
-                        borderTop: '1px solid #E2E8F0',
+                        borderTop: '1px solid #DCE5EA',
                         gap: 8,
                       }}
                     >

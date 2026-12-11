@@ -71,7 +71,7 @@ export function AdminPage() {
   });
 
   useEffect(() => {
-    document.title = "Admin Dashboard - ExamPlanner";
+    document.title = "Admin Dashboard - Uttirna";
     fetchCurrentUser().then(data => {
       setUser(data);
     }).catch(err => {
@@ -194,7 +194,7 @@ export function AdminPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#F7F7F5', fontFamily: 'Inter, sans-serif', color: 'var(--deep-navy)', overflowX: 'clip' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#F7F7F5', fontFamily: 'Manrope, Mukta, sans-serif', color: 'var(--deep-navy)', overflowX: 'clip' }}>
       
       {/* Full-width Top Header (fixed at top: 0) */}
       <AdminTopNav 

@@ -1745,13 +1745,13 @@ export function GuestExamPage() {
       <div
         style={{
           minHeight: '100vh',
-          backgroundColor: '#F8FAFC',
+          backgroundColor: '#F6F9FA',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           padding: '24px',
-          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          fontFamily: "'Manrope', 'Mukta', sans-serif",
         }}
       >
         <div
@@ -1761,7 +1761,7 @@ export function GuestExamPage() {
             backgroundColor: '#FFFFFF',
             borderRadius: 'var(--radius)',
             padding: '36px 32px',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.08)',
             textAlign: 'center',
           }}
@@ -1775,7 +1775,7 @@ export function GuestExamPage() {
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#F2B623',
+              color: '#F2B84B',
               marginBottom: 16,
             }}
           >
@@ -1784,7 +1784,7 @@ export function GuestExamPage() {
           <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--deep-navy)', margin: '0 0 8px 0' }}>
             No Questions Available
           </h2>
-          <p style={{ fontSize: 14, color: '#64748B', lineHeight: 1.6, margin: '0 0 24px 0' }}>
+          <p style={{ fontSize: 14, color: '#5B6E7B', lineHeight: 1.6, margin: '0 0 24px 0' }}>
             No questions available for{' '}
             <strong>{formatEnum(gSubject || 'this selection')}</strong>.
           </p>
@@ -1901,12 +1901,12 @@ export function GuestExamPage() {
           flexShrink: 0,
         }}
       >
-        {/* Left: Brand Icon, ExamPlanner Title & Clickable Home > Test Breadcrumb */}
+        {/* Left: Brand Icon, Uttirna Title & Clickable Home > Test Breadcrumb */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           {/* Logo Badge */}
           <img
-            src="/logo.jpeg"
-            alt="ExamPlanner"
+            src="/logo.svg"
+            alt="Uttirna"
             onClick={() => navigate('/')}
             style={{
               width: 36,
@@ -1931,7 +1931,7 @@ export function GuestExamPage() {
                     cursor: 'pointer',
                   }}
                 >
-                  ExamPlanner
+                  Uttirna
                 </span>
                 <span style={{ fontSize: 13, color: 'rgba(255, 255, 255, 0.4)' }}>|</span>
                 <span
@@ -2109,7 +2109,7 @@ export function GuestExamPage() {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               borderRadius: 'var(--radius)',
               padding: 'clamp(10px, 2vw, 14px) clamp(12px, 2.5vw, 18px)',
               display: 'flex',
@@ -2129,7 +2129,7 @@ export function GuestExamPage() {
                 justifyContent: isTabletOrBelow ? 'space-between' : 'flex-start',
                 gap: 8,
                 paddingRight: isTabletOrBelow ? 0 : 12,
-                borderRight: isTabletOrBelow ? 'none' : '1px solid #F1F5F9',
+                borderRight: isTabletOrBelow ? 'none' : '1px solid #EEF3F5',
                 flexShrink: 0,
                 flexBasis: isTabletOrBelow ? '100%' : 'auto',
               }}
@@ -2140,7 +2140,7 @@ export function GuestExamPage() {
                     width: 32,
                     height: 32,
                     borderRadius: 'var(--radius)',
-                    backgroundColor: isFilterRefreshing ? '#EFF6FF' : '#F8FAFC',
+                    backgroundColor: isFilterRefreshing ? '#EFF6FF' : '#F6F9FA',
                     color: 'var(--primary-red)',
                     display: 'flex',
                     alignItems: 'center',
@@ -2177,7 +2177,7 @@ export function GuestExamPage() {
                     style={{
                       fontSize: 10.5,
                       fontWeight: 700,
-                      color: '#64748B',
+                      color: '#5B6E7B',
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       marginBottom: 4,
@@ -2199,8 +2199,8 @@ export function GuestExamPage() {
                       width: '100%',
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
-                      border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                      backgroundColor: activeDropdown === 'exam' ? '#FFFFFF' : '#F8FAFC',
+                      border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                      backgroundColor: activeDropdown === 'exam' ? '#FFFFFF' : '#F6F9FA',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
                       fontWeight: 600,
@@ -2210,7 +2210,7 @@ export function GuestExamPage() {
                       cursor: isExamLocked ? 'not-allowed' : 'pointer',
                       opacity: isExamLocked ? 0.7 : 1,
                       boxShadow:
-                        activeDropdown === 'exam' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'exam' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2222,7 +2222,7 @@ export function GuestExamPage() {
                     {!isExamLocked && (
                       <ChevronDown
                         size={14}
-                        color="#64748B"
+                        color="#5B6E7B"
                         style={{
                           transform: activeDropdown === 'exam' ? 'rotate(180deg)' : 'none',
                           transition: 'transform 0.15s ease',
@@ -2241,7 +2241,7 @@ export function GuestExamPage() {
                         width: 260,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: '#FFFFFF',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -2249,9 +2249,9 @@ export function GuestExamPage() {
                       }}
                     >
                       {/* Action Bar */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                         <button type="button" onClick={selectAllExams} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                        <button type="button" onClick={() => toggleExamFilter('All Exams')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                        <button type="button" onClick={() => toggleExamFilter('All Exams')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                       </div>
 
                       <div
@@ -2275,15 +2275,15 @@ export function GuestExamPage() {
                                   borderRadius: 4,
                                   fontSize: 12,
                                   fontWeight: isSelected ? 700 : 500,
-                                  color: isSelected ? 'var(--primary-red)' : '#334155',
-                                  backgroundColor: isSelected ? '#F8FAFC' : 'transparent',
+                                  color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                  backgroundColor: isSelected ? '#F6F9FA' : 'transparent',
                                   display: 'flex',
                                   alignItems: 'center',
                                   cursor: 'pointer',
                                   transition: 'background-color 0.15s ease',
                                 }}
                                 onMouseEnter={(e) => {
-                                  if (!isSelected) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                                  if (!isSelected) e.currentTarget.style.backgroundColor = '#F6F9FA';
                                 }}
                                 onMouseLeave={(e) => {
                                   if (!isSelected)
@@ -2323,7 +2323,7 @@ export function GuestExamPage() {
                     style={{
                       fontSize: 10.5,
                       fontWeight: 700,
-                      color: '#64748B',
+                      color: '#5B6E7B',
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       marginBottom: 4,
@@ -2343,8 +2343,8 @@ export function GuestExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                      backgroundColor: activeDropdown === 'year' ? '#FFFFFF' : '#F8FAFC',
+                        activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                      backgroundColor: activeDropdown === 'year' ? '#FFFFFF' : '#F6F9FA',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
                       fontWeight: 600,
@@ -2353,7 +2353,7 @@ export function GuestExamPage() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       boxShadow:
-                        activeDropdown === 'year' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'year' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2368,7 +2368,7 @@ export function GuestExamPage() {
                     </span>
                     <ChevronDown
                       size={14}
-                      color="#64748B"
+                      color="#5B6E7B"
                       style={{
                         transform: activeDropdown === 'year' ? 'rotate(180deg)' : 'none',
                         transition: 'transform 0.15s ease',
@@ -2385,7 +2385,7 @@ export function GuestExamPage() {
                         width: 250,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: '#FFFFFF',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -2398,7 +2398,7 @@ export function GuestExamPage() {
                           justifyContent: 'space-between',
                           paddingBottom: 6,
                           marginBottom: 6,
-                          borderBottom: '1px solid #F1F5F9',
+                          borderBottom: '1px solid #EEF3F5',
                         }}
                       >
                         <button
@@ -2421,7 +2421,7 @@ export function GuestExamPage() {
                           style={{
                             background: 'none',
                             border: 'none',
-                            color: '#64748B',
+                            color: '#5B6E7B',
                             fontSize: 11,
                             fontWeight: 600,
                             cursor: 'pointer',
@@ -2447,11 +2447,11 @@ export function GuestExamPage() {
                             width: '100%',
                             padding: '7px 10px 7px 30px',
                             borderRadius: 'var(--radius)',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #DCE5EA',
                             fontSize: 12,
                             outline: 'none',
                             boxSizing: 'border-box',
-                            backgroundColor: '#F8FAFC',
+                            backgroundColor: '#F6F9FA',
                           }}
                         />
                       </div>
@@ -2476,9 +2476,9 @@ export function GuestExamPage() {
                               borderRadius: 'var(--radius)',
                               fontSize: 12.5,
                               fontWeight: selectedYearsList.length === 0 ? 700 : 500,
-                              color: selectedYearsList.length === 0 ? 'var(--primary-red)' : '#334155',
+                              color: selectedYearsList.length === 0 ? 'var(--primary-red)' : '#3E5260',
                               backgroundColor:
-                                selectedYearsList.length === 0 ? '#F1F5F9' : 'transparent',
+                                selectedYearsList.length === 0 ? '#EEF3F5' : 'transparent',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
@@ -2518,8 +2518,8 @@ export function GuestExamPage() {
                                   borderRadius: 'var(--radius)',
                                   fontSize: 12.5,
                                   fontWeight: isSelected ? 700 : 500,
-                                  color: isSelected ? 'var(--primary-red)' : '#334155',
-                                  backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                                  color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                  backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'space-between',
@@ -2550,7 +2550,7 @@ export function GuestExamPage() {
                     style={{
                       fontSize: 10.5,
                       fontWeight: 700,
-                      color: '#64748B',
+                      color: '#5B6E7B',
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       marginBottom: 4,
@@ -2570,8 +2570,8 @@ export function GuestExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                      backgroundColor: activeDropdown === 'subject' ? '#FFFFFF' : '#F8FAFC',
+                        activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                      backgroundColor: activeDropdown === 'subject' ? '#FFFFFF' : '#F6F9FA',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
                       fontWeight: 600,
@@ -2580,7 +2580,7 @@ export function GuestExamPage() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       boxShadow:
-                        activeDropdown === 'subject' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'subject' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2595,7 +2595,7 @@ export function GuestExamPage() {
                     </span>
                     <ChevronDown
                       size={14}
-                      color="#64748B"
+                      color="#5B6E7B"
                       style={{
                         transform: activeDropdown === 'subject' ? 'rotate(180deg)' : 'none',
                         transition: 'transform 0.15s ease',
@@ -2613,7 +2613,7 @@ export function GuestExamPage() {
                         width: 260,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: '#FFFFFF',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -2621,9 +2621,9 @@ export function GuestExamPage() {
                       }}
                     >
                       {/* Action Bar */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                         <button type="button" onClick={selectAllSubjects} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                        <button type="button" onClick={() => toggleSubjectFilter('All Subjects')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                        <button type="button" onClick={() => toggleSubjectFilter('All Subjects')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                       </div>
 
                       {/* Internal Search Bar */}
@@ -2643,11 +2643,11 @@ export function GuestExamPage() {
                             width: '100%',
                             padding: '7px 10px 7px 30px',
                             borderRadius: 'var(--radius)',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #DCE5EA',
                             fontSize: 12,
                             outline: 'none',
                             boxSizing: 'border-box',
-                            backgroundColor: '#F8FAFC',
+                            backgroundColor: '#F6F9FA',
                           }}
                         />
                       </div>
@@ -2674,8 +2674,8 @@ export function GuestExamPage() {
                                   borderRadius: 'var(--radius)',
                                   fontSize: 12.5,
                                   fontWeight: isSelected ? 700 : 500,
-                                  color: isSelected ? 'var(--primary-red)' : '#334155',
-                                  backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                                  color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                  backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'space-between',
@@ -2701,7 +2701,7 @@ export function GuestExamPage() {
                     style={{
                       fontSize: 10.5,
                       fontWeight: 700,
-                      color: '#64748B',
+                      color: '#5B6E7B',
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       marginBottom: 4,
@@ -2721,8 +2721,8 @@ export function GuestExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                      backgroundColor: activeDropdown === 'topic' ? '#FFFFFF' : '#F8FAFC',
+                        activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                      backgroundColor: activeDropdown === 'topic' ? '#FFFFFF' : '#F6F9FA',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
                       fontWeight: 600,
@@ -2731,7 +2731,7 @@ export function GuestExamPage() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       boxShadow:
-                        activeDropdown === 'topic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'topic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2746,7 +2746,7 @@ export function GuestExamPage() {
                     </span>
                     <ChevronDown
                       size={14}
-                      color="#64748B"
+                      color="#5B6E7B"
                       style={{
                         transform: activeDropdown === 'topic' ? 'rotate(180deg)' : 'none',
                         transition: 'transform 0.15s ease',
@@ -2764,7 +2764,7 @@ export function GuestExamPage() {
                         width: 260,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: '#FFFFFF',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -2772,9 +2772,9 @@ export function GuestExamPage() {
                       }}
                     >
                       {/* Action Bar */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                         <button type="button" onClick={selectAllTopics} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                        <button type="button" onClick={() => toggleTopicFilter('All Topics')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                        <button type="button" onClick={() => toggleTopicFilter('All Topics')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                       </div>
 
                       <div style={{ position: 'relative', marginBottom: 8 }} data-dropdown-container>
@@ -2793,11 +2793,11 @@ export function GuestExamPage() {
                             width: '100%',
                             padding: '7px 10px 7px 30px',
                             borderRadius: 'var(--radius)',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #DCE5EA',
                             fontSize: 12,
                             outline: 'none',
                             boxSizing: 'border-box',
-                            backgroundColor: '#F8FAFC',
+                            backgroundColor: '#F6F9FA',
                           }}
                         />
                       </div>
@@ -2824,8 +2824,8 @@ export function GuestExamPage() {
                                   borderRadius: 'var(--radius)',
                                   fontSize: 12.5,
                                   fontWeight: isSelected ? 700 : 500,
-                                  color: isSelected ? 'var(--primary-red)' : '#334155',
-                                  backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                                  color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                  backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'space-between',
@@ -2851,7 +2851,7 @@ export function GuestExamPage() {
                     style={{
                       fontSize: 10.5,
                       fontWeight: 700,
-                      color: '#64748B',
+                      color: '#5B6E7B',
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       marginBottom: 4,
@@ -2871,8 +2871,8 @@ export function GuestExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                      backgroundColor: activeDropdown === 'subtopic' ? '#FFFFFF' : '#F8FAFC',
+                        activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                      backgroundColor: activeDropdown === 'subtopic' ? '#FFFFFF' : '#F6F9FA',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
                       fontWeight: 600,
@@ -2881,7 +2881,7 @@ export function GuestExamPage() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       boxShadow:
-                        activeDropdown === 'subtopic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'subtopic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2896,7 +2896,7 @@ export function GuestExamPage() {
                     </span>
                     <ChevronDown
                       size={14}
-                      color="#64748B"
+                      color="#5B6E7B"
                       style={{
                         transform: activeDropdown === 'subtopic' ? 'rotate(180deg)' : 'none',
                         transition: 'transform 0.15s ease',
@@ -2914,7 +2914,7 @@ export function GuestExamPage() {
                         width: 270,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: '#FFFFFF',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -2922,9 +2922,9 @@ export function GuestExamPage() {
                       }}
                     >
                       {/* Action Bar */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                         <button type="button" onClick={selectAllSubtopics} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                        <button type="button" onClick={() => toggleSubtopicFilter('All Subtopics')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                        <button type="button" onClick={() => toggleSubtopicFilter('All Subtopics')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                       </div>
 
                       <div style={{ position: 'relative', marginBottom: 8 }} data-dropdown-container>
@@ -2943,11 +2943,11 @@ export function GuestExamPage() {
                             width: '100%',
                             padding: '7px 10px 7px 30px',
                             borderRadius: 'var(--radius)',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #DCE5EA',
                             fontSize: 12,
                             outline: 'none',
                             boxSizing: 'border-box',
-                            backgroundColor: '#F8FAFC',
+                            backgroundColor: '#F6F9FA',
                           }}
                         />
                       </div>
@@ -2974,8 +2974,8 @@ export function GuestExamPage() {
                                   borderRadius: 'var(--radius)',
                                   fontSize: 12.5,
                                   fontWeight: isSelected ? 700 : 500,
-                                  color: isSelected ? 'var(--primary-red)' : '#334155',
-                                  backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                                  color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                  backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'space-between',
@@ -3001,7 +3001,7 @@ export function GuestExamPage() {
                     style={{
                       fontSize: 10.5,
                       fontWeight: 700,
-                      color: '#64748B',
+                      color: '#5B6E7B',
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       marginBottom: 4,
@@ -3021,8 +3021,8 @@ export function GuestExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                      backgroundColor: activeDropdown === 'difficulty' ? '#FFFFFF' : '#F8FAFC',
+                        activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                      backgroundColor: activeDropdown === 'difficulty' ? '#FFFFFF' : '#F6F9FA',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
                       fontWeight: 600,
@@ -3032,7 +3032,7 @@ export function GuestExamPage() {
                       cursor: 'pointer',
                       boxShadow:
                         activeDropdown === 'difficulty'
-                          ? '0 0 0 3px rgba(23, 32, 51, 0.12)'
+                          ? '0 0 0 3px rgba(16, 34, 44, 0.12)'
                           : 'none',
                       transition: 'all 0.15s ease',
                     }}
@@ -3040,7 +3040,7 @@ export function GuestExamPage() {
                     <span>{gDifficulty ? gDifficulty : 'All Levels'}</span>
                     <ChevronDown
                       size={14}
-                      color="#64748B"
+                      color="#5B6E7B"
                       style={{
                         transform: activeDropdown === 'difficulty' ? 'rotate(180deg)' : 'none',
                         transition: 'transform 0.15s ease',
@@ -3058,7 +3058,7 @@ export function GuestExamPage() {
                         width: 170,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: '#FFFFFF',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 8,
@@ -3088,15 +3088,15 @@ export function GuestExamPage() {
                               borderRadius: 'var(--radius)',
                               fontSize: 12.5,
                               fontWeight: isSelected ? 700 : 500,
-                              color: isSelected ? 'var(--primary-red)' : '#334155',
-                              backgroundColor: isSelected ? '#F8FAFC' : 'transparent',
+                              color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                              backgroundColor: isSelected ? '#F6F9FA' : 'transparent',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
                               cursor: 'pointer',
                             }}
                             onMouseEnter={(e) => {
-                              if (!isSelected) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                              if (!isSelected) e.currentTarget.style.backgroundColor = '#F6F9FA';
                             }}
                             onMouseLeave={(e) => {
                               if (!isSelected)
@@ -3138,7 +3138,7 @@ export function GuestExamPage() {
               right: 0,
               zIndex: 151,
               backgroundColor: '#FFFFFF',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid #DCE5EA',
               boxShadow: '0 20px 40px rgba(15, 23, 42, 0.18)',
               padding: '14px 16px 18px 16px',
               maxHeight: '85vh',
@@ -3175,7 +3175,7 @@ export function GuestExamPage() {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#64748B',
+                  color: '#5B6E7B',
                   cursor: 'pointer',
                   padding: 4,
                 }}
@@ -3192,7 +3192,7 @@ export function GuestExamPage() {
                   style={{
                     fontSize: 10.5,
                     fontWeight: 700,
-                    color: '#64748B',
+                    color: '#5B6E7B',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
                     marginBottom: 4,
@@ -3214,8 +3214,8 @@ export function GuestExamPage() {
                     width: '100%',
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
-                    border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                    backgroundColor: activeDropdown === 'exam' ? '#FFFFFF' : '#F8FAFC',
+                    border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                    backgroundColor: activeDropdown === 'exam' ? '#FFFFFF' : '#F6F9FA',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
                     fontWeight: 600,
@@ -3225,7 +3225,7 @@ export function GuestExamPage() {
                     cursor: isExamLocked ? 'not-allowed' : 'pointer',
                     opacity: isExamLocked ? 0.7 : 1,
                     boxShadow:
-                      activeDropdown === 'exam' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'exam' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3237,7 +3237,7 @@ export function GuestExamPage() {
                   {!isExamLocked && (
                     <ChevronDown
                       size={14}
-                      color="#64748B"
+                      color="#5B6E7B"
                       style={{
                         transform: activeDropdown === 'exam' ? 'rotate(180deg)' : 'none',
                         transition: 'transform 0.15s ease',
@@ -3256,7 +3256,7 @@ export function GuestExamPage() {
                         width: 260,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: '#FFFFFF',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -3264,9 +3264,9 @@ export function GuestExamPage() {
                       }}
                     >
                       {/* Action Bar */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                         <button type="button" onClick={selectAllExams} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                        <button type="button" onClick={() => toggleExamFilter('All Exams')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                        <button type="button" onClick={() => toggleExamFilter('All Exams')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                       </div>
 
                       <div
@@ -3290,15 +3290,15 @@ export function GuestExamPage() {
                                   borderRadius: 4,
                                   fontSize: 12,
                                   fontWeight: isSelected ? 700 : 500,
-                                  color: isSelected ? 'var(--primary-red)' : '#334155',
-                                  backgroundColor: isSelected ? '#F8FAFC' : 'transparent',
+                                  color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                  backgroundColor: isSelected ? '#F6F9FA' : 'transparent',
                                   display: 'flex',
                                   alignItems: 'center',
                                   cursor: 'pointer',
                                   transition: 'background-color 0.15s ease',
                                 }}
                                 onMouseEnter={(e) => {
-                                  if (!isSelected) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                                  if (!isSelected) e.currentTarget.style.backgroundColor = '#F6F9FA';
                                 }}
                                 onMouseLeave={(e) => {
                                   if (!isSelected)
@@ -3338,7 +3338,7 @@ export function GuestExamPage() {
                   style={{
                     fontSize: 10.5,
                     fontWeight: 700,
-                    color: '#64748B',
+                    color: '#5B6E7B',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
                     marginBottom: 4,
@@ -3358,8 +3358,8 @@ export function GuestExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                    backgroundColor: activeDropdown === 'year' ? '#FFFFFF' : '#F8FAFC',
+                      activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                    backgroundColor: activeDropdown === 'year' ? '#FFFFFF' : '#F6F9FA',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
                     fontWeight: 600,
@@ -3368,7 +3368,7 @@ export function GuestExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'year' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'year' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3383,7 +3383,7 @@ export function GuestExamPage() {
                   </span>
                   <ChevronDown
                     size={14}
-                    color="#64748B"
+                    color="#5B6E7B"
                     style={{
                       transform: activeDropdown === 'year' ? 'rotate(180deg)' : 'none',
                       transition: 'transform 0.15s ease',
@@ -3400,7 +3400,7 @@ export function GuestExamPage() {
                       width: 250,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 10,
@@ -3413,7 +3413,7 @@ export function GuestExamPage() {
                         justifyContent: 'space-between',
                         paddingBottom: 6,
                         marginBottom: 6,
-                        borderBottom: '1px solid #F1F5F9',
+                        borderBottom: '1px solid #EEF3F5',
                       }}
                     >
                       <button
@@ -3436,7 +3436,7 @@ export function GuestExamPage() {
                         style={{
                           background: 'none',
                           border: 'none',
-                          color: '#64748B',
+                          color: '#5B6E7B',
                           fontSize: 11,
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -3462,11 +3462,11 @@ export function GuestExamPage() {
                           width: '100%',
                           padding: '7px 10px 7px 30px',
                           borderRadius: 'var(--radius)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           fontSize: 12,
                           outline: 'none',
                           boxSizing: 'border-box',
-                          backgroundColor: '#F8FAFC',
+                          backgroundColor: '#F6F9FA',
                         }}
                       />
                     </div>
@@ -3491,9 +3491,9 @@ export function GuestExamPage() {
                             borderRadius: 'var(--radius)',
                             fontSize: 12.5,
                             fontWeight: selectedYearsList.length === 0 ? 700 : 500,
-                            color: selectedYearsList.length === 0 ? 'var(--primary-red)' : '#334155',
+                            color: selectedYearsList.length === 0 ? 'var(--primary-red)' : '#3E5260',
                             backgroundColor:
-                              selectedYearsList.length === 0 ? '#F1F5F9' : 'transparent',
+                              selectedYearsList.length === 0 ? '#EEF3F5' : 'transparent',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -3533,8 +3533,8 @@ export function GuestExamPage() {
                                 borderRadius: 'var(--radius)',
                                 fontSize: 12.5,
                                 fontWeight: isSelected ? 700 : 500,
-                                color: isSelected ? 'var(--primary-red)' : '#334155',
-                                backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                                color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
@@ -3565,7 +3565,7 @@ export function GuestExamPage() {
                   style={{
                     fontSize: 10.5,
                     fontWeight: 700,
-                    color: '#64748B',
+                    color: '#5B6E7B',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
                     marginBottom: 4,
@@ -3585,8 +3585,8 @@ export function GuestExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                    backgroundColor: activeDropdown === 'subject' ? '#FFFFFF' : '#F8FAFC',
+                      activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                    backgroundColor: activeDropdown === 'subject' ? '#FFFFFF' : '#F6F9FA',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
                     fontWeight: 600,
@@ -3595,7 +3595,7 @@ export function GuestExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'subject' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'subject' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3610,7 +3610,7 @@ export function GuestExamPage() {
                   </span>
                   <ChevronDown
                     size={14}
-                    color="#64748B"
+                    color="#5B6E7B"
                     style={{
                       transform: activeDropdown === 'subject' ? 'rotate(180deg)' : 'none',
                       transition: 'transform 0.15s ease',
@@ -3628,7 +3628,7 @@ export function GuestExamPage() {
                       width: 250,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 10,
@@ -3636,9 +3636,9 @@ export function GuestExamPage() {
                     }}
                   >
                     {/* Action Bar */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                       <button type="button" onClick={selectAllSubjects} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                      <button type="button" onClick={() => toggleSubjectFilter('All Subjects')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                      <button type="button" onClick={() => toggleSubjectFilter('All Subjects')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                     </div>
 
                     <div style={{ position: 'relative', marginBottom: 8 }} data-dropdown-container>
@@ -3657,11 +3657,11 @@ export function GuestExamPage() {
                           width: '100%',
                           padding: '7px 10px 7px 30px',
                           borderRadius: 'var(--radius)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           fontSize: 12,
                           outline: 'none',
                           boxSizing: 'border-box',
-                          backgroundColor: '#F8FAFC',
+                          backgroundColor: '#F6F9FA',
                         }}
                       />
                     </div>
@@ -3688,8 +3688,8 @@ export function GuestExamPage() {
                                 borderRadius: 'var(--radius)',
                                 fontSize: 12.5,
                                 fontWeight: isSelected ? 700 : 500,
-                                color: isSelected ? 'var(--primary-red)' : '#334155',
-                                backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                                color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
@@ -3715,7 +3715,7 @@ export function GuestExamPage() {
                   style={{
                     fontSize: 10.5,
                     fontWeight: 700,
-                    color: '#64748B',
+                    color: '#5B6E7B',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
                     marginBottom: 4,
@@ -3735,8 +3735,8 @@ export function GuestExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                    backgroundColor: activeDropdown === 'topic' ? '#FFFFFF' : '#F8FAFC',
+                      activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                    backgroundColor: activeDropdown === 'topic' ? '#FFFFFF' : '#F6F9FA',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
                     fontWeight: 600,
@@ -3745,7 +3745,7 @@ export function GuestExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'topic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'topic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3760,7 +3760,7 @@ export function GuestExamPage() {
                   </span>
                   <ChevronDown
                     size={14}
-                    color="#64748B"
+                    color="#5B6E7B"
                     style={{
                       transform: activeDropdown === 'topic' ? 'rotate(180deg)' : 'none',
                       transition: 'transform 0.15s ease',
@@ -3778,7 +3778,7 @@ export function GuestExamPage() {
                       width: 260,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 10,
@@ -3786,9 +3786,9 @@ export function GuestExamPage() {
                     }}
                   >
                     {/* Action Bar */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                       <button type="button" onClick={selectAllTopics} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                      <button type="button" onClick={() => toggleTopicFilter('All Topics')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                      <button type="button" onClick={() => toggleTopicFilter('All Topics')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                     </div>
 
                     <div style={{ position: 'relative', marginBottom: 8 }} data-dropdown-container>
@@ -3807,11 +3807,11 @@ export function GuestExamPage() {
                           width: '100%',
                           padding: '7px 10px 7px 30px',
                           borderRadius: 'var(--radius)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           fontSize: 12,
                           outline: 'none',
                           boxSizing: 'border-box',
-                          backgroundColor: '#F8FAFC',
+                          backgroundColor: '#F6F9FA',
                         }}
                       />
                     </div>
@@ -3838,8 +3838,8 @@ export function GuestExamPage() {
                                 borderRadius: 'var(--radius)',
                                 fontSize: 12.5,
                                 fontWeight: isSelected ? 700 : 500,
-                                color: isSelected ? 'var(--primary-red)' : '#334155',
-                                backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                                color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
@@ -3865,7 +3865,7 @@ export function GuestExamPage() {
                   style={{
                     fontSize: 10.5,
                     fontWeight: 700,
-                    color: '#64748B',
+                    color: '#5B6E7B',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
                     marginBottom: 4,
@@ -3885,8 +3885,8 @@ export function GuestExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                    backgroundColor: activeDropdown === 'subtopic' ? '#FFFFFF' : '#F8FAFC',
+                      activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                    backgroundColor: activeDropdown === 'subtopic' ? '#FFFFFF' : '#F6F9FA',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
                     fontWeight: 600,
@@ -3895,7 +3895,7 @@ export function GuestExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'subtopic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'subtopic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3910,7 +3910,7 @@ export function GuestExamPage() {
                   </span>
                   <ChevronDown
                     size={14}
-                    color="#64748B"
+                    color="#5B6E7B"
                     style={{
                       transform: activeDropdown === 'subtopic' ? 'rotate(180deg)' : 'none',
                       transition: 'transform 0.15s ease',
@@ -3928,7 +3928,7 @@ export function GuestExamPage() {
                       width: 270,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 10,
@@ -3936,9 +3936,9 @@ export function GuestExamPage() {
                     }}
                   >
                     {/* Action Bar */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                       <button type="button" onClick={selectAllSubtopics} style={{ background: 'none', border: 'none', color: 'var(--primary-red)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
-                      <button type="button" onClick={() => toggleSubtopicFilter('All Subtopics')} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
+                      <button type="button" onClick={() => toggleSubtopicFilter('All Subtopics')} style={{ background: 'none', border: 'none', color: '#5B6E7B', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                     </div>
 
                     <div style={{ position: 'relative', marginBottom: 8 }} data-dropdown-container>
@@ -3957,11 +3957,11 @@ export function GuestExamPage() {
                           width: '100%',
                           padding: '7px 10px 7px 30px',
                           borderRadius: 'var(--radius)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           fontSize: 12,
                           outline: 'none',
                           boxSizing: 'border-box',
-                          backgroundColor: '#F8FAFC',
+                          backgroundColor: '#F6F9FA',
                         }}
                       />
                     </div>
@@ -3988,8 +3988,8 @@ export function GuestExamPage() {
                                 borderRadius: 'var(--radius)',
                                 fontSize: 12.5,
                                 fontWeight: isSelected ? 700 : 500,
-                                color: isSelected ? 'var(--primary-red)' : '#334155',
-                                backgroundColor: isSelected ? '#F1F5F9' : 'transparent',
+                                color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                                backgroundColor: isSelected ? '#EEF3F5' : 'transparent',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
@@ -4015,7 +4015,7 @@ export function GuestExamPage() {
                   style={{
                     fontSize: 10.5,
                     fontWeight: 700,
-                    color: '#64748B',
+                    color: '#5B6E7B',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
                     marginBottom: 4,
@@ -4035,8 +4035,8 @@ export function GuestExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
-                    backgroundColor: activeDropdown === 'difficulty' ? '#FFFFFF' : '#F8FAFC',
+                      activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
+                    backgroundColor: activeDropdown === 'difficulty' ? '#FFFFFF' : '#F6F9FA',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
                     fontWeight: 600,
@@ -4045,14 +4045,14 @@ export function GuestExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'difficulty' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'difficulty' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
                   <span>{gDifficulty ? gDifficulty : 'All Levels'}</span>
                   <ChevronDown
                     size={14}
-                    color="#64748B"
+                    color="#5B6E7B"
                     style={{
                       transform: activeDropdown === 'difficulty' ? 'rotate(180deg)' : 'none',
                       transition: 'transform 0.15s ease',
@@ -4070,7 +4070,7 @@ export function GuestExamPage() {
                       width: 170,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 8,
@@ -4099,15 +4099,15 @@ export function GuestExamPage() {
                             borderRadius: 'var(--radius)',
                             fontSize: 12.5,
                             fontWeight: isSelected ? 700 : 500,
-                            color: isSelected ? 'var(--primary-red)' : '#334155',
-                            backgroundColor: isSelected ? '#F8FAFC' : 'transparent',
+                            color: isSelected ? 'var(--primary-red)' : '#3E5260',
+                            backgroundColor: isSelected ? '#F6F9FA' : 'transparent',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
                             cursor: 'pointer',
                           }}
                           onMouseEnter={(e) => {
-                            if (!isSelected) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                            if (!isSelected) e.currentTarget.style.backgroundColor = '#F6F9FA';
                           }}
                           onMouseLeave={(e) => {
                             if (!isSelected)
@@ -4171,7 +4171,7 @@ export function GuestExamPage() {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#64748B',
+                  color: '#5B6E7B',
                   cursor: 'pointer',
                   padding: 4,
                 }}
@@ -4261,7 +4261,7 @@ export function GuestExamPage() {
             style={{
               width: 380,
               backgroundColor: '#FFFFFF',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               borderRadius: 'var(--radius)',
               display: 'flex',
               flexDirection: 'column',
@@ -4315,7 +4315,7 @@ export function GuestExamPage() {
             gap: 14,
             boxShadow: '0 12px 30px rgba(15, 23, 42, 0.35)',
             border: '1.5px solid rgba(255, 255, 255, 0.15)',
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontFamily: "'Manrope', 'Mukta', sans-serif",
             animation: 'slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
           }}
         >
@@ -4410,10 +4410,10 @@ export function GuestExamPage() {
               backgroundColor: '#FFFFFF',
               borderRadius: 'var(--radius)',
               padding: '28px 28px',
-              border: '2px solid #E2E8F0',
+              border: '2px solid #DCE5EA',
               boxShadow: '0 20px 40px -10px rgba(15, 23, 42, 0.25)',
               textAlign: 'center',
-              fontFamily: "'Plus Jakarta Sans', -apple-system, sans-serif",
+              fontFamily: "'Manrope', 'Mukta', -apple-system, sans-serif",
             }}
           >
             <div
@@ -4437,7 +4437,7 @@ export function GuestExamPage() {
               Leave Practice Session?
             </h3>
 
-            <p style={{ fontSize: 13, color: '#64748B', lineHeight: 1.5, margin: '0 0 22px 0' }}>
+            <p style={{ fontSize: 13, color: '#5B6E7B', lineHeight: 1.5, margin: '0 0 22px 0' }}>
               Your current test progress is temporarily cached in your browser. You can return
               anytime or start fresh.
             </p>
@@ -4459,7 +4459,7 @@ export function GuestExamPage() {
                   transition: 'all 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#F8FAFC';
+                  e.currentTarget.style.backgroundColor = '#F6F9FA';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = '#FFFFFF';
@@ -4525,10 +4525,10 @@ export function GuestExamPage() {
               backgroundColor: '#FFFFFF',
               borderRadius: 'var(--radius)',
               padding: '32px 28px',
-              border: '1.5px solid #E2E8F0',
+              border: '1.5px solid #DCE5EA',
               boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
               textAlign: 'center',
-              fontFamily: "'Plus Jakarta Sans', -apple-system, sans-serif",
+              fontFamily: "'Manrope', 'Mukta', -apple-system, sans-serif",
             }}
           >
             <div
@@ -4536,7 +4536,7 @@ export function GuestExamPage() {
                 width: 56,
                 height: 56,
                 borderRadius: 'var(--radius)',
-                backgroundColor: '#F8FAFC',
+                backgroundColor: '#F6F9FA',
                 border: '1px solid #BFDBFE',
                 color: 'var(--primary-red)',
                 display: 'flex',
@@ -4577,7 +4577,7 @@ export function GuestExamPage() {
               Log in to Unlock More Questions
             </h3>
 
-            <p style={{ fontSize: 13.5, color: '#64748B', lineHeight: 1.5, margin: '0 0 24px 0' }}>
+            <p style={{ fontSize: 13.5, color: '#5B6E7B', lineHeight: 1.5, margin: '0 0 24px 0' }}>
               You've experienced your 10 free practice questions limit for guest users. Log in or
               create your free account to access 10,000+ PYQs, subtopic filters, detailed
               explanations, and unlimited test series!
@@ -4600,7 +4600,7 @@ export function GuestExamPage() {
                   fontSize: 14,
                   fontWeight: 700,
                   cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(23, 32, 51, 0.3)',
+                  boxShadow: '0 4px 14px rgba(16, 34, 44, 0.3)',
                   transition: 'all 0.15s ease',
                   display: 'flex',
                   alignItems: 'center',
@@ -4625,21 +4625,21 @@ export function GuestExamPage() {
                   width: '100%',
                   height: 42,
                   borderRadius: 'var(--radius)',
-                  border: '1.5px solid #E2E8F0',
+                  border: '1.5px solid #DCE5EA',
                   backgroundColor: '#FFFFFF',
-                  color: '#64748B',
+                  color: '#5B6E7B',
                   fontSize: 13.5,
                   fontWeight: 700,
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#F8FAFC';
-                  e.currentTarget.style.color = '#334155';
+                  e.currentTarget.style.backgroundColor = '#F6F9FA';
+                  e.currentTarget.style.color = '#3E5260';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = '#FFFFFF';
-                  e.currentTarget.style.color = '#64748B';
+                  e.currentTarget.style.color = '#5B6E7B';
                 }}
               >
                 Review Current 10 Questions

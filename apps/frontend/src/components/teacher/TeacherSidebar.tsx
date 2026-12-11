@@ -76,7 +76,7 @@ export function TeacherSidebar({
           color: isActive ? 'var(--bg-card)' : 'rgba(255, 255, 255, 0.65)',
           cursor: 'pointer',
           fontSize: 13.5,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: 'Manrope, Mukta, sans-serif',
           fontWeight: isActive ? 600 : 400,
           transition: 'all 0.15s ease',
           width: '100%',
@@ -112,7 +112,7 @@ export function TeacherSidebar({
             position: 'fixed',
             inset: 0,
             top: 60,
-            background: 'rgba(23, 32, 51, 0.75)',
+            background: 'rgba(16, 34, 44, 0.75)',
             backdropFilter: 'blur(2px)',
             zIndex: 110,
           }}
@@ -182,7 +182,7 @@ export function TeacherSidebar({
                   fontWeight: 700,
                   color: 'rgba(255, 255, 255, 0.45)',
                   letterSpacing: '0.08em',
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: 'Manrope, Mukta, sans-serif',
                 }}
               >
                 TEACHER PORTAL

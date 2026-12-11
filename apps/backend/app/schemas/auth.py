@@ -136,6 +136,9 @@ class TokenResponse(BaseModel):
     redirect_url: str
     is_pending_approval: bool = False
     message: Optional[str] = None
+    # Only filled for the mobile app (see routers/auth._include_refresh_token); web clients get the
+    # refresh token as an httpOnly cookie and never in the body.
+    refresh_token: Optional[str] = None
 
 
 class RefreshTokenRequest(BaseModel):

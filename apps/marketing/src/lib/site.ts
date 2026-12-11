@@ -1,5 +1,5 @@
 export const SITE = {
-  name: 'ExamPlanner',
+  name: 'Uttirna',
   url: 'https://examplanner.in',
   description:
     'PYQ-first preparation for UPSC and State PSC exams: previous year questions, smart mock tests, daily current affairs and performance analytics.',

@@ -3,9 +3,9 @@ import { Ico } from '../common/Icons';
 
 const iconPalettes = [
   { color: 'var(--primary-red)', bg: 'rgba(var(--primary-red-rgb), 0.15)', glow: 'rgba(var(--primary-red-rgb), 0.25)', border: 'rgba(var(--primary-red-rgb), 0.3)' },
-  { color: '#3A8B53', bg: 'rgba(16,185,129,0.15)', glow: 'rgba(16,185,129,0.25)', border: 'rgba(16,185,129,0.3)' },
+  { color: '#1E7A4C', bg: 'rgba(16,185,129,0.15)', glow: 'rgba(16,185,129,0.25)', border: 'rgba(16,185,129,0.3)' },
   { color: '#8b5cf6', bg: 'rgba(139,92,246,0.15)', glow: 'rgba(139,92,246,0.25)', border: 'rgba(139,92,246,0.3)' },
-  { color: '#F2B623', bg: 'rgba(245,158,11,0.15)', glow: 'rgba(245,158,11,0.25)', border: 'rgba(245,158,11,0.3)' },
+  { color: '#F2B84B', bg: 'rgba(245,158,11,0.15)', glow: 'rgba(245,158,11,0.25)', border: 'rgba(245,158,11,0.3)' },
   { color: '#06b6d4', bg: 'rgba(6,182,212,0.15)', glow: 'rgba(6,182,212,0.25)', border: 'rgba(6,182,212,0.3)' },
   { color: '#ec4899', bg: 'rgba(236,72,153,0.15)', glow: 'rgba(236,72,153,0.25)', border: 'rgba(236,72,153,0.3)' },
 ];

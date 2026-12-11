@@ -1,11 +1,11 @@
 ---
 title: Privacy Policy
-description: How ExamPlanner collects, uses, stores and protects your personal information.
+description: How Uttirna collects, uses, stores and protects your personal information.
 updated: 2026-10-03
 reviewed: false
 ---
 
-This Privacy Policy explains how ExamPlanner ("we", "us") collects, uses and protects your information when you use examplanner.in and our related services (the "Service").
+This Privacy Policy explains how Uttirna ("we", "us") collects, uses and protects your information when you use examplanner.in and our related services (the "Service").
 
 ## Information we collect
 

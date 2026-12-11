@@ -71,6 +71,8 @@ interface QuestionSolutionMarkdownCardProps {
   selectedOptionLabel?: string;
   solution: QuestionSolutionData;
   isLoading?: boolean;
+  /** 'panel' is the compact side panel on the practice page. */
+  variant?: 'panel';
   options?: Array<{
     option_id?: number | string;
     id?: number | string;
@@ -220,6 +222,7 @@ export function QuestionSolutionMarkdownCard({
   solution,
   isLoading = false,
   options = [],
+  variant,
 }: QuestionSolutionMarkdownCardProps) {
   const { t } = useExamText();
   if (isLoading) {
@@ -230,13 +233,13 @@ export function QuestionSolutionMarkdownCard({
           padding: '24px',
           borderRadius: 'var(--radius)',
           backgroundColor: 'var(--bg-subtle)',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #DCE5EA',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 12,
           color: 'var(--text-muted)',
-          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          fontFamily: "'Manrope', 'Mukta', sans-serif",
         }}
       >
         <Loader2 size={18} className="animate-spin text-blue-600" />
@@ -421,16 +424,79 @@ export function QuestionSolutionMarkdownCard({
     };
   });
 
+  if (variant === 'panel') {
+    const optionNotes = distractorsList
+      .map((item, idx) => ({
+        label: (item.label || String.fromCharCode(65 + idx)).replace(/[().\s]/g, '').toLowerCase(),
+        correct: !!item.is_correct,
+        note: item.distractor_analysis || '',
+      }))
+      .filter((o) => o.note);
+    const correct = (options || []).find((o, i) =>
+      (o.option_label || o.label || String.fromCharCode(65 + i)).replace(/[().\s]/g, '').toUpperCase() === correctLabel);
+    return (
+      <div className="pq-solution">
+        <div className="pq-solution-head">
+          <span className={`pq-mark ${isUserCorrect === false ? 'bad' : 'ok'}`}>{isUserCorrect === false ? '✕' : '✓'}</span>
+          <div>
+            <h2>
+              {t('optionIsCorrect', { label: correctLabel })}
+            </h2>
+            {selectedOptionLabel && selectedOptionLabel !== correctLabel && (
+              <p className="u-muted">{t('yourSelection', { label: selectedOptionLabel })}</p>
+            )}
+            {correct && <p className="u-muted">{correct.text || correct.option_text}</p>}
+          </div>
+        </div>
+
+        <h3>{t('detailedExplanation')}</h3>
+        <div className="pq-md">
+          {hasAuthoredExplanation ? (
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{detailedMarkdown}</ReactMarkdown>
+          ) : (
+            <p>{t('officialAnswerKeyConfirmed')}</p>
+          )}
+        </div>
+
+        {(reverseLogic || optionNotes.length > 0) && <h3>{t('optionAnalysis')}</h3>}
+        {reverseLogic ? (
+          <div className="pq-md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{reverseLogic}</ReactMarkdown></div>
+        ) : (
+          optionNotes.map((o) => (
+            <div key={o.label} className="pq-note">
+              <span className={`pq-mark small ${o.correct ? 'ok' : 'bad'}`}>{o.correct ? '✓' : '✕'}</span>
+              <div className="pq-md"><strong>({o.label})</strong> <ReactMarkdown remarkPlugins={[remarkGfm]}>{o.note}</ReactMarkdown></div>
+            </div>
+          ))
+        )}
+
+        {commonTraps.length > 0 && (
+          <div className="pq-trap">
+            <strong>Common trap</strong>
+            {commonTraps.map((trap) => <p key={trap}>{trap}</p>)}
+          </div>
+        )}
+
+        {keyTakeaways.length > 0 && (
+          <>
+            <h3>Key takeaways</h3>
+            <ul>{keyTakeaways.map((k) => <li key={k}>{k}</li>)}</ul>
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
         marginTop: 20,
         borderRadius: 'var(--radius)',
-        border: '1px solid #E2E8F0',
+        border: '1px solid #DCE5EA',
         backgroundColor: 'var(--bg-card)',
         boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
         overflow: 'visible',
-        fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+        fontFamily: "'Manrope', 'Mukta', -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
       {/* Header Banner with Accuracy & Badges */}
@@ -528,7 +594,7 @@ export function QuestionSolutionMarkdownCard({
               backgroundColor:
                 difficulty === 'EASY' ? '#ECFDF5' : difficulty === 'HARD' ? '#FEF2F2' : '#FFFBEB',
               color:
-                difficulty === 'EASY' ? '#3A8B53' : difficulty === 'HARD' ? '#DC2626' : '#F2B623',
+                difficulty === 'EASY' ? '#1E7A4C' : difficulty === 'HARD' ? '#DC2626' : '#F2B84B',
               border: `1px solid ${
                 difficulty === 'EASY' ? '#A7F3D0' : difficulty === 'HARD' ? '#FECACA' : '#FDE68A'
               }`,
@@ -547,7 +613,7 @@ export function QuestionSolutionMarkdownCard({
                 fontWeight: 600,
                 backgroundColor: 'var(--bg-hover)',
                 color: 'var(--text-secondary)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 4,
@@ -601,7 +667,7 @@ export function QuestionSolutionMarkdownCard({
           <div
             style={{
               borderRadius: 'var(--radius)',
-              border: '1px solid #F1F5F9',
+              border: '1px solid #EEF3F5',
               backgroundColor: 'var(--bg-subtle)',
               overflow: 'hidden',
             }}
@@ -641,7 +707,7 @@ export function QuestionSolutionMarkdownCard({
             {distractorsList.length > 0 ? (
               <div
                 style={{
-                  borderTop: '1px solid #E2E8F0',
+                  borderTop: '1px solid #DCE5EA',
                   padding: '4px 18px 6px',
                 }}
               >
@@ -668,7 +734,7 @@ export function QuestionSolutionMarkdownCard({
                       key={idx}
                       style={{
                         padding: '10px 0',
-                        borderTop: idx === 0 ? 'none' : '1px solid #F1F5F9',
+                        borderTop: idx === 0 ? 'none' : '1px solid #EEF3F5',
                       }}
                     >
                       {/* Letter chip + option text on the left (wraps freely), badge on the right;
@@ -750,7 +816,7 @@ export function QuestionSolutionMarkdownCard({
             ) : reverseLogic ? (
               <div
                 style={{
-                  borderTop: '1px solid #E2E8F0',
+                  borderTop: '1px solid #DCE5EA',
                   padding: '4px 18px 16px',
                 }}
               >
@@ -799,7 +865,7 @@ export function QuestionSolutionMarkdownCard({
                 marginBottom: 8,
               }}
             >
-              <AlertTriangle size={17} style={{ color: '#F2B623' }} />
+              <AlertTriangle size={17} style={{ color: '#F2B84B' }} />
               {t('commonTraps')}
             </div>
             <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13.5, color: '#78350F', lineHeight: 1.6 }}>
@@ -818,7 +884,7 @@ export function QuestionSolutionMarkdownCard({
         style={{
           padding: '12px 20px',
           backgroundColor: 'var(--bg-subtle)',
-          borderTop: '1px solid #F1F5F9',
+          borderTop: '1px solid #EEF3F5',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',

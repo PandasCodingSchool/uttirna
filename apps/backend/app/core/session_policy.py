@@ -6,6 +6,9 @@ from app.db.models.enums import UserRole
 
 CLIENT_APP_HEADER = "x-client-app"
 SUPERADMIN_APP = "superadmin"
+# Sent by the mobile app itself. Not the header above: the web reverse proxies overwrite that one.
+CLIENT_PLATFORM_HEADER = "x-client-platform"
+MOBILE_PLATFORM = "mobile"
 
 
 def client_app(request: Request | None) -> str:
@@ -13,6 +16,13 @@ def client_app(request: Request | None) -> str:
     if request is None:
         return ""
     return request.headers.get(CLIENT_APP_HEADER, "").strip().lower()
+
+
+def is_mobile_client(request: Request | None) -> bool:
+    """The native app, which can't keep an httpOnly cookie and stores the refresh token itself."""
+    if request is None:
+        return False
+    return request.headers.get(CLIENT_PLATFORM_HEADER, "").strip().lower() == MOBILE_PLATFORM
 
 
 def superadmin_app_allowed(request: Request | None) -> bool:

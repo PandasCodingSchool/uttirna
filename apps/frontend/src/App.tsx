@@ -5,6 +5,9 @@ import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { UserRole } from './types/auth';
 
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
+const PracticeHubPage = lazy(() =>
+  import('./pages/PracticeHubPage').then((m) => ({ default: m.PracticeHubPage })),
+);
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 );
@@ -19,6 +22,15 @@ const WeeklyInsightsPage = lazy(() =>
 );
 const MonthlyReportPage = lazy(() =>
   import('./pages/MonthlyReportPage').then((m) => ({ default: m.MonthlyReportPage })),
+);
+const RevisionSessionPage = lazy(() =>
+  import('./pages/RevisionSessionPage').then((m) => ({ default: m.RevisionSessionPage })),
+);
+const SearchPage = lazy(() =>
+  import('./pages/SearchPage').then((m) => ({ default: m.SearchPage })),
+);
+const MilestonesPage = lazy(() =>
+  import('./pages/MilestonesPage').then((m) => ({ default: m.MilestonesPage })),
 );
 const LeaderboardPage = lazy(() =>
   import('./pages/LeaderboardPage').then((m) => ({ default: m.LeaderboardPage })),
@@ -103,7 +115,7 @@ function LoadingFallback() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#F8FAFC',
+        background: '#F6F9FA',
       }}
     >
       <Spinner size={40} />
@@ -209,6 +221,7 @@ export default function App() {
             }
           >
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/practice" element={<PracticeHubPage />} />
             <Route path="/learn/current-affairs" element={<CurrentAffairsPage />} />
             <Route path="/learn/current-affairs/:id" element={<CurrentAffairsDetailPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
@@ -223,6 +236,9 @@ export default function App() {
             <Route path="/reports/weekly" element={<WeeklyInsightsPage />} />
             <Route path="/reports/monthly" element={<MonthlyReportPage />} />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
+            <Route path="/milestones" element={<MilestonesPage />} />
+            <Route path="/search" element={<SearchPage />} />
+            <Route path="/revision" element={<RevisionSessionPage />} />
             <Route path="/pyq" element={<PYQSelectionPage />} />
             <Route path="/mocks" element={<MockSelectionPage />} />
             <Route path="/profile" element={<ProfilePage />} />

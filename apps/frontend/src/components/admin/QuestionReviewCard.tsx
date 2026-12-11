@@ -122,7 +122,7 @@ const labelStyle: React.CSSProperties = {
 
 const sectionStyle: React.CSSProperties = {
   backgroundColor: 'var(--bg-card)',
-  border: '1px solid #E2E8F0',
+  border: '1px solid #DCE5EA',
   padding: '16px 18px',
   marginBottom: 16,
 };
@@ -360,7 +360,7 @@ export function QuestionReviewCard({ question, isEditing, saving, onStartEdit, o
             flexWrap: 'wrap',
             gap: 10,
             padding: '10px 14px',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             backgroundColor: 'var(--bg-subtle)',
             fontSize: 12.5,
             color: 'var(--text-secondary)',
@@ -560,7 +560,7 @@ export function QuestionReviewCard({ question, isEditing, saving, onStartEdit, o
             {hierarchyLinks.map((h, idx) => {
               const pct = h.relevance_percentage ?? 100;
               return (
-                <div key={idx} style={{ border: '1px solid #E2E8F0', padding: 10, backgroundColor: '#F8FAFC' }}>
+                <div key={idx} style={{ border: '1px solid #DCE5EA', padding: 10, backgroundColor: '#F6F9FA' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginBottom: 8 }}>
                     <input
                       type="text"
@@ -667,7 +667,7 @@ export function QuestionReviewCard({ question, isEditing, saving, onStartEdit, o
             value={passageText}
             onChange={(e) => setPassageText(e.target.value)}
             placeholder="Reading passage / reference context (if applicable)..."
-            style={{ ...textareaStyle, marginBottom: 10, backgroundColor: '#F8FAFC' }}
+            style={{ ...textareaStyle, marginBottom: 10, backgroundColor: '#F6F9FA' }}
           />
         )}
         <textarea
@@ -688,7 +688,7 @@ export function QuestionReviewCard({ question, isEditing, saving, onStartEdit, o
               style={{
                 padding: 14,
                 backgroundColor: opt.is_correct ? '#F0FDF4' : 'var(--bg-card)',
-                border: opt.is_correct ? '1.5px solid #16A34A' : '1px solid #E2E8F0',
+                border: opt.is_correct ? '1.5px solid #16A34A' : '1px solid #DCE5EA',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>

@@ -384,7 +384,7 @@ export function HeroSection({}: HeroSectionProps) {
             alignItems: 'center',
             gap: 6,
             background: 'var(--bg-subtle)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             borderRadius: 'var(--radius)',
             padding: '5px 12px',
             marginBottom: 18,
@@ -460,7 +460,7 @@ export function HeroSection({}: HeroSectionProps) {
                 flexShrink: 0,
                 display: 'flex',
                 alignItems: 'center',
-                borderRight: '1px solid #E2E8F0',
+                borderRight: '1px solid #DCE5EA',
                 height: 58,
                 maxWidth: 130,
               }}
@@ -577,7 +577,7 @@ export function HeroSection({}: HeroSectionProps) {
                 right: 0,
                 zIndex: 200,
                 background: 'var(--bg-card)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 boxShadow: '0 16px 40px rgba(15, 23, 42, 0.14)',
                 maxHeight: 360,
                 overflowY: 'auto',
@@ -606,7 +606,7 @@ export function HeroSection({}: HeroSectionProps) {
                       color: 'var(--text-disabled)',
                       textTransform: 'uppercase',
                       letterSpacing: '0.06em',
-                      borderBottom: '1px solid #F1F5F9',
+                      borderBottom: '1px solid #EEF3F5',
                     }}
                   >
                     {syllabusSearchResults.length} result
@@ -646,7 +646,7 @@ export function HeroSection({}: HeroSectionProps) {
                           cursor: 'pointer',
                           background: isHovered ? 'var(--bg-subtle)' : 'var(--bg-card)',
                           borderBottom:
-                            idx < syllabusSearchResults.length - 1 ? '1px solid #F8FAFC' : 'none',
+                            idx < syllabusSearchResults.length - 1 ? '1px solid #F6F9FA' : 'none',
                           transition: 'background 0.1s ease',
                         }}
                       >
@@ -716,7 +716,7 @@ export function HeroSection({}: HeroSectionProps) {
                 onClick={() => handleQuickPickClick(hint)}
                 style={{
                   padding: '5px 14px',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #DCE5EA',
                   borderRadius: 'var(--radius)',
                   background: 'var(--bg-card)',
                   color: 'var(--text-secondary)',
@@ -756,7 +756,7 @@ export function HeroSection({}: HeroSectionProps) {
           }}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <CheckCircle2 size={14} style={{ color: '#3A8B53' }} /> Authentic PYQs
+            <CheckCircle2 size={14} style={{ color: '#1E7A4C' }} /> Authentic PYQs
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             <Zap size={13} style={{ color: 'var(--primary-red)' }} /> Instant — no signup
@@ -815,7 +815,7 @@ export function HeroSection({}: HeroSectionProps) {
               }}
               style={{
                 background: 'var(--bg-card)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 borderRadius: 8,
                 padding: 24,
                 display: 'flex',
@@ -868,7 +868,7 @@ export function HeroSection({}: HeroSectionProps) {
                 }
                 style={{
                   background: 'var(--bg-card)',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #DCE5EA',
                   borderRadius: 8,
                   padding: 20,
                   display: 'flex',
@@ -913,7 +913,7 @@ export function HeroSection({}: HeroSectionProps) {
                 <p
                   style={{
                     fontSize: 15,
-                    color: '#1E293B',
+                    color: '#1B2D3A',
                     lineHeight: 1.5,
                     margin: 0,
                     flex: 1,

@@ -75,7 +75,7 @@ export function OnboardingPage() {
   }, []);
 
   useEffect(() => {
-    document.title = 'Welcome - ExamPlanner';
+    document.title = 'Welcome - Uttirna';
     fetchActiveExamTypes().then((types) => {
       const names = types.filter((t) => t.is_active !== false).map((t) => t.name);
       setExamOptions(names.length ? names : ['UPSC CSE']);
@@ -138,10 +138,10 @@ export function OnboardingPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-body, #f8fafc)', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-body, #F6F9FA)', display: 'flex', flexDirection: 'column' }}>
       <header
         style={{
-          backgroundColor: '#172033',
+          backgroundColor: '#10222C',
           padding: '12px clamp(16px, 4vw, 32px)',
           display: 'flex',
           alignItems: 'center',
@@ -161,7 +161,7 @@ export function OnboardingPage() {
             Welcome, {firstName}! 👋
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: '0 0 20px' }}>
-            Tell us a little about your preparation so we can personalise ExamPlanner for you.
+            Tell us a little about your preparation so we can personalise Uttirna for you.
           </p>
 
           {/* Step indicator */}

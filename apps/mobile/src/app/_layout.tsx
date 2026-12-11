@@ -4,6 +4,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import screens from '../screens.json';
+import { AuthProvider } from '../auth/AuthProvider';
+import { OnboardingProvider } from '../auth/onboarding';
 import { ThemeProvider, useTheme } from '../theme';
 import { fontAssets } from '../theme/fonts';
 
@@ -39,7 +41,11 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <Navigator />
+        <AuthProvider>
+          <OnboardingProvider>
+            <Navigator />
+          </OnboardingProvider>
+        </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

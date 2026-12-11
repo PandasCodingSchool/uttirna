@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useExamText } from '../../i18n/examText';
 
 interface ExamSubmitModalProps {
@@ -67,7 +67,7 @@ export function ExamSubmitModal({
       <div
         style={{
           backgroundColor: isDark ? '#0f1e3c' : 'var(--bg-card)',
-          borderRadius: 'var(--radius)',
+          borderRadius: 18,
           border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.12)' : 'var(--border-color)'}`,
           boxShadow: '0 24px 60px rgba(0,0,0,0.4)',
           width: '100%',
@@ -77,23 +77,6 @@ export function ExamSubmitModal({
           textAlign: 'center'
         }}
       >
-        <div
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: 'var(--radius)',
-            backgroundColor: isDark ? 'rgba(var(--primary-red-rgb), 0.2)' : 'var(--bg-subtle)',
-            border: '1px solid var(--primary-red)',
-            color: 'var(--primary-red)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            margin: '0 auto 16px auto'
-          }}
-        >
-          <Award size={30} />
-        </div>
-
         <h3 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 8px 0' }}>{t('submitConfirmTitle')}</h3>
         <p style={{ fontSize: 14, color: isDark ? 'rgba(255,255,255,0.7)' : 'var(--text-muted)', margin: '0 0 20px 0', lineHeight: 1.5 }}>
           {t('submitConfirmBody')}
@@ -104,23 +87,19 @@ export function ExamSubmitModal({
             display: 'grid',
             gridTemplateColumns: '1fr 1fr 1fr',
             gap: 10,
-            padding: 14,
-            borderRadius: 'var(--radius)',
-            backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'var(--bg-subtle)',
-            border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'var(--border-color)'}`,
             marginBottom: 24
           }}
         >
-          <div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#3A8B53' }}>{ans}</div>
+          <div style={{ background: '#E1F1EF', borderRadius: 12, padding: '12px 6px' }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: '#155C56' }}>{ans}</div>
             <div style={{ fontSize: 11, color: isDark ? 'rgba(255,255,255,0.5)' : 'var(--text-muted)' }}>{t('answered')}</div>
           </div>
-          <div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#F2B623' }}>{mrk}</div>
+          <div style={{ background: '#FDF1D8', borderRadius: 12, padding: '12px 6px' }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: '#7A4F00' }}>{mrk}</div>
             <div style={{ fontSize: 11, color: isDark ? 'rgba(255,255,255,0.5)' : 'var(--text-muted)' }}>{t('forReview')}</div>
           </div>
-          <div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: isDark ? 'rgba(255,255,255,0.6)' : 'var(--text-muted)' }}>
+          <div style={{ background: '#EEF3F5', borderRadius: 12, padding: '12px 6px' }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: isDark ? 'rgba(255,255,255,0.6)' : 'var(--text-muted)' }}>
               {unatt}
             </div>
             <div style={{ fontSize: 11, color: isDark ? 'rgba(255,255,255,0.5)' : 'var(--text-muted)' }}>{t('left')}</div>
@@ -154,7 +133,7 @@ export function ExamSubmitModal({
               padding: 12,
               borderRadius: 'var(--radius)',
               border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1'}`,
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f8fafc',
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F6F9FA',
               color: isDark ? '#ffffff' : 'var(--deep-navy)',
               fontSize: 14,
               fontWeight: 600,

@@ -31,18 +31,18 @@ export default function ForgotPasswordPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%)',
+      background: 'linear-gradient(135deg, #F6F9FA 0%, #EEF2FF 100%)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       padding: '24px',
-      fontFamily: "'Inter', 'Outfit', sans-serif",
+      fontFamily: "'Manrope', 'Mukta', sans-serif",
     }}>
       <div style={{
         width: '100%',
         maxWidth: 440,
         background: 'var(--bg-card)',
-        border: '1px solid #E2E8F0',
+        border: '1px solid #DCE5EA',
         boxShadow: '0 20px 60px rgba(15, 23, 42, 0.08)',
         padding: '40px 36px',
       }}>
@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
               </svg>
             </div>
             <span style={{ fontSize: 18, fontWeight: 800, color: 'var(--deep-navy)', letterSpacing: '-0.02em' }}>
-              ExamPlanner
+              Uttirna
             </span>
           </div>
 
@@ -92,7 +92,7 @@ export default function ForgotPasswordPage() {
                 Check your email
               </h1>
               <p style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
-                If <strong>{email}</strong> is registered with ExamPlanner, you'll receive a password reset link shortly.
+                If <strong>{email}</strong> is registered with Uttirna, you'll receive a password reset link shortly.
               </p>
             </>
           ) : (
@@ -149,7 +149,7 @@ export default function ForgotPasswordPage() {
                   width: '100%',
                   height: 46,
                   padding: '0 14px',
-                  border: error ? '2px solid var(--primary-red)' : '1.5px solid #E2E8F0',
+                  border: error ? '2px solid var(--primary-red)' : '1.5px solid #DCE5EA',
                   background: 'var(--bg-subtle)',
                   fontSize: 14,
                   color: 'var(--deep-navy)',
@@ -240,7 +240,7 @@ export default function ForgotPasswordPage() {
         <div style={{
           marginTop: 28,
           paddingTop: 20,
-          borderTop: '1px solid #F1F5F9',
+          borderTop: '1px solid #EEF3F5',
           textAlign: 'center',
           fontSize: 13,
           color: 'var(--text-muted)',

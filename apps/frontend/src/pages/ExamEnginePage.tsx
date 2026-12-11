@@ -1656,7 +1656,7 @@ export function ExamEnginePage({ isGuest = false }: { isGuest?: boolean }) {
               <div style={{ fontSize: 36, fontWeight: 900, color: isDark ? 'var(--bg-card)' : 'var(--deep-navy)', margin: '4px 0' }}>
                 {guestScoreData.score} <span style={{ fontSize: 18, color: 'var(--text-muted)', fontWeight: 600 }}>/ {guestScoreData.totalScore}</span>
               </div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#3A8B53' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#1E7A4C' }}>
                 Accuracy: {guestScoreData.accuracy}%
               </div>
             </div>
@@ -1672,7 +1672,7 @@ export function ExamEnginePage({ isGuest = false }: { isGuest?: boolean }) {
             >
               <div style={{ backgroundColor: isDark ? 'var(--deep-navy)' : 'var(--bg-subtle)', padding: 10, borderRadius: 'var(--radius)', border: '1px solid var(--border-default)' }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 700 }}>CORRECT</div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: '#3A8B53' }}>{guestScoreData.correctCount}</div>
+                <div style={{ fontSize: 18, fontWeight: 800, color: '#1E7A4C' }}>{guestScoreData.correctCount}</div>
               </div>
               <div style={{ backgroundColor: isDark ? 'var(--deep-navy)' : 'var(--bg-subtle)', padding: 10, borderRadius: 'var(--radius)', border: '1px solid var(--border-default)' }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 700 }}>WRONG</div>
@@ -1812,8 +1812,8 @@ export function ExamEnginePage({ isGuest = false }: { isGuest?: boolean }) {
                   padding: '11px 16px',
                   borderRadius: 'var(--radius)',
                   border: '1px solid var(--border-default)',
-                  backgroundColor: isDark ? '#1e293b' : 'var(--bg-subtle)',
-                  color: isDark ? 'var(--bg-subtle)' : '#1e293b',
+                  backgroundColor: isDark ? '#1B2D3A' : 'var(--bg-subtle)',
+                  color: isDark ? 'var(--bg-subtle)' : '#1B2D3A',
                   fontSize: 13,
                   fontWeight: 700,
                   cursor: 'pointer',

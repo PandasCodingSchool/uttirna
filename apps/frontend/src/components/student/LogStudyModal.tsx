@@ -270,7 +270,7 @@ export function LogStudyModal({ isOpen, onClose, onSuccess, initialSubject = '',
                     flex: 1, padding: '8px 0', borderRadius: 'var(--radius)',
                     border: confidenceRating >= star ? '1px solid var(--accent-primary)' : '1px solid var(--border-default)',
                     backgroundColor: confidenceRating >= star ? 'rgba(79,70,229,0.08)' : 'var(--bg-card)',
-                    color: confidenceRating >= star ? '#F2B623' : 'var(--text-muted)',
+                    color: confidenceRating >= star ? '#F2B84B' : 'var(--text-muted)',
                     fontSize: 16, cursor: 'pointer', transition: 'all 0.15s ease'
                   }}
                 >

@@ -67,7 +67,7 @@ export function TeacherPage() {
   });
 
   useEffect(() => {
-    document.title = 'Teacher Dashboard - ExamPlanner';
+    document.title = 'Teacher Dashboard - Uttirna';
     fetchCurrentUser()
       .then((data) => setUser(data))
       .catch((err) => console.error('Failed to fetch user data:', err));
@@ -137,7 +137,7 @@ export function TeacherPage() {
         flexDirection: 'column',
         minHeight: '100vh',
         backgroundColor: 'var(--background)',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'Manrope, Mukta, sans-serif',
         color: 'var(--text-main)',
         overflowX: 'hidden',
       }}

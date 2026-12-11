@@ -61,7 +61,7 @@ The **MPSC State Services Examination (Rajyaseva)** is conducted by the Maharash
 - **Domicile and language:** candidates should be domiciled in Maharashtra for reserved-category benefits, and knowledge of Marathi is required.
 - **Age:** a minimum of 19 years. The upper age limit and category relaxations are set in each year's MPSC notification.
 
-## How to prepare for MPSC with PYQs on ExamPlanner
+## How to prepare for MPSC with PYQs on Uttirna
 
 1. **Solve topic-wise MPSC PYQs** to find the high-yield areas, especially Maharashtra-specific topics.
 2. **Use the overlap with UPSC.** Much of the GS syllabus is shared, so [UPSC PYQs](/exams/upsc-cse) are useful extra practice.

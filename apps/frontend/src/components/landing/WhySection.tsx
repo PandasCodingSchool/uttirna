@@ -3,8 +3,8 @@ import { Ico } from '../common/Icons';
 
 const palettes = {
   blue: { color: 'var(--primary-red)', bg: 'rgba(var(--primary-red-rgb), 0.08)', border: 'rgba(var(--primary-red-rgb), 0.2)', glow: 'rgba(var(--primary-red-rgb), 0.15)' },
-  violet: { color: '#F2B623', bg: 'rgba(242,182,35,0.08)', border: 'rgba(242,182,35,0.2)', glow: 'rgba(242,182,35,0.15)' },
-  emerald: { color: '#3A8B53', bg: 'rgba(58,139,83,0.08)', border: 'rgba(58,139,83,0.2)', glow: 'rgba(58,139,83,0.15)' },
+  violet: { color: '#F2B84B', bg: 'rgba(242, 184, 75,0.08)', border: 'rgba(242, 184, 75,0.2)', glow: 'rgba(242, 184, 75,0.15)' },
+  emerald: { color: '#1E7A4C', bg: 'rgba(30, 122, 76,0.08)', border: 'rgba(30, 122, 76,0.2)', glow: 'rgba(30, 122, 76,0.15)' },
 };
 
 export function WhySection() {
@@ -17,7 +17,7 @@ export function WhySection() {
       <div className="landing-container">
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 52 }}>
-          <div className="section-label" style={{ justifyContent: 'center' }}>Why ExamPlanner</div>
+          <div className="section-label" style={{ justifyContent: 'center' }}>Why Uttirna</div>
           <h2
             className="section-heading"
             style={{ fontWeight: 800, color: 'var(--text-main)', marginBottom: 12 }}
@@ -85,7 +85,7 @@ export function WhySection() {
             </h3>
 
             <p style={{ fontSize: 14.5, color: 'var(--text-muted)', lineHeight: 1.72, marginBottom: 28 }}>
-              ExamPlanner doesn't just throw questions at you — it understands your learning patterns,
+              Uttirna doesn't just throw questions at you — it understands your learning patterns,
               predicts where you'll lose marks, and adapts every session to fix exactly that.
             </p>
 

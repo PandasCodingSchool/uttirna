@@ -12,7 +12,6 @@ import {
   Check,
   Menu,
   Zap,
-  Flame,
   X,
   MessageSquareWarning
 } from 'lucide-react';
@@ -21,6 +20,13 @@ import { ReportProblemModal } from './ReportProblemModal';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { guardedFetch } from '../../utils/apiGuard';
 import { HeaderSearch } from './HeaderSearch';
+
+/** Pages that show a one-line description under their title. */
+const PAGE_SUBTITLES: Record<string, string> = {
+  Practice: 'Previous year questions, as papers, by subject or as your own test',
+  Progress: 'Your trends across every test',
+  Planner: 'Your study plan, day by day',
+};
 
 interface StudentTopHeaderProps {
   user: any;
@@ -236,100 +242,25 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
       ref={headerRef}
       className="app-top-header"
     >
-      {/* Left: Hamburger menu (mobile), Brand Logo & Page Title */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-        {onToggleSidebar && (
-          <button
-            type="button"
-            onClick={onToggleSidebar}
-            className="touch-target"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--bg-card)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 6,
-              borderRadius: 'var(--radius)',
-              marginRight: -4,
-            }}
-            title="Toggle Navigation Menu"
-            aria-label="Toggle navigation menu"
-          >
+      {/* Left: menu button (small screens) and page title */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, marginRight: 'auto' }}>
+        {onToggleSidebar && isTabletOrBelow && (
+          <button type="button" onClick={onToggleSidebar} className="u-icon-btn" aria-label="Toggle navigation menu">
             <Menu size={22} />
           </button>
         )}
-
-        <a
-          href="https://examplanner.in"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 9,
-            textDecoration: 'none',
-            flexShrink: 0
-          }}
-        >
-          <img
-            src="/logo.jpeg"
-            alt="ExamPlanner"
-            style={{
-              width: 28,
-              height: 28,
-              objectFit: 'contain',
-              borderRadius: 4,
-            }}
-          />
-          {!isMobile && (
-            <div style={{ lineHeight: 1.15, display: 'flex', alignItems: 'center' }}>
-              <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--bg-card)', fontFamily: 'Inter, sans-serif' }}>Exam</span>
-              <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--primary-red)', fontFamily: 'Inter, sans-serif' }}>Planner</span>
-            </div>
-          )}
-        </a>
-
-        {!isTabletOrBelow && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
-            <span style={{ color: 'var(--bg-card)', fontWeight: 600 }}>
-              {pageTitle}
-            </span>
-          </div>
-        )}
+        <div style={{ minWidth: 0 }}>
+          <div className="u-page-title" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pageTitle}</div>
+          {PAGE_SUBTITLES[pageTitle] && !isTabletOrBelow && <div className="u-page-sub">{PAGE_SUBTITLES[pageTitle]}</div>}
+        </div>
       </div>
 
       {/* Center: search (questions, papers, topics) */}
-      {showInlineSearch && <HeaderSearch />}
+      {showInlineSearch && <div style={{ width: 'min(340px, 40vw)', display: 'flex' }}><HeaderSearch /></div>}
 
       {/* Right Controls: Search (phones), Streak, Notification Bell, User Avatar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 16, position: 'relative', flexShrink: 0 }}>
         {!showInlineSearch && <HeaderSearch compact />}
-
-        {/* Current study streak */}
-        {typeof currentUser?.current_streak === 'number' && (
-          <div
-            title={`Current streak: ${currentUser.current_streak} day${currentUser.current_streak === 1 ? '' : 's'}`}
-            aria-label={`Current streak: ${currentUser.current_streak} day${currentUser.current_streak === 1 ? '' : 's'}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-              padding: '4px 10px',
-              borderRadius: 999,
-              backgroundColor: 'rgba(249, 115, 22, 0.15)',
-              border: '1px solid rgba(249, 115, 22, 0.4)',
-              color: 'var(--bg-card)',
-              fontSize: 13,
-              fontWeight: 700,
-              lineHeight: 1,
-            }}
-          >
-            <Flame size={16} color="#F97316" fill={currentUser.current_streak > 0 ? '#F97316' : 'none'} />
-            <span>{currentUser.current_streak}</span>
-            {!isMobile && <span style={{ fontWeight: 500, opacity: 0.8 }}>day{currentUser.current_streak === 1 ? '' : 's'}</span>}
-          </div>
-        )}
 
         {/* Notification Bell */}
         <div style={{ position: 'relative' }}>
@@ -348,14 +279,14 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: 'var(--bg-card)',
+              color: 'var(--ink-black)',
               transition: 'all 0.15s ease',
               padding: 8,
             }}
             title="Notifications"
             aria-label="Notifications"
           >
-            <Bell size={19} color="var(--bg-card)" />
+            <Bell size={20} color="var(--ink-black)" />
             {unreadCount > 0 && (
               <span
                 style={{
@@ -392,15 +323,15 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                 }),
                 backgroundColor: 'var(--bg-card)',
                 borderRadius: 'var(--radius)',
-                border: '1px solid #E2E8F0',
-                boxShadow: '0 12px 32px rgba(17, 17, 17, 0.12)',
+                border: '1px solid #DCE5EA',
+                boxShadow: '0 12px 32px rgba(16, 34, 44, 0.12)',
                 padding: 16,
                 zIndex: 200
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 10, borderBottom: '1px solid #F1F5F9', marginBottom: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 10, borderBottom: '1px solid #EEF3F5', marginBottom: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: '#111111' }}>Notifications</span>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: '#10222C' }}>Notifications</span>
                   {notifications.length > 0 && !isClearingNotifications && (
                     <span style={{ fontSize: 10.5, fontWeight: 700, padding: '1px 6px', backgroundColor: 'var(--primary-red-bg)', color: 'var(--primary-red)', borderRadius: 10 }}>
                       {notifications.length}
@@ -426,10 +357,10 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                       padding: '2px 4px',
                       transition: 'opacity 0.15s ease'
                     }}
-                    title="Clear all notifications"
+                    title="Mark all notifications as read"
                   >
                     <CheckCheck size={14} />
-                    Clear All
+                    Mark all read
                   </button>
                 )}
               </div>
@@ -451,7 +382,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                       <CheckCheck size={22} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: '#111111' }}>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: '#10222C' }}>
                         You are all checked up!
                       </span>
                       <span style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: 220, margin: '0 auto', lineHeight: 1.4 }}>
@@ -470,12 +401,9 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                         className={isClearingNotifications || isRemoving ? 'notif-item-sliding-out' : ''}
                         style={{
                           padding: '10px 12px',
-                          borderRadius: 6,
-                          backgroundColor: 'var(--bg-subtle)',
-                          borderLeft: '3px solid var(--primary-red)',
-                          borderTop: '1px solid #F1F5F9',
-                          borderRight: '1px solid #F1F5F9',
-                          borderBottom: '1px solid #F1F5F9',
+                          borderRadius: 12,
+                          backgroundColor: '#E1F1EF',
+                          border: '1px solid #E1F1EF',
                           cursor: (isClearingNotifications || isRemoving) ? 'default' : 'pointer',
                           transition: 'background 0.15s ease',
                           minHeight: 44,
@@ -483,8 +411,8 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                           position: 'relative',
                         }}
                       >
-                        <div style={{ fontSize: 13, fontWeight: 700, color: '#111111', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                          <span style={{ flex: 1, paddingRight: 4 }}>{n.title}</span>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: '#10222C', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                          <span style={{ flex: 1, paddingRight: 4 }}><span aria-hidden="true" style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: '#F2B84B', marginRight: 8 }} />{n.title}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                             <button
                               type="button"
@@ -492,7 +420,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                               disabled={isRemoving || isClearingNotifications}
                               style={{
                                 background: 'rgba(0, 0, 0, 0.04)',
-                                border: '1px solid #E2E8F0',
+                                border: '1px solid #DCE5EA',
                                 color: 'var(--text-secondary)',
                                 fontSize: 11,
                                 fontWeight: 500,
@@ -530,7 +458,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
               </div>
 
               {/* View all announcements footer link */}
-              <div style={{ paddingTop: 10, marginTop: 6, borderTop: '1px solid #F1F5F9' }}>
+              <div style={{ paddingTop: 10, marginTop: 6, borderTop: '1px solid #EEF3F5' }}>
                 <button
                   onClick={() => { setShowNotifications(false); navigate('/notifications'); }}
                   style={{
@@ -541,6 +469,12 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                   }}
                 >
                   View all announcements →
+                </button>
+                <button
+                  onClick={() => { setShowNotifications(false); navigate('/profile'); }}
+                  style={{ width: '100%', background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 12.5, cursor: 'pointer', padding: '4px 0', textAlign: 'center' }}
+                >
+                  Notification settings
                 </button>
               </div>
             </div>
@@ -563,7 +497,6 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 2px 6px rgba(var(--primary-red-rgb), 0.3)',
               backgroundColor: 'transparent'
             }}
             aria-label="User menu"
@@ -584,13 +517,13 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                 }),
                 backgroundColor: 'var(--bg-card)',
                 borderRadius: 'var(--radius)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 boxShadow: '0 12px 32px rgba(15, 23, 42, 0.12)',
                 padding: '8px 0',
                 zIndex: 200
               }}
             >
-              <div style={{ padding: '8px 16px', borderBottom: '1px solid #F1F5F9' }}>
+              <div style={{ padding: '8px 16px', borderBottom: '1px solid #EEF3F5' }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--deep-navy)' }}>{user?.full_name || 'Student Account'}</div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{user?.email || 'student@examplanner.ai'}</div>
               </div>
@@ -607,7 +540,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
               >
                 <MessageSquareWarning size={15} /> Report a problem
               </button>
-              <div style={{ borderTop: '1px solid #F1F5F9', marginTop: 4, paddingTop: 4 }}>
+              <div style={{ borderTop: '1px solid #EEF3F5', marginTop: 4, paddingTop: 4 }}>
                 <button
                   type="button"
                   onClick={async () => {

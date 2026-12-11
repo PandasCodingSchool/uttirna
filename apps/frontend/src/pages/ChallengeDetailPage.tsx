@@ -26,7 +26,7 @@ const RANK_STYLES: Record<number, { gradient: string; color: string; icon: typeo
 };
 
 const card: React.CSSProperties = {
-  backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 12,
+  backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 18,
   padding: 'clamp(16px, 3vw, 22px)',
 };
 const sectionTitle: React.CSSProperties = {
@@ -77,6 +77,7 @@ export function ChallengeDetailPage() {
   const [inviteResult, setInviteResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [inviting, setInviting] = useState(false);
   const inviteRef = useRef<HTMLDivElement>(null);
+  const [shareOpen, setShareOpen] = useState(location.hash === '#share');
 
   const currentUserId = getCurrentUserId();
   const isCreator = !!challenge && (challenge.relation === 'CREATED' || challenge.creator_id === currentUserId);
@@ -168,10 +169,13 @@ export function ChallengeDetailPage() {
         {backLink}
 
         {/* Summary */}
-        <section style={{ ...card, borderTop: `4px solid ${closed ? '#CBD5E1' : 'var(--accent-primary)'}`, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <VisibilityBadge visibility={challenge.visibility} />
             <StatusChip expiresAt={challenge.expires_at} />
+            {!closed && (isPublic || isCreator) && (
+              <button type="button" className="u-btn" style={{ marginLeft: 'auto', minHeight: 32 }} onClick={() => setShareOpen(true)}>Share</button>
+            )}
           </div>
           <div>
             <h1 style={{ fontSize: isMobile ? 22 : 26, fontWeight: 800, color: 'var(--text-main)', margin: 0, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{challenge.title}</h1>
@@ -189,10 +193,11 @@ export function ChallengeDetailPage() {
           </div>
 
           {challenge.has_attempted ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 14, borderRadius: 10, backgroundColor: 'rgba(245, 166, 35, 0.14)', color: '#7A4E00', fontWeight: 700, fontSize: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 14, borderRadius: 10, backgroundColor: '#E1F1EF', color: '#155C56', fontWeight: 700, fontSize: 14 }}>
               <Trophy size={16} /> You scored {challenge.my_best_score ?? 0} pts
               {myIndex !== -1 && <span>· ranked #{myIndex + 1} of {leaderboard.length}</span>}
               <span style={{ fontWeight: 500 }}>Each challenge can be taken once.</span>
+              <Link to="/challenges" className="u-btn u-btn-primary" style={{ marginLeft: 'auto', minHeight: 36 }}>Rematch with a new challenge</Link>
             </div>
           ) : closed ? (
             <div style={{ padding: 14, borderRadius: 10, backgroundColor: '#FEF2F2', color: '#B91C1C', fontWeight: 600, fontSize: 14 }}>
@@ -201,7 +206,7 @@ export function ChallengeDetailPage() {
           ) : (
             <button
               onClick={() => navigate(`/challenges/attempt/${challenge.id}`)}
-              style={{ ...btn, backgroundColor: 'var(--accent-primary)', color: '#fff', border: 'none', padding: 14, fontSize: 15, borderRadius: 10 }}
+              style={{ ...btn, backgroundColor: 'var(--primary-red)', color: '#fff', border: 'none', padding: 14, fontSize: 15, borderRadius: 10 }}
             >
               {challenge.has_in_progress ? 'Resume challenge' : 'Take challenge'} <ArrowRight size={16} />
             </button>
@@ -212,11 +217,11 @@ export function ChallengeDetailPage() {
         {!closed && (isPublic || isCreator) && (
           <section ref={inviteRef} id="invite" style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
-              <h2 style={sectionTitle}>{isPublic ? <><MessageCircle size={16} color="var(--accent-primary)" /> Share this challenge</> : <><Lock size={16} color="var(--accent-primary)" /> Invite people</>}</h2>
+              <h2 style={sectionTitle}>{isPublic ? <><MessageCircle size={16} color="var(--primary-red)" /> Share this challenge</> : <><Lock size={16} color="var(--primary-red)" /> Invite people</>}</h2>
               <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0', lineHeight: 1.5 }}>
                 {isPublic
                   ? 'Anyone with this link can sign in, take it once and join the leaderboard.'
-                  : 'Only the people you invite can take it. Invite them with the email they use on ExamPlanner; they get a notification.'}
+                  : 'Only the people you invite can take it. Invite them with the email they use on Uttirna; they get a notification.'}
               </p>
             </div>
 
@@ -228,7 +233,7 @@ export function ChallengeDetailPage() {
                     {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy link'}
                   </button>
                   <a
-                    href={`https://wa.me/?text=${encodeURIComponent(`Can you beat me? "${challenge.title}" on ExamPlanner: ${challenge.question_count} questions in ${challenge.time_limit_minutes} minutes. ${shareUrl}`)}`}
+                    href={`https://wa.me/?text=${encodeURIComponent(`Can you beat me? "${challenge.title}" on Uttirna: ${challenge.question_count} questions in ${challenge.time_limit_minutes} minutes. ${shareUrl}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ ...btn, flex: isMobile ? 1 : undefined, textDecoration: 'none', backgroundColor: '#25D366', color: '#fff', border: 'none' }}
@@ -246,12 +251,12 @@ export function ChallengeDetailPage() {
                     type="email"
                     required
                     aria-label="Invite by email"
-                    placeholder={isPublic ? 'Or invite someone by email' : "Friend's ExamPlanner email"}
+                    placeholder={isPublic ? 'Or invite someone by email' : "Friend's Uttirna email"}
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
                     style={inputStyle}
                   />
-                  <button type="submit" disabled={inviting} style={{ ...btn, border: 'none', backgroundColor: 'var(--accent-primary)', color: '#fff', opacity: inviting ? 0.7 : 1 }}>
+                  <button type="submit" disabled={inviting} style={{ ...btn, border: 'none', backgroundColor: 'var(--primary-red)', color: '#fff', opacity: inviting ? 0.7 : 1 }}>
                     <UserPlus size={14} /> {inviting ? 'Inviting…' : 'Invite'}
                   </button>
                 </form>
@@ -288,7 +293,7 @@ export function ChallengeDetailPage() {
         {/* Leaderboard */}
         <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-            <h2 style={sectionTitle}><Trophy size={16} color="var(--accent-primary)" /> Leaderboard</h2>
+            <h2 style={sectionTitle}><Trophy size={16} color="var(--primary-red)" /> Leaderboard</h2>
             {leaderboard.length > 0 && <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{leaderboard.length} competing</span>}
           </div>
 
@@ -299,8 +304,8 @@ export function ChallengeDetailPage() {
           ) : (
             <>
               {myIndex !== -1 && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 10, backgroundColor: myIndex === 0 ? 'rgba(245, 166, 35, 0.14)' : 'var(--accent-bg)', border: '1px solid var(--accent-primary)', fontSize: 13 }}>
-                  <Zap size={16} color="var(--accent-primary)" style={{ flexShrink: 0 }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 10, backgroundColor: myIndex === 0 ? 'rgba(245, 166, 35, 0.14)' : 'var(--primary-red-bg)', border: '1px solid var(--primary-red)', fontSize: 13 }}>
+                  <Zap size={16} color="var(--primary-red)" style={{ flexShrink: 0 }} />
                   {myIndex === 0 ? (
                     <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>You're in the lead! Defend that top spot.</span>
                   ) : (
@@ -311,59 +316,87 @@ export function ChallengeDetailPage() {
                   )}
                 </div>
               )}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {leaderboard.map((entry, idx) => {
-                  const rank = idx + 1;
-                  const rankStyle = RANK_STYLES[rank];
-                  const RankIcon = rankStyle?.icon;
-                  const maxScore = leaderboard[0]?.total_score || 1;
-                  const barPct = Math.max(6, Math.round((entry.total_score / maxScore) * 100));
-                  return (
-                    <div
-                      key={entry.user_id}
-                      style={{
-                        position: 'relative', overflow: 'hidden', borderRadius: 10,
-                        border: entry.is_current_user ? '2px solid var(--accent-primary)' : '1px solid var(--border-color)',
-                        backgroundColor: 'var(--bg-card)', padding: '10px 14px',
-                      }}
-                    >
-                      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${barPct}%`, backgroundColor: rankStyle ? 'rgba(245, 166, 35, 0.08)' : 'rgba(120,120,120,0.05)', transition: 'width 400ms ease-out' }} />
-                      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                          <div style={{ width: 28, height: 28, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 12, background: rankStyle ? rankStyle.gradient : 'rgba(120,120,120,0.12)', color: rankStyle ? rankStyle.color : 'var(--text-muted)' }}>
-                            {RankIcon ? <RankIcon size={14} /> : rank}
-                          </div>
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <span style={{ fontWeight: 700, color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.user_name}</span>
-                              {entry.is_current_user && (
-                                <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 20, backgroundColor: 'var(--accent-primary)', color: '#fff', flexShrink: 0 }}>YOU</span>
-                              )}
-                            </div>
-                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                              {entry.total_correct} correct &middot; {Math.round(entry.time_spent_seconds)}s
-                            </div>
-                          </div>
-                        </div>
-                        <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                          <div style={{ fontWeight: 800, fontSize: 16, color: rankStyle ? rankStyle.color : 'var(--text-main)' }}>{entry.total_score}</div>
-                          <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--text-muted)' }}>PTS</div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, minWidth: 0 }}>
+                  <thead>
+                    <tr className="u-label" style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '8px 8px', width: 44 }}>#</th>
+                      <th style={{ padding: '8px 8px' }}>Name</th>
+                      <th style={{ padding: '8px 8px', textAlign: 'right' }}>Marks</th>
+                      <th style={{ padding: '8px 8px', textAlign: 'right' }}>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leaderboard.map((entry, idx) => {
+                      const initials = (entry.user_name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+                      const secs = Math.round(entry.time_spent_seconds);
+                      return (
+                        <tr key={entry.user_id} style={{ borderTop: '1px solid var(--border-color)', backgroundColor: entry.is_current_user ? '#E1F1EF' : undefined }}>
+                          <td style={{ padding: '10px 8px', fontWeight: 800, color: idx < 3 ? '#B07A12' : 'var(--text-main)' }}>{idx + 1}</td>
+                          <td style={{ padding: '10px 8px' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                              <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: '50%', background: '#E1F1EF', color: '#155C56', fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{initials}</span>
+                              <span style={{ fontWeight: entry.is_current_user ? 800 : 600 }}>{entry.user_name}{entry.is_current_user && <span className="u-muted"> (you)</span>}</span>
+                            </span>
+                            <div className="u-muted" style={{ fontSize: 12, marginLeft: 38 }}>{entry.total_correct} correct</div>
+                          </td>
+                          <td style={{ padding: '10px 8px', textAlign: 'right', fontWeight: 800 }}>{entry.total_score}</td>
+                          <td style={{ padding: '10px 8px', textAlign: 'right' }} className="u-muted">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </>
           )}
         </section>
 
         <div style={{ textAlign: 'center', paddingBottom: 8 }}>
-          <Link to="/challenges" style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent-primary)', textDecoration: 'none' }}>
+          <Link to="/challenges" style={{ fontSize: 13, fontWeight: 600, color: 'var(--primary-red)', textDecoration: 'none' }}>
             ← Back to all challenges
           </Link>
         </div>
       </div>
+
+      {shareOpen && challenge && (
+        <div role="dialog" aria-modal="true" aria-label={`Share ${challenge.title}`} onClick={() => setShareOpen(false)}
+          style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(16,34,44,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ ...card, width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Share “{challenge.title}”</h2>
+            {isPublic ? (
+              <>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input readOnly aria-label="Challenge link" value={shareUrl} onFocus={(e) => e.currentTarget.select()} style={{ ...inputStyle, color: 'var(--text-muted)' }} />
+                  <button onClick={handleCopy} className="u-btn">{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy link'}</button>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a className="u-btn" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Can you beat me? "${challenge.title}" on Uttirna: ${shareUrl}`)}`}>WhatsApp</a>
+                  <a className="u-btn" target="_blank" rel="noopener noreferrer" href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`Can you beat me? "${challenge.title}" on Uttirna`)}`}>Telegram</a>
+                  <a className="u-btn" href={`mailto:?subject=${encodeURIComponent(`Challenge: ${challenge.title}`)}&body=${encodeURIComponent(`Can you beat me? ${shareUrl}`)}`}>Email</a>
+                </div>
+              </>
+            ) : (
+              <p className="u-muted" style={{ margin: 0, fontSize: 14 }}>Only people you invite can take this challenge.</p>
+            )}
+            {isCreator && (
+              <>
+                <form onSubmit={handleInvite} style={{ display: 'flex', gap: 8 }}>
+                  <input type="email" required aria-label="Invite by email" placeholder="Invite by email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} style={inputStyle} />
+                  <button type="submit" disabled={inviting} className="u-btn u-btn-primary">{inviting ? 'Inviting…' : 'Invite'}</button>
+                </form>
+                {inviteResult && <div role={inviteResult.ok ? 'status' : 'alert'} style={{ fontSize: 13, fontWeight: 600, color: inviteResult.ok ? '#1E7A4C' : '#B3261E' }}>{inviteResult.text}</div>}
+                {invitees.length > 0 && (
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {invitees.map((p) => <span key={p.user_id} className="u-badge teal">{p.email}</span>)}
+                  </div>
+                )}
+              </>
+            )}
+            <button className="u-btn u-btn-primary" onClick={() => setShareOpen(false)} style={{ alignSelf: 'flex-end' }}>Done</button>
+          </div>
+        </div>
+      )}
     </StudentLayout>
   );
 }

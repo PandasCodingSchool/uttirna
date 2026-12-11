@@ -11,8 +11,11 @@ import {
   Lightbulb,
   Loader2,
 } from 'lucide-react';
-import { ExamHeader } from '../components/exam/ExamHeader';
-import { ExamQuestionCard } from '../components/exam/ExamQuestionCard';
+import { buildSolutionData } from '../components/exam/ExamQuestionCard';
+import { QuestionSolutionMarkdownCard } from '../components/exam/QuestionSolutionMarkdownCard';
+import { PracticeQuestionCard } from '../components/practice/PracticeQuestionCard';
+import { StudentLayout } from '../components/student/StudentLayout';
+import './practice.css';
 import { GuestScoreModal } from '../components/exam/GuestScoreModal';
 import { ExamLoaderOverlay } from '../components/exam/ExamLoaderOverlay';
 import { RecommendedQuestionsPanel, ExamFilterToggles } from '../components/exam/RecommendedQuestionsPanel';
@@ -70,6 +73,13 @@ export function StudentPracticeExamPage() {
 
   const [filterSearchQuery, setFilterSearchQuery] = useState('');
   const [isFocusMode, toggleFocusMode] = useFocusMode();
+  const [showFilters, setShowFilters] = useState(false);
+  const similarRef = useRef<HTMLElement>(null);
+  // Full screen also hides the app's sidebar and header
+  useEffect(() => {
+    document.body.classList.toggle('practice-focus', isFocusMode);
+    return () => document.body.classList.remove('practice-focus');
+  }, [isFocusMode]);
 
   // Master Syllabus Taxonomy & Available Exams state fetched directly from live APIs
   const [masterSyllabus, setMasterSyllabus] = useState<any>(null);
@@ -1506,6 +1516,12 @@ export function StudentPracticeExamPage() {
     }
   };
 
+  // A restored session has its answers but not their full solutions: fetch the one on screen
+  const openRevealedId = activeQuestion && revealedMap[activeQuestion.question_id] ? activeQuestion.question_id : null;
+  useEffect(() => {
+    if (openRevealedId && !practiceSolutions[openRevealedId]) fetchPracticeQuestionSolution(openRevealedId);
+  }, [openRevealedId]);
+
   const handleFinishPracticeExam = (passedRevealedMap?: Record<string, RevealAnswerResponse>) => {
     const rMap = passedRevealedMap || revealedMap;
     const numQuestions = allQuestions.length;
@@ -1720,7 +1736,7 @@ export function StudentPracticeExamPage() {
         <div
           style={{
             background: 'var(--bg-card)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             borderRadius: 'var(--radius)',
             padding: '40px 32px',
             maxWidth: 480,
@@ -1797,61 +1813,80 @@ export function StudentPracticeExamPage() {
     );
   }
 
+  const sessionName = isRevisionSession
+    ? 'Revision'
+    : isMistakeSession
+      ? 'Mistake practice'
+      : isSearchSession
+        ? 'Search results'
+        : isBookmarkSession
+          ? 'Bookmarked questions'
+          : gSubject && !gSubject.includes(',') && !gSubject.includes(';;')
+            ? `${gSubject} practice`
+            : 'Practice';
+
   return (
+    <StudentLayout pageTitle={sessionName}>
     <ExamLanguageProvider language={language}>
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: isTabletOrBelow ? 'auto' : '100vh',
-        minHeight: '100vh',
-        width: '100vw',
-        overflow: isTabletOrBelow ? 'visible' : 'hidden',
-        backgroundColor: 'var(--bg-subtle)',
-      }}
-    >
+    <div>
       <FreePlanLimitModal open={showLimitModal} onClose={() => setShowLimitModal(false)} limit={dailyUsage?.limit} />
-      {dailyUsage?.limited && (
-        <div
-          role="status"
-          style={{
-            padding: '6px 16px',
-            fontSize: 12.5,
-            fontWeight: 700,
-            textAlign: 'center',
-            backgroundColor: (dailyUsage.remaining ?? 0) > 0 ? '#FFFBEB' : '#FEF2F2',
-            color: (dailyUsage.remaining ?? 0) > 0 ? '#B45309' : '#B91C1C',
-            borderBottom: `1px solid ${(dailyUsage.remaining ?? 0) > 0 ? '#FDE68A' : '#FECACA'}`,
-          }}
-        >
-          {examText(language, 'freePlanLeft', { remaining: dailyUsage.remaining ?? 0, limit: dailyUsage.limit ?? 0 })}
+      <div className="pq-bar">
+        <nav className="pq-crumb" aria-label="Breadcrumb">
+          <a
+            href="/practice"
+            onClick={(e) => {
+              e.preventDefault();
+              setShowLeaveModal(true);
+            }}
+          >
+            Practice
+          </a>{' '}
+          / {isRevisionSession ? 'Revision session' : isBookmarkSession ? sessionName : 'By subject'}
+        </nav>
+        <div className="pq-actions">
+          {dailyUsage?.limited && (
+            <span role="status" className={`pq-quota${(dailyUsage.remaining ?? 0) > 0 ? '' : ' out'}`}>
+              {examText(language, 'freePlanLeft', { remaining: dailyUsage.remaining ?? 0, limit: dailyUsage.limit ?? 0 })}
+            </span>
+          )}
+          {!isFocusMode && !isBookmarkSession && (
+            <button
+              type="button"
+              className="u-btn"
+              aria-expanded={isTabletOrBelow ? showMobileFilterPanel : showFilters}
+              onClick={() => (isTabletOrBelow ? setShowMobileFilterPanel(true) : setShowFilters((v) => !v))}
+            >
+              <SlidersHorizontal size={15} /> Filters
+            </button>
+          )}
+          <button type="button" className="u-btn" onClick={toggleFocusMode}>
+            {isFocusMode ? 'Exit full screen' : 'Full screen'}
+          </button>
+          <button type="button" className="u-btn" onClick={() => handleFinishPracticeExam()}>
+            Finish session
+          </button>
+        </div>
+      </div>
+
+      {isRevisionSession && !isFocusMode && (
+        <div data-testid="bookmark-session" style={{ marginBottom: 16 }}>
+          <h1 className="u-page-title" style={{ margin: 0 }}>Revision session</h1>
+          <p className="u-page-sub" style={{ margin: '4px 0 12px' }}>
+            {totalQuestions} {totalQuestions === 1 ? 'question' : 'questions'} due today
+          </p>
+          <div className="u-card" style={{ padding: '14px 18px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13.5, marginBottom: 8 }}>
+              <strong>{Math.min(currentQIndex + 1, totalQuestions)} of {totalQuestions}</strong>
+              <span className="u-muted">~{Math.max(0, Math.round((totalQuestions - Object.keys(revealedMap).length) * 0.7))} min left</span>
+            </div>
+            <div className="u-bar"><span style={{ width: `${totalQuestions ? Math.round((Object.keys(revealedMap).length / totalQuestions) * 100) : 0}%` }} /></div>
+          </div>
         </div>
       )}
-      {/* Top Header Bar */}
-      <ExamHeader
-        examTitle={cleanExamTitle(gExam)}
-        paperSubtitle={`${cleanExamTitle(gExam)} · ${gYear || (yearOptions[0] || 'All Years')}${gSubject ? ' · ' + gSubject : ''}`}
-        timeLeft={timeLeftRef.current}
-        language={language}
-        showSubmitButton={true}
-        showTimer={false}
-        topicName={gSubject}
-        subtopicName={''}
-        parentBreadcrumb="Student Dashboard"
-        onBack={() => setShowLeaveModal(true)}
-        onSubmitClick={() => handleFinishPracticeExam()}
-        focusMode={isFocusMode}
-        onToggleFocusMode={toggleFocusMode}
-        secondaryLanguage={secondaryLanguage}
-        onLanguageChange={handlePracticeLanguageChange}
-        onFilterClick={!isFocusMode && !isBookmarkSession ? () => setShowMobileFilterPanel(true) : undefined}
-        onRecsClick={() => setShowMobileRecs(true)}
-        recsCount={displayRecs.length}
-      />
 
       {/* Bookmark session: the filters don't apply, so a banner replaces them */}
-      {isBookmarkSession && !isFocusMode && (
-        <div style={{ marginTop: 68, padding: '0 clamp(10px, 2.5vw, 24px)' }}>
+      {isBookmarkSession && !isRevisionSession && !isFocusMode && (
+        <div style={{ marginBottom: 16 }}>
           <div
             data-testid="bookmark-session"
             style={{
@@ -1881,21 +1916,21 @@ export function StudentPracticeExamPage() {
             )}
             <button
               type="button"
-              onClick={() => navigate(isRevisionSession ? '/dashboard' : isMistakeSession ? '/mistakes' : isSearchSession ? '/dashboard' : '/bookmarks')}
+              onClick={() => navigate(isRevisionSession ? '/revision' : isMistakeSession ? '/mistakes' : isSearchSession ? '/dashboard' : '/bookmarks')}
               style={{ background: 'none', border: 'none', color: 'var(--accent-primary)', fontWeight: 700, cursor: 'pointer', fontSize: 13.5 }}
             >
-              {isRevisionSession || isSearchSession ? 'Back to dashboard' : isMistakeSession ? 'Back to mistake notebook' : 'Back to bookmarks'}
+              {isRevisionSession ? 'Back to revision' : isSearchSession ? 'Back to dashboard' : isMistakeSession ? 'Back to mistake notebook' : 'Back to bookmarks'}
             </button>
           </div>
         </div>
       )}
 
       {/* Premium Floating Exam Filter Window — Desktop only; mobile/tablet uses header icon + top sheet */}
-      {!isFocusMode && !isTabletOrBelow && !isBookmarkSession && (
+      {showFilters && !isFocusMode && !isTabletOrBelow && !isBookmarkSession && (
         <div
           style={{
-            marginTop: 60,
-            padding: 'clamp(8px, 2vw, 14px) clamp(10px, 2.5vw, 24px) 6px clamp(10px, 2.5vw, 24px)',
+            marginBottom: 16,
+            position: 'relative',
             backgroundColor: 'transparent',
             zIndex: 80,
             flexShrink: 0,
@@ -1904,7 +1939,7 @@ export function StudentPracticeExamPage() {
           <div
             style={{
               backgroundColor: 'var(--bg-card)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
               borderRadius: 'var(--radius)',
               padding: 'clamp(10px, 2vw, 14px) clamp(12px, 2.5vw, 18px)',
               display: 'flex',
@@ -1924,7 +1959,7 @@ export function StudentPracticeExamPage() {
                 justifyContent: isTabletOrBelow ? 'space-between' : 'flex-start',
                 gap: 8,
                 paddingRight: isTabletOrBelow ? 0 : 12,
-                borderRight: isTabletOrBelow ? 'none' : '1px solid #F1F5F9',
+                borderRight: isTabletOrBelow ? 'none' : '1px solid #EEF3F5',
                 flexShrink: 0,
                 flexBasis: isTabletOrBelow ? '100%' : 'auto',
               }}
@@ -1991,7 +2026,7 @@ export function StudentPracticeExamPage() {
                       width: '100%',
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
-                      border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                      border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                       backgroundColor: activeDropdown === 'exam' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
@@ -2001,7 +2036,7 @@ export function StudentPracticeExamPage() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       boxShadow:
-                        activeDropdown === 'exam' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'exam' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2029,7 +2064,7 @@ export function StudentPracticeExamPage() {
                         width: 220,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: 'var(--bg-card)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 8,
@@ -2094,7 +2129,7 @@ export function StudentPracticeExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                        activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                       backgroundColor: activeDropdown === 'year' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
@@ -2104,7 +2139,7 @@ export function StudentPracticeExamPage() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       boxShadow:
-                        activeDropdown === 'year' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'year' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2136,7 +2171,7 @@ export function StudentPracticeExamPage() {
                         width: 250,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: 'var(--bg-card)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -2149,7 +2184,7 @@ export function StudentPracticeExamPage() {
                           justifyContent: 'space-between',
                           paddingBottom: 6,
                           marginBottom: 6,
-                          borderBottom: '1px solid #F1F5F9',
+                          borderBottom: '1px solid #EEF3F5',
                         }}
                       >
                         <button
@@ -2198,7 +2233,7 @@ export function StudentPracticeExamPage() {
                             width: '100%',
                             padding: '7px 10px 7px 30px',
                             borderRadius: 'var(--radius)',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #DCE5EA',
                             fontSize: 12,
                             outline: 'none',
                             boxSizing: 'border-box',
@@ -2321,7 +2356,7 @@ export function StudentPracticeExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                        activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                       backgroundColor: activeDropdown === 'subject' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
@@ -2331,7 +2366,7 @@ export function StudentPracticeExamPage() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       boxShadow:
-                        activeDropdown === 'subject' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'subject' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2363,7 +2398,7 @@ export function StudentPracticeExamPage() {
                         width: 250,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: 'var(--bg-card)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -2371,7 +2406,7 @@ export function StudentPracticeExamPage() {
                       }}
                     >
                       {/* Action Bar */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                         <button type="button" onClick={selectAllSubjects} style={{ background: 'none', border: 'none', color: 'var(--accent-primary)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
                         <button type="button" onClick={() => toggleSubjectFilter('All Subjects')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                       </div>
@@ -2392,7 +2427,7 @@ export function StudentPracticeExamPage() {
                             width: '100%',
                             padding: '7px 10px 7px 30px',
                             borderRadius: 'var(--radius)',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #DCE5EA',
                             fontSize: 12,
                             outline: 'none',
                             boxSizing: 'border-box',
@@ -2470,7 +2505,7 @@ export function StudentPracticeExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                        activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                       backgroundColor: activeDropdown === 'topic' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
@@ -2480,7 +2515,7 @@ export function StudentPracticeExamPage() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       boxShadow:
-                        activeDropdown === 'topic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'topic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2512,7 +2547,7 @@ export function StudentPracticeExamPage() {
                         width: 260,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: 'var(--bg-card)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -2520,7 +2555,7 @@ export function StudentPracticeExamPage() {
                       }}
                     >
                       {/* Action Bar */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                         <button type="button" onClick={selectAllTopics} style={{ background: 'none', border: 'none', color: 'var(--accent-primary)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
                         <button type="button" onClick={() => toggleTopicFilter('All Topics')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                       </div>
@@ -2541,7 +2576,7 @@ export function StudentPracticeExamPage() {
                             width: '100%',
                             padding: '7px 10px 7px 30px',
                             borderRadius: 'var(--radius)',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #DCE5EA',
                             fontSize: 12,
                             outline: 'none',
                             boxSizing: 'border-box',
@@ -2619,7 +2654,7 @@ export function StudentPracticeExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                        activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                       backgroundColor: activeDropdown === 'subtopic' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
@@ -2629,7 +2664,7 @@ export function StudentPracticeExamPage() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       boxShadow:
-                        activeDropdown === 'subtopic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                        activeDropdown === 'subtopic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -2661,7 +2696,7 @@ export function StudentPracticeExamPage() {
                         width: 270,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: 'var(--bg-card)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 10,
@@ -2669,7 +2704,7 @@ export function StudentPracticeExamPage() {
                       }}
                     >
                       {/* Action Bar */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                         <button type="button" onClick={selectAllSubtopics} style={{ background: 'none', border: 'none', color: 'var(--accent-primary)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
                         <button type="button" onClick={() => toggleSubtopicFilter('All Subtopics')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                       </div>
@@ -2690,7 +2725,7 @@ export function StudentPracticeExamPage() {
                             width: '100%',
                             padding: '7px 10px 7px 30px',
                             borderRadius: 'var(--radius)',
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #DCE5EA',
                             fontSize: 12,
                             outline: 'none',
                             boxSizing: 'border-box',
@@ -2768,7 +2803,7 @@ export function StudentPracticeExamPage() {
                       padding: '8px 14px',
                       borderRadius: 'var(--radius)',
                       border:
-                        activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                        activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                       backgroundColor: activeDropdown === 'difficulty' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                       color: 'var(--deep-navy)',
                       fontSize: 13,
@@ -2779,7 +2814,7 @@ export function StudentPracticeExamPage() {
                       cursor: 'pointer',
                       boxShadow:
                         activeDropdown === 'difficulty'
-                          ? '0 0 0 3px rgba(23, 32, 51, 0.12)'
+                          ? '0 0 0 3px rgba(16, 34, 44, 0.12)'
                           : 'none',
                       transition: 'all 0.15s ease',
                     }}
@@ -2804,7 +2839,7 @@ export function StudentPracticeExamPage() {
                         width: 170,
                         maxWidth: 'calc(100vw - 32px)',
                         backgroundColor: 'var(--bg-card)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         borderRadius: 'var(--radius)',
                         boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                         padding: 8,
@@ -2874,7 +2909,7 @@ export function StudentPracticeExamPage() {
               right: 0,
               zIndex: 151,
               backgroundColor: 'var(--bg-card)',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid #DCE5EA',
               boxShadow: '0 20px 40px rgba(15, 23, 42, 0.18)',
               padding: '14px 16px 18px 16px',
               maxHeight: 'calc(100vh - 60px)',
@@ -2947,7 +2982,7 @@ export function StudentPracticeExamPage() {
                     width: '100%',
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
-                    border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                    border: activeDropdown === 'exam' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                     backgroundColor: activeDropdown === 'exam' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
@@ -2957,7 +2992,7 @@ export function StudentPracticeExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'exam' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'exam' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -2985,7 +3020,7 @@ export function StudentPracticeExamPage() {
                       width: 220,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: 'var(--bg-card)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 8,
@@ -3050,7 +3085,7 @@ export function StudentPracticeExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                      activeDropdown === 'year' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                     backgroundColor: activeDropdown === 'year' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
@@ -3060,7 +3095,7 @@ export function StudentPracticeExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'year' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'year' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3092,7 +3127,7 @@ export function StudentPracticeExamPage() {
                       width: 250,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: 'var(--bg-card)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 10,
@@ -3105,7 +3140,7 @@ export function StudentPracticeExamPage() {
                         justifyContent: 'space-between',
                         paddingBottom: 6,
                         marginBottom: 6,
-                        borderBottom: '1px solid #F1F5F9',
+                        borderBottom: '1px solid #EEF3F5',
                       }}
                     >
                       <button
@@ -3154,7 +3189,7 @@ export function StudentPracticeExamPage() {
                           width: '100%',
                           padding: '7px 10px 7px 30px',
                           borderRadius: 'var(--radius)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           fontSize: 12,
                           outline: 'none',
                           boxSizing: 'border-box',
@@ -3277,7 +3312,7 @@ export function StudentPracticeExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                      activeDropdown === 'subject' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                     backgroundColor: activeDropdown === 'subject' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
@@ -3287,7 +3322,7 @@ export function StudentPracticeExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'subject' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'subject' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3319,7 +3354,7 @@ export function StudentPracticeExamPage() {
                       width: 250,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: 'var(--bg-card)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 10,
@@ -3327,7 +3362,7 @@ export function StudentPracticeExamPage() {
                     }}
                   >
                     {/* Action Bar */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                       <button type="button" onClick={selectAllSubjects} style={{ background: 'none', border: 'none', color: 'var(--accent-primary)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
                       <button type="button" onClick={() => toggleSubjectFilter('All Subjects')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                     </div>
@@ -3348,7 +3383,7 @@ export function StudentPracticeExamPage() {
                           width: '100%',
                           padding: '7px 10px 7px 30px',
                           borderRadius: 'var(--radius)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           fontSize: 12,
                           outline: 'none',
                           boxSizing: 'border-box',
@@ -3426,7 +3461,7 @@ export function StudentPracticeExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                      activeDropdown === 'topic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                     backgroundColor: activeDropdown === 'topic' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
@@ -3436,7 +3471,7 @@ export function StudentPracticeExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'topic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'topic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3468,7 +3503,7 @@ export function StudentPracticeExamPage() {
                       width: 260,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: 'var(--bg-card)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 10,
@@ -3476,7 +3511,7 @@ export function StudentPracticeExamPage() {
                     }}
                   >
                     {/* Action Bar */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                       <button type="button" onClick={selectAllTopics} style={{ background: 'none', border: 'none', color: 'var(--accent-primary)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
                       <button type="button" onClick={() => toggleTopicFilter('All Topics')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                     </div>
@@ -3497,7 +3532,7 @@ export function StudentPracticeExamPage() {
                           width: '100%',
                           padding: '7px 10px 7px 30px',
                           borderRadius: 'var(--radius)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           fontSize: 12,
                           outline: 'none',
                           boxSizing: 'border-box',
@@ -3575,7 +3610,7 @@ export function StudentPracticeExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                      activeDropdown === 'subtopic' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                     backgroundColor: activeDropdown === 'subtopic' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
@@ -3585,7 +3620,7 @@ export function StudentPracticeExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'subtopic' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'subtopic' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3617,7 +3652,7 @@ export function StudentPracticeExamPage() {
                       width: 270,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: 'var(--bg-card)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 10,
@@ -3625,7 +3660,7 @@ export function StudentPracticeExamPage() {
                     }}
                   >
                     {/* Action Bar */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: '1px solid #EEF3F5' }}>
                       <button type="button" onClick={selectAllSubtopics} style={{ background: 'none', border: 'none', color: 'var(--accent-primary)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Select All</button>
                       <button type="button" onClick={() => toggleSubtopicFilter('All Subtopics')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>Clear</button>
                     </div>
@@ -3646,7 +3681,7 @@ export function StudentPracticeExamPage() {
                           width: '100%',
                           padding: '7px 10px 7px 30px',
                           borderRadius: 'var(--radius)',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #DCE5EA',
                           fontSize: 12,
                           outline: 'none',
                           boxSizing: 'border-box',
@@ -3724,7 +3759,7 @@ export function StudentPracticeExamPage() {
                     padding: '8px 14px',
                     borderRadius: 'var(--radius)',
                     border:
-                      activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #E2E8F0',
+                      activeDropdown === 'difficulty' ? '1px solid var(--primary-red)' : '1px solid #DCE5EA',
                     backgroundColor: activeDropdown === 'difficulty' ? 'var(--bg-card)' : 'var(--bg-subtle)',
                     color: 'var(--deep-navy)',
                     fontSize: 13,
@@ -3734,7 +3769,7 @@ export function StudentPracticeExamPage() {
                     justifyContent: 'space-between',
                     cursor: 'pointer',
                     boxShadow:
-                      activeDropdown === 'difficulty' ? '0 0 0 3px rgba(23, 32, 51, 0.12)' : 'none',
+                      activeDropdown === 'difficulty' ? '0 0 0 3px rgba(16, 34, 44, 0.12)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -3758,7 +3793,7 @@ export function StudentPracticeExamPage() {
                       width: 170,
                       maxWidth: 'calc(100vw - 32px)',
                       backgroundColor: 'var(--bg-card)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       borderRadius: 'var(--radius)',
                       boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
                       padding: 8,
@@ -3835,7 +3870,7 @@ export function StudentPracticeExamPage() {
                     textTransform: 'uppercase',
                   }}
                 >
-                  Cross Exam Similar Questions ({displayRecs.length})
+                  Similar questions ({displayRecs.length})
                 </span>
               </div>
               <button
@@ -3873,117 +3908,118 @@ export function StudentPracticeExamPage() {
           </div>
         </div>
       )}
-      {/* Main Console Workspace */}
-      <div
-        style={{
-          display: 'flex',
-          flex: 1,
-          minHeight: 0,
-          overflow: 'visible',
-          position: 'relative',
-          backgroundColor: 'var(--bg-subtle)',
-          gap: !isTabletOrBelow ? 20 : 0,
-          marginTop: isFocusMode || isTabletOrBelow ? 60 : 0,
-          paddingTop: 12,
-          paddingBottom: 16,
-          paddingRight: isTabletOrBelow ? 12 : 24,
-          paddingLeft: isTabletOrBelow ? 12 : 24,
-        }}
-      >
-        {/* Subtle Translating Indicator */}
-        {isTranslatingActiveQ && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full shadow-md animate-pulse">
-            <span className="inline-block w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-            Translating question to selected language...
-          </div>
-        )}
-
-        {/* Center Reading Canvas */}
-        <ExamQuestionCard
-          reportable
-          question={activeQuestion}
-          questionIndex={currentQIndex}
-          totalQuestions={totalQuestions}
-          selectedOptionId={currentResponse?.optionId || null}
-          selectedOptionLabel={currentResponse?.optionLabel || null}
-          isBookmarked={!!bookmarkedQs[currentQIndex]}
-          language={language}
-          mode="PRACTICE"
-          revealResult={currentRevealedResult}
-          solutionData={
-            activeQuestion
-              ? practiceSolutions[activeQuestion.question_id] ||
-                practiceSolutions[String(activeQuestion.question_id)] ||
-                null
-              : null
-          }
-          isRevealing={isSolutionLoading}
-          onSelectOption={(optId, optLbl) => handleSelectOption(optId, optLbl)}
-          confidence={activeQuestion ? confidenceMap[activeQuestion.question_id] ?? null : null}
-          onConfidenceChange={(value) => {
-            if (!activeQuestion) return;
-            const qId = activeQuestion.question_id;
-            setConfidenceMap((prev) => {
-              const updated = { ...prev };
-              if (value) updated[qId] = value;
-              else delete updated[qId];
-              return updated;
-            });
-          }}
-          onToggleBookmark={handleToggleBookmark}
-          onRevealAnswer={() => handleRevealAnswer()}
-          onShowSolution={() => handleShowSolution()}
-          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
-          onPrev={() => currentQIndex > 0 && handleSelectQuestion(currentQIndex - 1)}
-          onNext={() => {
-            if (currentQIndex < totalQuestions - 1) {
-              handleSelectQuestion(currentQIndex + 1);
-            } else {
-              setShowNoMoreQuestionsModal(true);
-            }
-          }}
-        />
-
-        {/* Right Side Recommended Questions Fixed Sidebar (Desktop, kept in focus mode) */}
-        {!isTabletOrBelow && (
-          <aside
-            style={{
-              width: 380,
-              backgroundColor: 'var(--bg-card)',
-              border: '1px solid #E2E8F0',
-              borderRadius: 'var(--radius)',
-              display: 'flex',
-              flexDirection: 'column',
-              padding: '16px 14px',
-              gap: 14,
-              overflowY: 'auto',
-              flexShrink: 0,
-              height: '100%',
-              boxShadow:
-                '0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.03)',
+      {/* Question on the left; solution and similar questions on the right */}
+      <div className="pq-layout">
+        <div style={{ minWidth: 0 }}>
+          {isTranslatingActiveQ && <div className="pq-notice" role="status">Translating question to selected language...</div>}
+          <PracticeQuestionCard
+            key={activeQuestion.question_id}
+            question={activeQuestion}
+            index={currentQIndex}
+            total={totalQuestions}
+            language={language}
+            secondaryLanguage={secondaryLanguage}
+            onLanguageChange={handlePracticeLanguageChange}
+            selectedOptionId={currentResponse?.optionId || null}
+            selectedOptionLabel={currentResponse?.optionLabel || null}
+            revealResult={currentRevealedResult ?? null}
+            isRevealing={isSolutionLoading}
+            isBookmarked={!!bookmarkedQs[currentQIndex]}
+            onToggleBookmark={handleToggleBookmark}
+            onSelectOption={(optId, optLbl) => handleSelectOption(optId, optLbl)}
+            confidence={confidenceMap[activeQuestion.question_id] ?? null}
+            onConfidenceChange={(value) => {
+              const qId = activeQuestion.question_id;
+              setConfidenceMap((prev) => {
+                const updated = { ...prev };
+                if (value) updated[qId] = value;
+                else delete updated[qId];
+                return updated;
+              });
             }}
-          >
-            <RecommendedQuestionsPanel
-              subtitle={
-                similarRecs.length > 0
-                  ? `Linked to this question first, then more from ${gSubject || 'your focus area'}.`
-                  : `Matched questions for ${gSubject || 'your focus area'}.`
+            onCheckAnswer={() => {
+              handleRevealAnswer();
+              handleShowSolution();
+            }}
+            onPrev={() => currentQIndex > 0 && handleSelectQuestion(currentQIndex - 1)}
+            onNext={() => {
+              if (currentQIndex < totalQuestions - 1) {
+                handleSelectQuestion(currentQIndex + 1);
+              } else {
+                setShowNoMoreQuestionsModal(true);
               }
-              questions={displayRecs}
-              isLoading={isPrefetchingRecs || isLoadingSimilar}
-              expandedId={expandedRecId}
-              selectedOptions={recUserResponses}
-              solutions={recSolutions}
-              solutionLoading={recSolutionLoading}
-              onToggleExpand={handleSelectRecommendation}
-              onSelectOption={handleSelectRecommendationOption}
-              examFilterToggles={recExamToggles}
-              onToggleExamFilter={toggleRecExam}
-              availableExams={availableExams}
-              language={language}
-            />
-          </aside>
-        )}
+            }}
+            onSimilar={() =>
+              isTabletOrBelow ? setShowMobileRecs(true) : similarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+          />
+        </div>
+
+        <div className="pq-side">
+          {currentRevealedResult && (
+            <section className="u-card" data-testid="practice-solution">
+              <QuestionSolutionMarkdownCard
+                variant="panel"
+                isLoading={isSolutionLoading}
+                isUserCorrect={currentRevealedResult.is_user_correct}
+                selectedOptionLabel={currentRevealedResult.user_selected_label || currentResponse?.optionLabel || undefined}
+                options={activeQuestion.options as any}
+                solution={
+                  practiceSolutions[activeQuestion.question_id] ||
+                  practiceSolutions[String(activeQuestion.question_id)] ||
+                  buildSolutionData(activeQuestion, currentQIndex, currentRevealedResult)
+                }
+              />
+            </section>
+          )}
+          {isRevisionSession && (() => {
+            const results = Object.values(revealedMap);
+            const right = results.filter((r) => r.is_user_correct).length;
+            const tricky = results.length - right;
+            const row = (label: string, value: number) => (
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderTop: '1px solid var(--border-color)', fontSize: 14 }}>
+                <span className="u-muted">{label}</span>
+                <strong>{value}</strong>
+              </div>
+            );
+            return (
+              <section className="u-card" data-testid="revision-stats">
+                <div className="u-label" style={{ marginBottom: 8 }}>This session</div>
+                {row('Right so far', right)}
+                {row('Still tricky', tricky)}
+                {row('Moving to a later review', right)}
+                {row('Back sooner', tricky)}
+                <p className="u-muted" style={{ fontSize: 13, margin: '10px 0 14px', lineHeight: 1.5 }}>
+                  Each answer schedules the next review: sooner if wrong, later if right.
+                </p>
+                <button type="button" className="u-btn u-btn-block" onClick={() => handleFinishPracticeExam()}>End session</button>
+              </section>
+            );
+          })()}
+          {!isTabletOrBelow && !isRevisionSession && (
+            <section className="u-card pq-similar" ref={similarRef}>
+              <RecommendedQuestionsPanel
+                subtitle={
+                  similarRecs.length > 0
+                    ? `Linked to this question first, then more from ${gSubject || 'your focus area'}.`
+                    : `Matched questions for ${gSubject || 'your focus area'}.`
+                }
+                questions={displayRecs}
+                isLoading={isPrefetchingRecs || isLoadingSimilar}
+                expandedId={expandedRecId}
+                selectedOptions={recUserResponses}
+                solutions={recSolutions}
+                solutionLoading={recSolutionLoading}
+                onToggleExpand={handleSelectRecommendation}
+                onSelectOption={handleSelectRecommendationOption}
+                examFilterToggles={recExamToggles}
+                onToggleExamFilter={toggleRecExam}
+                availableExams={availableExams}
+                language={language}
+              />
+            </section>
+          )}
+        </div>
       </div>
 
       {/* Floating 10-Second Post-Exam Countdown Banner */}
@@ -4004,7 +4040,7 @@ export function StudentPracticeExamPage() {
             gap: 14,
             boxShadow: '0 12px 30px rgba(15, 23, 42, 0.35)',
             border: '1.5px solid rgba(255, 255, 255, 0.15)',
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontFamily: "'Manrope', 'Mukta', sans-serif",
           }}
         >
           <div
@@ -4094,7 +4130,7 @@ export function StudentPracticeExamPage() {
               width: '100%',
               boxShadow: '0 20px 40px rgba(0, 0, 0, 0.2)',
               textAlign: 'center',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
             }}
           >
             <h3 style={{ fontSize: 18, fontWeight: 800, color: 'var(--deep-navy)', margin: '0 0 8px 0' }}>
@@ -4177,10 +4213,10 @@ export function StudentPracticeExamPage() {
               backgroundColor: 'var(--bg-card)',
               borderRadius: 'var(--radius)',
               padding: '32px 28px',
-              border: '1.5px solid #E2E8F0',
+              border: '1.5px solid #DCE5EA',
               boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
               textAlign: 'center',
-              fontFamily: "'Plus Jakarta Sans', -apple-system, sans-serif",
+              fontFamily: "'Manrope', 'Mukta', -apple-system, sans-serif",
             }}
           >
             <div
@@ -4190,14 +4226,14 @@ export function StudentPracticeExamPage() {
                 borderRadius: 'var(--radius)',
                 backgroundColor: '#ECFDF5',
                 border: '1px solid #A7F3D0',
-                color: '#3A8B53',
+                color: '#1E7A4C',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 margin: '0 auto 16px auto',
               }}
             >
-              <CheckCircle2 size={28} color="#3A8B53" />
+              <CheckCircle2 size={28} color="#1E7A4C" />
             </div>
 
             <div
@@ -4252,7 +4288,7 @@ export function StudentPracticeExamPage() {
                   fontSize: 14,
                   fontWeight: 700,
                   cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(23, 32, 51, 0.3)',
+                  boxShadow: '0 4px 14px rgba(16, 34, 44, 0.3)',
                   transition: 'all 0.15s ease',
                   display: 'flex',
                   alignItems: 'center',
@@ -4276,7 +4312,7 @@ export function StudentPracticeExamPage() {
                   width: '100%',
                   height: 42,
                   borderRadius: 'var(--radius)',
-                  border: '1.5px solid #E2E8F0',
+                  border: '1.5px solid #DCE5EA',
                   backgroundColor: 'var(--bg-card)',
                   color: 'var(--text-muted)',
                   fontSize: 13.5,
@@ -4301,5 +4337,6 @@ export function StudentPracticeExamPage() {
       )}
     </div>
     </ExamLanguageProvider>
+    </StudentLayout>
   );
 }

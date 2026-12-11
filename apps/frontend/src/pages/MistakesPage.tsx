@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, ChevronUp, Crown, NotebookPen, PenLine, PlayCircle, RefreshCw, RotateCcw, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Crown, RotateCcw, XCircle } from 'lucide-react';
+import { RevisionTabs } from '../components/student/RevisionTabs';
 import { StudentLayout } from '../components/student/StudentLayout';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import { guardedFetch } from '../utils/apiGuard';
-import { QuestionSolutionData, QuestionSolutionMarkdownCard } from '../components/exam/QuestionSolutionMarkdownCard';
+import { type QuestionSolutionData, QuestionSolutionMarkdownCard } from '../components/exam/QuestionSolutionMarkdownCard';
 import { QuestionAssetImages } from '../components/common/QuestionAssetImages';
 import { getOptionText, getQuestionText } from '../components/exam/ExamQuestionCard';
 
@@ -31,22 +32,6 @@ interface MistakesResponse {
 
 type View = 'all' | 'frequent';
 const PAGE_SIZE = 20;
-
-function formatDate(iso: string | null): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-const DIFFICULTY_STYLE: Record<string, React.CSSProperties> = {
-  EASY: { color: '#059669', background: '#ECFDF5', border: '1px solid #A7F3D0' },
-  HARD: { color: '#DC2626', background: '#FEF2F2', border: '1px solid #FECACA' },
-  MEDIUM: { color: '#D97706', background: '#FFFBEB', border: '1px solid #FDE68A' },
-};
-
-const pillStyle: React.CSSProperties = {
-  fontSize: 11.5, fontWeight: 700, padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap',
-};
 
 interface SolveOption {
   option_id: number | string;
@@ -254,6 +239,7 @@ export function MistakesPage() {
   const [locked, setLocked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [solvingId, setSolvingId] = useState<string | null>(null);
+  const [lastTestOnly, setLastTestOnly] = useState(false);
 
   const fetchPage = useCallback(
     async (skip: number): Promise<MistakesResponse | null> => {
@@ -294,6 +280,10 @@ export function MistakesPage() {
   useEffect(() => {
     reload();
   }, [reload]);
+
+  useEffect(() => {
+    if (!isMobile && !solvingId && items.length > 0) setSolvingId(items[0].question_id);
+  }, [isMobile, items, solvingId]);
 
   const loadMore = async () => {
     setLoadingMore(true);
@@ -339,169 +329,163 @@ export function MistakesPage() {
   const openCount = view === 'frequent' ? data?.counts.frequent ?? 0 : data?.counts.open ?? 0;
   const minWrong = data?.frequent_min_wrong ?? 2;
 
-  const tabStyle = (active: boolean): React.CSSProperties => ({
-    padding: '8px 14px', borderRadius: 'var(--radius)', fontSize: 13, fontWeight: 700, cursor: 'pointer',
-    border: `1px solid ${active ? 'var(--primary-red)' : 'var(--border-default)'}`,
-    backgroundColor: active ? 'var(--primary-red-bg)' : 'var(--bg-card)',
-    color: active ? 'var(--primary-red)' : 'var(--text-secondary)', minHeight: 40,
-  });
+  const shown = lastTestOnly ? items.filter((m) => m.last_wrong_at && Date.now() - new Date(m.last_wrong_at).getTime() < 3 * 86400000) : items;
+  const selected = shown.find((m) => m.question_id === solvingId) || null;
+  const daysAgo = (iso: string | null) => {
+    if (!iso) return '';
+    const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+    return d <= 0 ? 'today' : d === 1 ? '1 day ago' : `${d} days ago`;
+  };
+  const total = data ? data.counts.open : 0;
+
+  const panel = (m: MistakeItem) => (
+    <div className="u-card" data-testid="mistake-panel" style={{ padding: isMobile ? 16 : 22 }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' }}>
+        <span className="u-badge teal">{m.fixed ? 'Fixed' : 'Solving again'}</span>
+        <span className="u-muted" style={{ fontSize: 13 }}>
+          {[m.subject, m.exam_name, m.source_year].filter(Boolean).join(' · ')}
+        </span>
+      </div>
+      <MistakeSolver key={m.question_id} questionId={m.question_id} onAnswered={(o) => handleAnswered(m.question_id, o)} />
+    </div>
+  );
 
   return (
-    <StudentLayout pageTitle="Mistake Notebook">
-      <div style={{ maxWidth: 1100, margin: '0 auto', width: '100%' }}>
-        <section
-          style={{
-            marginBottom: 24, padding: isMobile ? 20 : 28, borderRadius: 'var(--radius)',
-            backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)', boxShadow: 'var(--shadow-color-base)',
-            backgroundImage: 'linear-gradient(135deg, rgba(227,27,35,0.07) 0%, rgba(242,182,35,0.07) 100%)',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16,
-          }}
-        >
+    <StudentLayout pageTitle="Revision">
+      <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', backgroundColor: 'var(--primary-red-bg)', borderRadius: 'var(--radius)', marginBottom: 10, border: '1px solid var(--primary-red-border)' }}>
-              <NotebookPen size={14} color="var(--primary-red)" />
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary-red)', textTransform: 'uppercase' }}>Revision</span>
-            </div>
-            <h1 style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>Mistake Notebook</h1>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0, maxWidth: 560 }}>
-              Every question you answered wrong in tests and practice. Solve any of them right here — get one right and it leaves the list.
+            <div className="u-muted" style={{ fontSize: 13, marginBottom: 4 }}>Revision</div>
+            <h1 className="u-page-title" style={{ margin: 0 }}>Mistake notebook</h1>
+            <p className="u-page-sub" style={{ margin: '4px 0 0' }}>
+              {data ? `${total} ${total === 1 ? 'question' : 'questions'} to revisit` : 'Every question you got wrong, in one place'}
             </p>
           </div>
-          {!locked && (
-            <div style={{ display: 'flex', gap: 8, flexDirection: isMobile ? 'column' : 'row', width: isMobile ? '100%' : undefined }}>
-              {openCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => navigate(practiseUrl)}
-                  style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px 16px', borderRadius: 'var(--radius)', background: 'var(--primary-red)', border: 'none', color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer', minHeight: 40 }}
-                >
-                  <PlayCircle size={15} />
-                  Practise {openCount} {view === 'frequent' ? 'frequently missed' : ''} {openCount === 1 ? 'question' : 'questions'}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={reload}
-                disabled={loading}
-                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px 16px', borderRadius: 'var(--radius)', background: 'var(--bg-card)', border: '1px solid var(--border-default)', color: 'var(--text-secondary)', fontWeight: 600, fontSize: 13, cursor: 'pointer', minHeight: 40 }}
-              >
-                <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-                Refresh
-              </button>
-            </div>
+          {!locked && openCount > 0 && (
+            <button type="button" className="u-btn u-btn-primary" onClick={() => navigate(practiseUrl)} style={{ width: isMobile ? '100%' : undefined }}>
+              Practise {view === 'frequent' ? `missed ${minWrong}+` : 'all'} ({openCount})
+            </button>
           )}
-        </section>
+        </div>
+
+        <RevisionTabs active="mistakes" />
 
         {locked ? (
-          <div
-            data-testid="mistakes-locked"
-            style={{ padding: isMobile ? 24 : 40, borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-card)', border: '1px solid #F2B623', textAlign: 'center', boxShadow: 'var(--shadow-color-base)' }}
-          >
-            <Crown size={32} color="#F2B623" />
-            <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', margin: '12px 0 8px' }}>The mistake notebook is part of Pro</h2>
-            <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: '0 auto 20px', maxWidth: 440, lineHeight: 1.5 }}>
-              See every question you've got wrong, the ones you keep missing, and practise just those until they stick.
-            </p>
-            <Link to="/billing" style={{ display: 'inline-block', padding: '12px 24px', backgroundColor: 'var(--accent-primary)', color: '#fff', borderRadius: 'var(--radius)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
-              Upgrade to Pro
-            </Link>
+          <div data-testid="mistakes-locked" style={{ position: 'relative', minHeight: 420 }}>
+            <div aria-hidden="true" style={{ display: 'grid', gap: 14 }}>
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="u-card" style={{ padding: 18 }}>
+                  <div className="u-skel" style={{ height: 12, width: '30%', marginBottom: 12 }} />
+                  <div className="u-skel" style={{ height: 12, width: '100%', marginBottom: 8 }} />
+                  <div className="u-skel" style={{ height: 12, width: '70%' }} />
+                </div>
+              ))}
+            </div>
+            <div className="u-card" style={{ position: 'absolute', top: 40, left: '50%', transform: 'translateX(-50%)', width: 'min(480px, 92%)', padding: 24, boxShadow: '0 12px 32px rgba(16, 34, 44, 0.12)' }}>
+              <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
+                <span style={{ width: 52, height: 52, borderRadius: 14, background: '#FDF1D8', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Crown size={22} color="#B07A12" />
+                </span>
+                <div>
+                  <div style={{ fontSize: 20, fontWeight: 800 }}>Your mistakes are saved for you</div>
+                  <div className="u-muted" style={{ fontSize: 14 }}>Every wrong answer, grouped by subject and how often you miss it.</div>
+                </div>
+              </div>
+              <ul className="u-muted" style={{ margin: '0 0 16px', paddingLeft: 20, fontSize: 14, lineHeight: 1.8 }}>
+                <li>Filter by subject or "missed 2+ times"</li>
+                <li>Solve again right in the list</li>
+                <li>Practise them all as one test</li>
+              </ul>
+              <Link to="/billing" className="u-btn u-btn-primary u-btn-block">Unlock with Pro</Link>
+              <p className="u-muted" style={{ textAlign: 'center', fontSize: 13, margin: '10px 0 0' }}>Your mistakes stay saved either way.</p>
+            </div>
           </div>
         ) : (
           <>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
-              <button type="button" onClick={() => setView('all')} style={tabStyle(view === 'all')}>
-                All mistakes{data ? ` (${data.counts.open})` : ''}
+              <button type="button" className="u-chip" aria-pressed={view === 'all' && !lastTestOnly} onClick={() => { setView('all'); setLastTestOnly(false); }}>
+                All{data ? ` ${data.counts.open}` : ''}
               </button>
-              <button type="button" onClick={() => setView('frequent')} style={tabStyle(view === 'frequent')}>
-                Missed {minWrong}+ times{data ? ` (${data.counts.frequent})` : ''}
+              <button type="button" className="u-chip" aria-pressed={view === 'frequent'} onClick={() => setView('frequent')}>
+                Missed {minWrong}+{data ? ` · ${data.counts.frequent}` : ''}
               </button>
-              <select
-                aria-label="Filter by subject"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                style={{ height: 40, padding: '0 10px', borderRadius: 'var(--radius)', border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)', fontSize: 13, fontWeight: 600, marginLeft: isMobile ? 0 : 'auto', flex: isMobile ? '1 1 100%' : undefined }}
-              >
+              <button type="button" className="u-chip" aria-pressed={lastTestOnly} onClick={() => setLastTestOnly((v) => !v)}>
+                Recent
+              </button>
+              <select aria-label="Filter by subject" className="u-select" value={subject} onChange={(e) => setSubject(e.target.value)} style={{ width: "auto", minWidth: 150, minHeight: 36, height: 36, padding: "0 12px", fontSize: 13 }}>
                 <option value="">All subjects</option>
                 {(data?.subjects || []).map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
               </select>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-secondary)', cursor: 'pointer', minHeight: 40 }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-secondary)', cursor: 'pointer', minHeight: 36, marginLeft: isMobile ? 0 : 'auto' }}>
                 <input type="checkbox" checked={includeFixed} onChange={(e) => setIncludeFixed(e.target.checked)} />
                 Show fixed ones
               </label>
             </div>
 
             {error && (
-              <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 'var(--radius)', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: 13, marginBottom: 16 }}>
+              <div role="alert" className="u-error" style={{ marginBottom: 16 }}>
                 <AlertCircle size={16} /> {error}
               </div>
             )}
 
             {loading ? (
-              <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>Loading your mistakes…</div>
-            ) : items.length === 0 ? (
-              <div style={{ padding: isMobile ? 24 : 40, textAlign: 'center', borderRadius: 'var(--radius)', backgroundColor: 'var(--bg-card)', border: '1px dashed var(--border-default)' }}>
+              <div className="u-muted" style={{ padding: 40, textAlign: 'center' }}>Loading your mistakes…</div>
+            ) : shown.length === 0 ? (
+              <div className="u-empty">
                 <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 6px' }}>
                   {view === 'frequent' ? `No question missed ${minWrong}+ times` : 'No mistakes here'}
                 </h2>
-                <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>
+                <p className="u-muted" style={{ margin: 0 }}>
                   {subject ? 'Try another subject, or ' : ''}take a test or practise: questions you get wrong will appear here.
                 </p>
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {items.map((m) => (
-                  <article
-                    key={m.question_id}
-                    data-testid="mistake-item"
-                    style={{ padding: isMobile ? 14 : 18, borderRadius: 12, backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)', borderLeft: `3px solid ${m.fixed ? '#10B981' : 'var(--primary-red)'}`, boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}
-                  >
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
-                      <span style={{ ...pillStyle, color: '#fff', background: m.fixed ? '#10B981' : 'var(--primary-red)' }}>
-                        {m.fixed ? 'Fixed' : `Missed ${m.wrong_count}×`}
-                      </span>
-                      {(m.exam_name || m.source_year) && (
-                        <span style={{ ...pillStyle, color: '#7E22CE', background: '#F3E8FF', border: '1px solid #E9D5FF' }}>
-                          {[m.exam_name, m.source_year].filter(Boolean).join(' ')}
-                        </span>
-                      )}
-                      {m.subject && <span style={{ ...pillStyle, color: 'var(--text-secondary)', background: 'var(--bg-subtle)', border: '1px solid var(--border-default)' }}>{m.subject}</span>}
-                      <span style={{ ...pillStyle, ...(DIFFICULTY_STYLE[m.difficulty] || DIFFICULTY_STYLE.MEDIUM) }}>{m.difficulty}</span>
-                    </div>
-                    {solvingId !== m.question_id && (
-                      <p style={{ fontSize: 14.5, lineHeight: 1.5, color: 'var(--text-primary)', margin: '0 0 10px', whiteSpace: 'pre-line', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'break-word' }}>
-                        {m.question_text}
-                      </p>
-                    )}
-                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', fontSize: 12.5, color: 'var(--text-muted)' }}>
-                      <span>Wrong {m.wrong_count} of {m.answer_count} {m.answer_count === 1 ? 'attempt' : 'attempts'}</span>
-                      {m.last_wrong_at && <span>Last wrong {formatDate(m.last_wrong_at)}</span>}
-                      <button
-                        type="button"
-                        data-testid="mistake-solve-toggle"
-                        aria-expanded={solvingId === m.question_id}
-                        onClick={() => setSolvingId((cur) => (cur === m.question_id ? null : m.question_id))}
-                        style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 'var(--radius)', fontSize: 13, fontWeight: 700, cursor: 'pointer', minHeight: 36, border: '1px solid var(--primary-red)', background: solvingId === m.question_id ? 'var(--bg-card)' : 'var(--primary-red)', color: solvingId === m.question_id ? 'var(--primary-red)' : '#fff' }}
-                      >
-                        {solvingId === m.question_id ? <><ChevronUp size={14} /> Close</> : <><PenLine size={14} /> {m.fixed ? 'Solve again' : 'Solve now'}</>}
-                      </button>
-                    </div>
-                    {solvingId === m.question_id && (
-                      <MistakeSolver key={m.question_id} questionId={m.question_id} onAnswered={(o) => handleAnswered(m.question_id, o)} />
-                    )}
-                  </article>
-                ))}
-                {data && items.length < data.total && (
-                  <button
-                    type="button"
-                    onClick={loadMore}
-                    disabled={loadingMore}
-                    style={{ alignSelf: 'center', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 18px', borderRadius: 'var(--radius)', border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)', fontWeight: 600, fontSize: 13, cursor: 'pointer', minHeight: 40 }}
-                  >
-                    <RotateCcw size={14} /> {loadingMore ? 'Loading…' : `Show more (${data.total - items.length} left)`}
-                  </button>
-                )}
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0,5fr) minmax(0,7fr)', gap: 20, alignItems: 'start' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {shown.map((m) => {
+                    const sel = solvingId === m.question_id;
+                    return (
+                      <div key={m.question_id}>
+                        <article
+                          data-testid="mistake-item"
+                          style={{ padding: 14, borderRadius: 14, background: sel ? 'var(--primary-red-bg)' : 'var(--bg-card)', border: `1px solid ${sel ? 'var(--primary-red)' : 'var(--border-color)'}` }}
+                        >
+                          <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' }}>
+                            <span className="u-muted" style={{ fontSize: 12.5 }}>
+                              {[m.subject, m.source_year].filter(Boolean).join(' · ')}
+                              {m.last_wrong_at ? ` · last ${daysAgo(m.last_wrong_at)}` : ''}
+                            </span>
+                            <span className={`u-badge ${m.fixed ? 'ok' : 'amber'}`} style={{ marginLeft: 'auto' }}>
+                              {m.fixed ? 'Fixed' : `Missed ${m.wrong_count}×`}
+                            </span>
+                          </div>
+                          <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--text-primary)', margin: '0 0 10px', whiteSpace: 'pre-line', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'break-word' }}>
+                            {m.question_text}
+                          </p>
+                          <button
+                            type="button"
+                            data-testid="mistake-solve-toggle"
+                            aria-expanded={sel}
+                            className="u-link"
+                            onClick={() => setSolvingId((cur) => (cur === m.question_id && isMobile ? null : m.question_id))}
+                            style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontWeight: 700 }}
+                          >
+                            {sel && isMobile ? 'Close' : m.fixed ? 'Solve again' : 'Solve now'}
+                          </button>
+                        </article>
+                        {isMobile && sel && <div style={{ marginTop: 8 }}>{panel(m)}</div>}
+                      </div>
+                    );
+                  })}
+                  {data && items.length < data.total && (
+                    <button type="button" className="u-btn" onClick={loadMore} disabled={loadingMore} style={{ alignSelf: 'center' }}>
+                      <RotateCcw size={14} /> {loadingMore ? 'Loading…' : `Show more (${data.total - items.length} left)`}
+                    </button>
+                  )}
+                </div>
+                {!isMobile && (selected ? <div style={{ position: 'sticky', top: 16 }}>{panel(selected)}</div> : <div className="u-empty">Pick a question to solve it again.</div>)}
               </div>
             )}
           </>

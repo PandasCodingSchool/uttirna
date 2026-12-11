@@ -309,7 +309,7 @@ export function AuthModal({
                   borderRadius: 'var(--radius)',
                   background: '#ECFDF5',
                   border: '1px solid #A7F3D0',
-                  color: '#3A8B53',
+                  color: '#1E7A4C',
                   fontSize: 13.5,
                   fontWeight: 500,
                   marginBottom: 20,
@@ -351,7 +351,7 @@ export function AuthModal({
                         height: 52,
                         borderRadius: 'var(--radius)',
                         backgroundColor: 'var(--bg-subtle)',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #DCE5EA',
                         padding: '0 16px',
                         fontSize: 14.5,
                         fontWeight: 400,
@@ -399,7 +399,7 @@ export function AuthModal({
                       height: 52,
                       borderRadius: 'var(--radius)',
                       backgroundColor: 'var(--bg-subtle)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       padding: '0 16px',
                       fontSize: 14.5,
                       fontWeight: 400,
@@ -447,7 +447,7 @@ export function AuthModal({
                       height: 52,
                       borderRadius: 'var(--radius)',
                       backgroundColor: 'var(--bg-subtle)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       padding: '0 16px',
                       fontSize: 14.5,
                       fontWeight: 400,
@@ -498,7 +498,7 @@ export function AuthModal({
                       height: 52,
                       borderRadius: 'var(--radius)',
                       backgroundColor: 'var(--bg-subtle)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       padding: '0 44px 0 16px',
                       fontSize: 14.5,
                       fontWeight: 400,
@@ -614,7 +614,7 @@ export function AuthModal({
             </form>
 
             <div style={{ margin: '20px 0', textAlign: 'center', position: 'relative' }}>
-              <div style={{ borderTop: '1px solid #E2E8F0' }} />
+              <div style={{ borderTop: '1px solid #DCE5EA' }} />
               <span
                 style={{
                   position: 'absolute',
@@ -642,7 +642,7 @@ export function AuthModal({
                 height: 52,
                 borderRadius: 'var(--radius)',
                 backgroundColor: 'var(--bg-card)',
-                border: '1px solid #E2E8F0',
+                border: '1px solid #DCE5EA',
                 color: 'var(--deep-navy)',
                 fontSize: 14.5,
                 fontWeight: 600,

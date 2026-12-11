@@ -849,7 +849,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
     });
 
     return (
-      <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Inter, sans-serif', paddingBottom: 60 }}>
+      <div style={{ maxWidth: 1320, margin: '0 auto', fontFamily: 'Manrope, Mukta, sans-serif', paddingBottom: 60 }}>
         {/* Toast Notification */}
         {toastMessage && (
           <div
@@ -862,7 +862,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
               borderRadius: 'var(--radius)',
               fontSize: 13.5,
               fontWeight: 600,
-              backgroundColor: toastMessage.type === 'success' ? '#15803D' : toastMessage.type === 'error' ? '#DC2626' : '#F2B623',
+              backgroundColor: toastMessage.type === 'success' ? '#15803D' : toastMessage.type === 'error' ? '#DC2626' : '#F2B84B',
               color: '#FFFFFF',
               boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.2)',
               display: 'flex',
@@ -952,7 +952,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
           style={{
             backgroundColor: 'var(--bg-card)',
             borderRadius: 'var(--radius)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             padding: isMobile ? '14px' : '16px 20px',
             marginBottom: isMobile ? 16 : 24,
             display: 'flex',
@@ -1065,7 +1065,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
         </div>
 
         {/* Exams Table */}
-        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)' }}>
+        <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid #DCE5EA', overflow: 'hidden', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)' }}>
           {loadingExams ? (
             <div style={{ padding: 60, textAlign: 'center' }}>
               <Spinner size={32} label="Loading examination repositories…" />
@@ -1079,7 +1079,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
-                <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid #E2E8F0' }}>
+                <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid #DCE5EA' }}>
                   <th style={{ padding: '12px 20px', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>EXAM TITLE</th>
                   <th style={{ padding: '12px 16px', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>STAGE / YEAR</th>
                   <th style={{ padding: '12px 16px', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>EXTRACTED QS</th>
@@ -1096,7 +1096,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                     <tr
                       key={exam.id}
                       style={{
-                        borderBottom: '1px solid #E2E8F0',
+                        borderBottom: '1px solid #DCE5EA',
                         transition: 'background-color 150ms ease-out',
                         opacity: isExtracting ? 0.45 : 1,
                         backgroundColor: isExtracting ? 'var(--bg-subtle)' : 'var(--bg-card)',
@@ -1164,7 +1164,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                               border: `1px solid ${isPublished ? '#86EFAC' : '#FDE68A'}`,
                             }}
                           >
-                            <span style={{ width: 6, height: 6, borderRadius: 'var(--radius)', backgroundColor: isPublished ? 'var(--status-success)' : '#F2B623' }} />
+                            <span style={{ width: 6, height: 6, borderRadius: 'var(--radius)', backgroundColor: isPublished ? 'var(--status-success)' : '#F2B84B' }} />
                             {isPublished ? 'Published (Live)' : 'Pending QA Review'}
                           </span>
                         )}
@@ -1235,8 +1235,8 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
   if (selectedExam) {
     if (isSelectedExtracting) {
       return (
-        <div style={{ maxWidth: 1440, margin: '0 auto', fontFamily: 'Inter, sans-serif', padding: '40px 20px' }}>
-          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid #E2E8F0', padding: 48, textAlign: 'center', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)' }}>
+        <div style={{ maxWidth: 1440, margin: '0 auto', fontFamily: 'Manrope, Mukta, sans-serif', padding: '40px 20px' }}>
+          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid #DCE5EA', padding: 48, textAlign: 'center', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)' }}>
             <Loader2 size={40} className="animate-spin" style={{ margin: '0 auto 16px auto', color: 'var(--primary-red)' }} />
             <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--deep-navy)', margin: '0 0 8px 0' }}>
               Paper Currently in Extraction Phase
@@ -1265,7 +1265,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
   }
 
   return (
-    <div style={{ maxWidth: 1440, margin: '0 auto', fontFamily: 'Inter, sans-serif', paddingBottom: 60 }}>
+    <div style={{ maxWidth: 1440, margin: '0 auto', fontFamily: 'Manrope, Mukta, sans-serif', paddingBottom: 60 }}>
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -1278,7 +1278,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
             borderRadius: 'var(--radius)',
             fontSize: 13.5,
             fontWeight: 600,
-            backgroundColor: toastMessage.type === 'success' ? '#15803D' : toastMessage.type === 'error' ? '#DC2626' : '#F2B623',
+            backgroundColor: toastMessage.type === 'success' ? '#15803D' : toastMessage.type === 'error' ? '#DC2626' : '#F2B84B',
             color: '#FFFFFF',
             boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.2)',
             display: 'flex',
@@ -1296,7 +1296,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
         style={{
           backgroundColor: 'var(--bg-card)',
           borderRadius: 'var(--radius)',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #DCE5EA',
           padding: '20px 24px',
           marginBottom: 20,
           boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
@@ -1463,7 +1463,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  backgroundColor: '#F2B623',
+                  backgroundColor: '#F2B84B',
                   color: '#FFFFFF',
                   border: 'none',
                   display: 'inline-flex',
@@ -1486,7 +1486,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  backgroundColor: '#3A8B53',
+                  backgroundColor: '#1E7A4C',
                   color: '#FFFFFF',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1621,7 +1621,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
         {publishStatus.publish_status === 'PUBLISH_FAILED' && publishStatus.can_retry && (
           <div style={{ marginTop: 14, padding: '12px 16px', borderRadius: 'var(--radius)', backgroundColor: '#FFFBEB', border: '1px solid #FCD34D', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <AlertTriangle size={20} color="#F2B623" />
+              <AlertTriangle size={20} color="#F2B84B" />
               <div>
                 <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--status-warning)' }}>
                   Publishing Task Interrupted (Fixable via Retry)
@@ -1659,7 +1659,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                 style={{
                   padding: '7px 14px',
                   borderRadius: 'var(--radius)',
-                  backgroundColor: '#F2B623',
+                  backgroundColor: '#F2B84B',
                   color: '#FFFFFF',
                   border: 'none',
                   fontSize: 12.5,
@@ -1722,7 +1722,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
         )}
 
         {/* Verification Progress Bar & Metrics */}
-        <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #E2E8F0' }}>
+        <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #DCE5EA' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 8 }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--deep-navy)' }}>
               Verification Progress: {reviewMetrics.reviewed} / {reviewMetrics.total} Verified ({reviewMetrics.total > 0 ? Math.round((reviewMetrics.reviewed / reviewMetrics.total) * 100) : 0}%)
@@ -1786,7 +1786,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
           style={{
             backgroundColor: 'var(--bg-card)',
             borderRadius: 'var(--radius)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             display: 'flex',
             flexDirection: 'column',
             height: 'calc(100vh - 270px)',
@@ -1811,9 +1811,9 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
           ) : (
             <>
           {/* Navigator Header */}
-          <div style={{ padding: '14px 16px', borderBottom: '1px solid #E2E8F0', backgroundColor: 'var(--bg-subtle)' }}>
+          <div style={{ padding: '14px 16px', borderBottom: '1px solid #DCE5EA', backgroundColor: 'var(--bg-subtle)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <h3 style={{ fontSize: 13, fontWeight: 700, color: '#1E293B', margin: 0, textTransform: 'uppercase', letterSpacing: 0.5 }}>Question Navigator</h3>
+              <h3 style={{ fontSize: 13, fontWeight: 700, color: '#1B2D3A', margin: 0, textTransform: 'uppercase', letterSpacing: 0.5 }}>Question Navigator</h3>
               <button
                 onClick={() => setIsNavigatorCollapsed(true)}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
@@ -1907,10 +1907,10 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                       cursor: 'pointer',
                       border: isCorrupted
                         ? (isSelected ? '1px solid #FCA5A5' : '1px solid #FECACA')
-                        : (isSelected ? '1px solid #BFDBFE' : '1px solid #E2E8F0'),
+                        : (isSelected ? '1px solid #BFDBFE' : '1px solid #DCE5EA'),
                       borderLeft: isCorrupted
                         ? '4px solid #DC2626'
-                        : (isSelected ? '3px solid #E31B23' : '1px solid #E2E8F0'),
+                        : (isSelected ? '3px solid #1F7F77' : '1px solid #DCE5EA'),
                       backgroundColor: isCorrupted
                         ? (isSelected ? '#FEF2F2' : '#FFFBFB')
                         : (isSelected ? 'var(--bg-subtle)' : 'var(--bg-card)'),
@@ -1978,7 +1978,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
           <div
             style={{
               padding: '10px 12px',
-              borderTop: '1px solid #E2E8F0',
+              borderTop: '1px solid #DCE5EA',
               backgroundColor: 'var(--bg-subtle)',
               display: 'flex',
               flexDirection: 'column',
@@ -2067,7 +2067,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                             height: 22,
                             padding: '0 3px',
                             borderRadius: 'var(--radius)',
-                            border: isCur ? '1px solid #E31B23' : '1px solid #E2E8F0',
+                            border: isCur ? '1px solid #1F7F77' : '1px solid #DCE5EA',
                             backgroundColor: isCur ? 'var(--primary-red)' : 'var(--bg-card)',
                             color: isCur ? 'var(--bg-card)' : 'var(--text-secondary)',
                             fontSize: 11,
@@ -2132,7 +2132,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
           style={{
             backgroundColor: 'var(--bg-card)',
             borderRadius: 'var(--radius)',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #DCE5EA',
             display: 'flex',
             flexDirection: 'column',
             height: 'calc(100vh - 270px)',
@@ -2153,7 +2153,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                   justifyContent: 'space-between',
                   gap: 12,
                   paddingBottom: 18,
-                  borderBottom: '1px solid #E2E8F0',
+                  borderBottom: '1px solid #DCE5EA',
                   marginBottom: 22,
                 }}
               >
@@ -2210,7 +2210,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                       borderRadius: 'var(--radius)',
                       fontSize: 13,
                       fontWeight: 600,
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #DCE5EA',
                       backgroundColor: 'var(--bg-card)',
                       color: 'var(--text-muted)',
                       cursor: isEditingQuestion ? 'not-allowed' : 'pointer',
@@ -2345,7 +2345,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   paddingTop: 18,
-                  borderTop: '1px solid #E2E8F0',
+                  borderTop: '1px solid #DCE5EA',
                   gap: 12,
                 }}
               >
@@ -2428,10 +2428,10 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
               width: '100%',
               padding: 24,
               boxShadow: '0 20px 40px rgba(15, 23, 42, 0.2)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#F2B623', marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#F2B84B', marginBottom: 12 }}>
               <AlertTriangle size={24} />
               <h3 style={{ fontSize: 17, fontWeight: 700, margin: 0, color: 'var(--deep-navy)' }}>
                 Unsaved Question Modifications
@@ -2505,7 +2505,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
               width: '100%',
               padding: 24,
               boxShadow: '0 20px 40px rgba(15, 23, 42, 0.2)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#DC2626', marginBottom: 12 }}>
@@ -2611,7 +2611,7 @@ export function QuestionReviewView({ initialExam, onNavigate }: QuestionReviewVi
               width: '100%',
               padding: 24,
               boxShadow: '0 20px 40px rgba(15, 23, 42, 0.2)',
-              border: '1px solid #E2E8F0',
+              border: '1px solid #DCE5EA',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--status-success)', marginBottom: 12 }}>

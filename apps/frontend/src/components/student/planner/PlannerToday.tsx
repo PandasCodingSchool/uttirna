@@ -1,15 +1,39 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check as CheckIcon, Pause, Play, Plus, Square, Trash2, X } from 'lucide-react';
 import { completeStudyTask, deleteStudyTask } from '../../../services/studyPlannerService';
-import { PlannerTask, fetchTasksBetween, logFocus, reopenTask, skipTask } from '../../../services/plannerService';
-import { Notice, SubjectTag, addDays, card, fmt, h2, mondayOf, smallBtn, todayKey } from './plannerUi';
+import {
+  type PlannerTask, type PlanOverview, type TrackerData,
+  catchUp, fetchOverview, fetchTasksBetween, fetchTracker, logFocus, reopenTask, skipTask,
+} from '../../../services/plannerService';
+import { Notice, addDays, fmt, mondayOf, todayKey } from './plannerUi';
 
 const FOCUS_SECONDS = 25 * 60;
 
 interface Timer { task: PlannerTask; left: number; elapsed: number; running: boolean; last: number }
 
-/** "Aaj": the week strip, the selected day's tasks and the 25-minute focus timer. */
+const minutesText = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
+const mmss = (s: number) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, s)) % 60).padStart(2, '0')}`;
+
+function Ring({ left }: { left: number }) {
+  const r = 66;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="pl-ring">
+      <svg viewBox="0 0 150 150" aria-hidden="true">
+        <circle cx="75" cy="75" r={r} fill="none" stroke="#EEF3F5" strokeWidth="10" />
+        <circle cx="75" cy="75" r={r} fill="none" stroke="#1F7F77" strokeWidth="10" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (Math.max(0, left) / FOCUS_SECONDS)} transform="rotate(-90 75 75)" />
+      </svg>
+      <div>
+        <strong>{mmss(left)}</strong>
+        <small>of 25 min</small>
+      </div>
+    </div>
+  );
+}
+
+/** Today: the week strip, the selected day's tasks, catching up on missed topics and the 25-minute focus timer. */
 export function PlannerToday({ version, onChanged, onAddTask, focusDate }: {
   version: number;
   onChanged: () => void;
@@ -18,11 +42,16 @@ export function PlannerToday({ version, onChanged, onAddTask, focusDate }: {
   focusDate?: string | null;
 }) {
   const navigate = useNavigate();
-  const [selected, setSelected] = useState(focusDate || todayKey());
+  const today = todayKey();
+  const [selected, setSelected] = useState(focusDate || today);
   useEffect(() => { if (focusDate) setSelected(focusDate); }, [focusDate]);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
+  const [overdue, setOverdue] = useState<PlannerTask[]>([]);
+  const [overview, setOverview] = useState<PlanOverview | null>(null);
+  const [tracker, setTracker] = useState<TrackerData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [catching, setCatching] = useState<'now' | 'spread' | null>(null);
   const [timer, setTimer] = useState<Timer | null>(null);
   const timerRef = useRef<Timer | null>(null);
   timerRef.current = timer;
@@ -39,6 +68,15 @@ export function PlannerToday({ version, onChanged, onAddTask, focusDate }: {
   }, [week]);
 
   useEffect(() => { load(); }, [load, version]);
+
+  // The catch-up banner and "This week" card are extras: the day's tasks show without them
+  useEffect(() => {
+    fetchOverview().then(setOverview).catch(() => {});
+    fetchTracker('week', today).then(setTracker).catch(() => {});
+    fetchTasksBetween(addDays(today, -21), addDays(today, -1))
+      .then((list) => setOverdue(list.filter((t) => t.planned && !t.done && !t.block)))
+      .catch(() => {});
+  }, [version, today]);
 
   // Tick the focus timer once a second while it runs
   useEffect(() => {
@@ -92,6 +130,14 @@ export function PlannerToday({ version, onChanged, onAddTask, focusDate }: {
     setTimer({ task: t, left: FOCUS_SECONDS, elapsed: 0, running: true, last: Date.now() });
   };
 
+  const pauseOrResume = () => setTimer((t) => {
+    if (!t) return t;
+    if (t.left <= 0) return { ...t, left: FOCUS_SECONDS, running: true, last: Date.now() };
+    if (!t.running) return { ...t, running: true, last: Date.now() };
+    const dt = (Date.now() - t.last) / 1000;
+    return { ...t, running: false, elapsed: t.elapsed + dt, left: t.left - dt };
+  });
+
   const stopTimer = async (markDone: boolean) => {
     const t = timerRef.current;
     setTimer(null);
@@ -107,99 +153,166 @@ export function PlannerToday({ version, onChanged, onAddTask, focusDate }: {
     navigate(`/practice-exam?${q.toString()}`);
   };
 
+  const confirmCatchUp = async () => {
+    const choice = catching;
+    setCatching(null);
+    if (choice === 'now') await startTimer(overdue[0]);
+    else await run(async () => {
+      const r = await catchUp();
+      setMsg(`Moved ${r.moved} missed topic${r.moved === 1 ? '' : 's'} into the next few days.`);
+    });
+  };
+
   const dayTasks = tasks.filter((t) => t.date === selected);
-  const today = todayKey();
-  const mmss = (s: number) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.round(Math.max(0, s)) % 60).padStart(2, '0')}`;
+  const planned = dayTasks.reduce((s, t) => s + t.minutes, 0);
+  const firstOpen = dayTasks.find((t) => !t.done);
+  const nextMock = overview?.day_list.find((d) => d.date >= today && d.subjects.includes('Mock Test'));
+  const missed = overview?.missed ?? 0;
+
+  const dayNote = (d: string) => {
+    const list = tasks.filter((t) => t.date === d);
+    if (!list.length) return { text: '', missed: false };
+    const open = list.filter((t) => !t.done);
+    if (!open.length) return { text: 'Done', missed: false };
+    if (d < today) return { text: `${open.length} missed`, missed: true };
+    if (d === today) return { text: 'Today', missed: false };
+    if (list.some((t) => t.subject === 'Mock Test')) return { text: 'Mock', missed: false };
+    return { text: minutesText(list.reduce((s, t) => s + t.minutes, 0)), missed: false };
+  };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" style={smallBtn} onClick={() => setSelected(addDays(selected, -7))} aria-label="Previous week">← Prev</button>
-        <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)', minWidth: 120, textAlign: 'center' }}>
-          {fmt(week, { month: 'short', day: 'numeric' })} – {fmt(addDays(week, 6), { month: 'short', day: 'numeric' })}
-        </span>
-        <button type="button" style={smallBtn} onClick={() => setSelected(today)}>Today</button>
-        <button type="button" style={smallBtn} onClick={() => setSelected(addDays(selected, 7))} aria-label="Next week">Next →</button>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6 }}>
-        {days.map((d) => {
-          const list = tasks.filter((t) => t.date === d);
-          const done = list.filter((t) => t.done).length;
-          const sel = d === selected;
-          return (
-            <button key={d} type="button" onClick={() => setSelected(d)} aria-pressed={sel}
-              style={{
-                padding: '8px 2px', borderRadius: 'var(--radius)', cursor: 'pointer', textAlign: 'center',
-                border: `1px solid ${sel ? 'var(--accent-primary)' : d === today ? 'var(--accent-border)' : 'var(--border-default)'}`,
-                backgroundColor: sel ? 'var(--accent-bg)' : 'var(--bg-card)', color: 'var(--text-primary)', minWidth: 0,
-              }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>{fmt(d, { weekday: 'short' })}</div>
-              <div style={{ fontSize: 17, fontWeight: 800 }}>{fmt(d, { day: 'numeric' })}</div>
-              <div style={{ fontSize: 10.5, color: done && done === list.length ? '#047857' : 'var(--text-muted)', minHeight: 14 }}>{list.length ? `${done}/${list.length}` : ''}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      {timer && (
-        <div style={{ ...card, padding: 14, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', borderColor: 'var(--accent-border)', position: 'sticky', top: 70, zIndex: 5 }}>
-          <div style={{ flex: 1, minWidth: 160 }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Focus session</div>
-            <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>{timer.task.title}</div>
-          </div>
-          <div style={{ fontSize: 28, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: 'var(--accent-primary)' }} aria-live="polite">{mmss(timer.left)}</div>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button type="button" style={smallBtn} onClick={() => setTimer((t) => t && (t.left <= 0
-              ? { ...t, left: FOCUS_SECONDS, running: true, last: Date.now() }
-              : t.running ? { ...t, running: false, elapsed: t.elapsed + (Date.now() - t.last) / 1000, left: t.left - (Date.now() - t.last) / 1000 } : { ...t, running: true, last: Date.now() }))}>
-              {timer.running ? <><Pause size={12} /> Pause</> : <><Play size={12} /> {timer.left > 0 ? 'Resume' : 'Restart'}</>}
-            </button>
-            <button type="button" style={smallBtn} onClick={() => stopTimer(true)}><CheckIcon size={12} /> Mark done</button>
-            <button type="button" style={smallBtn} onClick={() => stopTimer(false)}><Square size={12} /> Stop</button>
-          </div>
+    <div className="pl-grid">
+      <div className="pl-col">
+        <div className="pl-weeknav">
+          <button type="button" className="u-btn pl-small" onClick={() => setSelected(addDays(selected, -7))} aria-label="Previous week">←</button>
+          <strong>{fmt(week, { month: 'short', day: 'numeric' })} – {fmt(addDays(week, 6), { month: 'short', day: 'numeric' })}</strong>
+          <button type="button" className="u-btn pl-small" onClick={() => setSelected(addDays(selected, 7))} aria-label="Next week">→</button>
+          {selected !== today && <button type="button" className="u-link" onClick={() => setSelected(today)}>Back to today</button>}
         </div>
-      )}
 
-      <section style={card}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-          <h2 style={{ ...h2, margin: 0 }}>{fmt(selected, { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
-          <button type="button" style={smallBtn} onClick={onAddTask}><Plus size={12} /> Add task</button>
-        </div>
-        {msg && <div style={{ marginBottom: 10 }}><Notice kind="ok">{msg}</Notice></div>}
-        {error && <div style={{ marginBottom: 10 }}><Notice kind="error">{error}</Notice></div>}
-        {!dayTasks.length && <p style={{ fontSize: 13.5, color: 'var(--text-muted)', margin: 0 }}>No tasks for this day yet. Generate a plan in the Plan tab, or add a task.</p>}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {dayTasks.map((t) => (
-            <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 'var(--radius)', border: '1px solid var(--border-default)', backgroundColor: t.done ? 'var(--bg-subtle)' : 'var(--bg-card)', flexWrap: 'wrap' }}>
-              <button type="button" aria-pressed={t.done} aria-label={t.done ? `Mark "${t.title}" not done` : `Mark "${t.title}" done`} onClick={() => toggle(t)}
-                style={{ width: 24, height: 24, borderRadius: 6, flexShrink: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  border: `2px solid ${t.done ? '#16A34A' : 'var(--border-default)'}`, backgroundColor: t.done ? '#16A34A' : 'transparent', color: '#fff' }}>
-                {t.done && <CheckIcon size={14} />}
+        <div className="pl-week">
+          {days.map((d) => {
+            const note = dayNote(d);
+            return (
+              <button key={d} type="button" className={`pl-daytile${d === today ? ' today' : ''}`} aria-pressed={d === selected} onClick={() => setSelected(d)}>
+                <small>{fmt(d, { weekday: 'short' })}</small>
+                <strong>{fmt(d, { day: 'numeric' })}</strong>
+                <em className={note.missed ? 'missed' : ''}>{note.text}</em>
               </button>
-              <div style={{ flex: 1, minWidth: 160 }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? 0.7 : 1 }}>{t.title}</div>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4, flexWrap: 'wrap', fontSize: 12, color: 'var(--text-muted)' }}>
-                  <SubjectTag subject={t.subject} />
-                  <span>{t.minutes} min</span>
-                  {t.planned && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent-primary)' }}>Plan</span>}
-                </div>
+            );
+          })}
+        </div>
+
+        {missed > 0 && overdue.length > 0 && (
+          <div className="pl-banner">
+            <span>
+              <b>{missed} topic{missed === 1 ? '' : 's'} slipped.</b> {overdue[0].title}
+              {missed > 1 ? ` and ${missed - 1} more` : ''}.
+            </span>
+            <button type="button" className="u-btn u-btn-amber pl-small" onClick={() => setCatching('now')}>Catch up</button>
+          </div>
+        )}
+
+        {msg && <Notice kind="ok">{msg}</Notice>}
+        {error && <Notice kind="error">{error}</Notice>}
+
+        <section className="u-card">
+          <div className="pl-head" style={{ marginBottom: 8 }}>
+            <h2 className="pl-h">{fmt(selected, { weekday: 'long', day: 'numeric', month: 'short' })}</h2>
+            <div className="pl-actions" style={{ alignItems: 'center' }}>
+              {planned > 0 && <span className="u-muted">{minutesText(planned)} planned</span>}
+              <button type="button" className="u-btn pl-small" onClick={onAddTask}><Plus size={14} /> Add task</button>
+            </div>
+          </div>
+          {!dayTasks.length && <p className="u-muted">No tasks for this day yet. Create a plan in My plan, or add a task.</p>}
+          {dayTasks.map((t) => (
+            <div key={t.id} className={`pl-task${t.done ? ' done' : ''}`}>
+              <button type="button" className="pl-tick" aria-pressed={t.done} aria-label={t.done ? `Mark "${t.title}" not done` : `Mark "${t.title}" done`} onClick={() => toggle(t)}>
+                {t.done && <CheckIcon size={15} />}
+              </button>
+              <div className="pl-taskbody">
+                <small>{[t.subject || 'Task', minutesText(t.minutes)].join(' · ')}</small>
+                <strong>{t.title}</strong>
               </div>
               {!t.done && (
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {t.practice && <button type="button" style={smallBtn} onClick={() => practice(t)} title="Practise PYQs on this topic">Practice</button>}
-                  <button type="button" style={smallBtn} onClick={() => startTimer(t)} title="Start a 25 min focus timer">Start</button>
-                  <button type="button" style={smallBtn} onClick={() => run(() => skipTask(t.id), 'Moved to the next day.')} title="Move to next day">Skip →</button>
+                <div className="pl-actions" style={{ alignItems: 'center' }}>
+                  {t.practice && (
+                    <button type="button" className={`u-btn pl-small${t === firstOpen ? ' u-btn-primary' : ''}`} onClick={() => practice(t)}>Practise</button>
+                  )}
+                  <button type="button" className="u-btn pl-small" onClick={() => startTimer(t)} title="Start a 25 min focus timer">
+                    <Play size={12} /> Focus
+                  </button>
+                  <button type="button" className="pl-textbtn" onClick={() => run(() => skipTask(t.id), 'Moved to the next day.')}>Skip to next day</button>
                 </div>
               )}
-              <button type="button" aria-label={`Delete "${t.title}"`} onClick={() => window.confirm('Remove this task?') && run(() => deleteStudyTask(String(t.id)))}
-                style={{ ...smallBtn, border: 'none', padding: 4, color: 'var(--text-muted)' }}>
-                {t.planned ? <X size={15} /> : <Trash2 size={15} />}
+              <button type="button" className="pl-textbtn" aria-label={`Delete "${t.title}"`} onClick={() => window.confirm('Remove this task?') && run(() => deleteStudyTask(String(t.id)))}>
+                {t.planned ? <X size={16} /> : <Trash2 size={16} />}
               </button>
             </div>
           ))}
+        </section>
+      </div>
+
+      <div className="pl-col">
+        <section className="u-card pl-timer">
+          <h2 className="pl-h">Focus timer</h2>
+          <Ring left={timer ? timer.left : FOCUS_SECONDS} />
+          {timer ? (
+            <>
+              <p aria-live="polite">{timer.task.title}</p>
+              <div className="pl-actions">
+                <button type="button" className="u-btn u-btn-primary pl-small" onClick={pauseOrResume}>
+                  {timer.running ? <><Pause size={13} /> Pause</> : <><Play size={13} /> {timer.left > 0 ? 'Resume' : 'Restart'}</>}
+                </button>
+                {timer.task.practice && <button type="button" className="u-btn pl-small" onClick={() => practice(timer.task)}>Open practice</button>}
+                <button type="button" className="u-btn pl-small" onClick={() => stopTimer(true)}><CheckIcon size={13} /> Mark done</button>
+                <button type="button" className="u-btn pl-small" onClick={() => stopTimer(false)}><Square size={12} /> Stop</button>
+              </div>
+            </>
+          ) : firstOpen ? (
+            <>
+              <p>{firstOpen.title}</p>
+              <button type="button" className="u-btn u-btn-primary" onClick={() => startTimer(firstOpen)}><Play size={14} /> Start focus</button>
+            </>
+          ) : (
+            <p>Pick a task and press Focus to start a 25 minute session.</p>
+          )}
+        </section>
+
+        {tracker && (
+          <section className="u-card">
+            <h2 className="pl-h">This week</h2>
+            <dl className="pl-facts">
+              <div><dt>Studied</dt><dd>{tracker.hours} h</dd></div>
+              <div><dt>Tasks done</dt><dd>{tracker.done} of {tracker.total}</dd></div>
+              <div><dt>Streak</dt><dd>{tracker.streak} day{tracker.streak === 1 ? '' : 's'}</dd></div>
+              {nextMock && <div><dt>Next mock</dt><dd>{fmt(nextMock.date, { weekday: 'short', day: 'numeric', month: 'short' })}</dd></div>}
+            </dl>
+          </section>
+        )}
+      </div>
+
+      {catching && overdue.length > 0 && (
+        <div className="pl-overlay" role="dialog" aria-modal="true" aria-labelledby="pl-catch"
+          onClick={(e) => e.target === e.currentTarget && setCatching(null)} onKeyDown={(e) => e.key === 'Escape' && setCatching(null)}>
+          <div className="u-card pl-dialog">
+            <h2 className="pl-h" id="pl-catch">Catch up on missed topics</h2>
+            {([
+              ['now', 'Start the oldest one now', `${overdue[0].title} · a 25 minute focus session`],
+              ['spread', 'Spread over the next few days', `Moves ${missed} missed topic${missed === 1 ? '' : 's'} into your coming days`],
+            ] as const).map(([key, title, text]) => (
+              <label key={key} className={`pl-option${catching === key ? ' on' : ''}`}>
+                <input type="radio" name="catch" checked={catching === key} onChange={() => setCatching(key)} autoFocus={key === 'now'} />
+                <span><strong>{title}</strong><small>{text}</small></span>
+              </label>
+            ))}
+            <div className="pl-actions">
+              <button type="button" className="u-btn" onClick={() => setCatching(null)}>Cancel</button>
+              <button type="button" className="u-btn u-btn-primary" onClick={confirmCatchUp}>Catch up now</button>
+            </div>
+          </div>
         </div>
-      </section>
+      )}
     </div>
   );
 }

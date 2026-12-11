@@ -95,7 +95,7 @@ export function ReviewTaskDetailView({ questionId, onBack, onDecided }: ReviewTa
         borderRadius: 'var(--radius)',
         padding: 32,
         boxShadow: '0 12px 36px -10px rgba(15, 29, 56, 0.08)',
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'Manrope, Mukta, sans-serif',
       }}
     >
       <button
@@ -140,7 +140,7 @@ export function ReviewTaskDetailView({ questionId, onBack, onDecided }: ReviewTa
                   fontWeight: 700,
                   padding: '4px 10px',
                   borderRadius: 'var(--radius)',
-                  color: '#F47B35',
+                  color: '#F2B84B',
                   background: 'rgba(249, 115, 22, 0.12)',
                   border: '1px solid rgba(249, 115, 22, 0.25)',
                   display: 'inline-flex',
@@ -193,7 +193,7 @@ export function ReviewTaskDetailView({ questionId, onBack, onDecided }: ReviewTa
                     gap: 12,
                     padding: '12px 16px',
                     borderRadius: 'var(--radius)',
-                    border: `1px solid ${isSelected ? '#3A8B53' : 'var(--border-color)'}`,
+                    border: `1px solid ${isSelected ? '#1E7A4C' : 'var(--border-color)'}`,
                     background: isSelected ? 'rgba(16, 185, 129, 0.08)' : 'var(--bg-body)',
                     cursor: 'pointer',
                     fontSize: 14,
@@ -207,7 +207,7 @@ export function ReviewTaskDetailView({ questionId, onBack, onDecided }: ReviewTa
                   />
                   <span style={{ fontWeight: 700, color: 'var(--text-main)', minWidth: 20 }}>{opt.option_label}.</span>
                   <span style={{ color: 'var(--text-main)', flex: 1 }}>{optionText(opt)}</span>
-                  {isSelected && <CheckCircle2 size={16} color="#3A8B53" />}
+                  {isSelected && <CheckCircle2 size={16} color="#1E7A4C" />}
                 </label>
               );
             })}
@@ -230,7 +230,7 @@ export function ReviewTaskDetailView({ questionId, onBack, onDecided }: ReviewTa
                 border: '1px solid var(--border-color)',
                 background: 'var(--bg-body)',
                 color: 'var(--text-main)',
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: 'Manrope, Mukta, sans-serif',
                 resize: 'vertical',
                 boxSizing: 'border-box',
               }}
@@ -271,7 +271,7 @@ export function ReviewTaskDetailView({ questionId, onBack, onDecided }: ReviewTa
                   border: '1px solid var(--border-color)',
                   background: 'var(--bg-body)',
                   color: 'var(--text-main)',
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: 'Manrope, Mukta, sans-serif',
                   boxSizing: 'border-box',
                 }}
               />
@@ -287,9 +287,9 @@ export function ReviewTaskDetailView({ questionId, onBack, onDecided }: ReviewTa
                 fontSize: 13.5,
                 fontWeight: 700,
                 borderRadius: 'var(--radius)',
-                border: '1px solid #3A8B53',
+                border: '1px solid #1E7A4C',
                 background: 'rgba(16, 185, 129, 0.12)',
-                color: '#3A8B53',
+                color: '#1E7A4C',
                 cursor: submitting ? 'not-allowed' : 'pointer',
                 opacity: submitting ? 0.6 : 1,
                 display: 'flex',

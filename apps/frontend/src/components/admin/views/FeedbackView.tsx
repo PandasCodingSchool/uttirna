@@ -23,7 +23,7 @@ const CATEGORY_CHIP: Record<string, [string, string]> = {
   BUG: ['#b91c1c', '#fee2e2'],
   CONTENT: ['#92400e', '#fef3c7'],
   IDEA: ['#1d4ed8', '#dbeafe'],
-  OTHER: ['#334155', '#f1f5f9'],
+  OTHER: ['#3E5260', '#EEF3F5'],
 };
 
 interface FeedbackViewProps {
@@ -204,7 +204,7 @@ export function FeedbackView({ onChanged }: FeedbackViewProps) {
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span style={chip(chipColor, chipBg)}>{categoryLabel(item.category)}</span>
                     {item.status !== 'OPEN' && (
-                      <span style={chip(item.status === 'RESOLVED' ? '#15803d' : '#475569', item.status === 'RESOLVED' ? '#dcfce7' : '#e2e8f0')}>
+                      <span style={chip(item.status === 'RESOLVED' ? '#15803d' : '#475569', item.status === 'RESOLVED' ? '#dcfce7' : '#DCE5EA')}>
                         {item.status === 'RESOLVED' ? 'Resolved' : 'Dismissed'}
                       </span>
                     )}
