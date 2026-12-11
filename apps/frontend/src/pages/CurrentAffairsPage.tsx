@@ -1,135 +1,144 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { StudentLayout } from '../components/student/StudentLayout';
-import { ChevronRight, Globe } from 'lucide-react';
 import { Spinner } from '../components/common/Spinner';
+import { useBreakpoint } from '../hooks/useBreakpoint';
+
+type Affair = { id: number | string; title: string; topic?: string; subtopic?: string; date?: string; published_at?: string; created_at?: string; content?: string };
+
+const dateOf = (a: Affair) => new Date(a.published_at || a.created_at || a.date || '');
+const fmt = (d: Date) => (Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
+const readMin = (text?: string) => Math.max(1, Math.round((text || '').split(/\s+/).length / 200));
+
+export function UpdatesTabs({ active }: { active: 'affairs' | 'announcements' }) {
+  const navigate = useNavigate();
+  return (
+    <div className="u-tabs" role="tablist" aria-label="Updates">
+      <button type="button" role="tab" aria-selected={active === 'affairs'} onClick={() => navigate('/learn/current-affairs')}>Current affairs</button>
+      <button type="button" role="tab" aria-selected={active === 'announcements'} onClick={() => navigate('/notifications')}>Announcements</button>
+    </div>
+  );
+}
 
 export function CurrentAffairsPage() {
-  const [affairs, setAffairs] = useState<any[]>([]);
+  const [affairs, setAffairs] = useState<Affair[]>([]);
   const [loading, setLoading] = useState(true);
+  const [range, setRange] = useState<'all' | 'today' | 'week'>('all');
+  const [topic, setTopic] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [article, setArticle] = useState<Affair | null>(null);
   const navigate = useNavigate();
+  const { isMobile } = useBreakpoint();
 
   useEffect(() => {
-    const fetchAffairs = async () => {
-      try {
-        const token = localStorage.getItem('access_token');
-        const headers: Record<string, string> = token ? { 'Authorization': `Bearer ${token}` } : {};
-        const res = await fetch('/api/v1/current-affairs/', { headers });
-        if (res.ok) {
-          const data = await res.json();
-          setAffairs(data);
-        }
-      } catch (err) {
-        console.error("Failed to fetch current affairs", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAffairs();
+    const token = localStorage.getItem('access_token');
+    fetch('/api/v1/current-affairs/', { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => setAffairs(Array.isArray(d) ? d : []))
+      .catch(() => setAffairs([]))
+      .finally(() => setLoading(false));
   }, []);
 
-  // Group affairs by date
-  const groupedAffairs = useMemo(() => {
-    const groups: Record<string, any[]> = {};
-    affairs.forEach(a => {
-      const date = new Date(a.published_at || a.created_at || a.date).toLocaleDateString();
-      if (!groups[date]) groups[date] = [];
-      groups[date].push(a);
-    });
-    return Object.keys(groups)
-      .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())
-      .map(date => ({
-        date,
-        items: groups[date]
-      }));
-  }, [affairs]);
+  const topics = useMemo(() => [...new Set(affairs.map((a) => a.topic).filter(Boolean) as string[])].slice(0, 6), [affairs]);
+
+  const shown = useMemo(() => {
+    const now = Date.now();
+    return affairs
+      .filter((a) => !topic || a.topic === topic)
+      .filter((a) => {
+        const age = now - dateOf(a).getTime();
+        return range === 'all' || (range === 'today' ? age < 86400000 * 1.5 : age < 86400000 * 7.5);
+      })
+      .sort((a, b) => dateOf(b).getTime() - dateOf(a).getTime());
+  }, [affairs, topic, range]);
+
+  useEffect(() => {
+    if (!isMobile && !selectedId && shown.length > 0) setSelectedId(String(shown[0].id));
+  }, [isMobile, shown, selectedId]);
+
+  useEffect(() => {
+    if (!selectedId) { setArticle(null); return; }
+    let cancelled = false;
+    const token = localStorage.getItem('access_token');
+    fetch(`/api/v1/current-affairs/${selectedId}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => !cancelled && setArticle(d))
+      .catch(() => !cancelled && setArticle(null));
+    return () => { cancelled = true; };
+  }, [selectedId]);
+
+  const practise = (a: Affair) => {
+    const params = new URLSearchParams();
+    if (a.topic) params.append('subject', a.topic);
+    if (a.subtopic) params.append('topic', a.subtopic);
+    navigate(`/practice-exam?${params.toString()}`);
+  };
+
+  const open = (a: Affair) => (isMobile ? navigate(`/learn/current-affairs/${a.id}`) : setSelectedId(String(a.id)));
 
   return (
-    <StudentLayout pageTitle="Current Affairs">
-      <div style={{ paddingBottom: 64, width: '100%' }}>
-        {/* Header Hero Banner */}
-        <section style={{
-          marginBottom: 32, padding: 32, borderRadius: 'var(--radius)',
-          backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)',
-          boxShadow: 'var(--shadow-color-base)',
-          backgroundImage: 'linear-gradient(135deg, rgba(91,92,235,0.08) 0%, rgba(34,197,94,0.06) 100%)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 20
-        }}>
-          <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', backgroundColor: 'var(--accent-bg)', borderRadius: 'var(--radius)', marginBottom: 10, border: '1px solid var(--accent-border)' }}>
-              <Globe size={14} />
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-primary)', textTransform: 'uppercase' }}>Daily Updates</span>
-            </div>
-            <h1 style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>Current Affairs</h1>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>Stay updated with the latest news and international relations.</p>
-          </div>
-        </section>
-        
+    <StudentLayout pageTitle="Updates">
+      <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%', paddingBottom: 48 }}>
+        <div style={{ marginBottom: 16 }}>
+          <div className="u-muted" style={{ fontSize: 13, marginBottom: 4 }}>Updates</div>
+          <h1 className="u-page-title" style={{ margin: 0 }}>Current affairs</h1>
+          <p className="u-page-sub" style={{ margin: '4px 0 0' }}>Daily news that matters for your exam</p>
+        </div>
+        <UpdatesTabs active="affairs" />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+          <button type="button" className="u-chip" aria-pressed={range === 'today'} onClick={() => setRange(range === 'today' ? 'all' : 'today')}>Today</button>
+          <button type="button" className="u-chip" aria-pressed={range === 'week'} onClick={() => setRange(range === 'week' ? 'all' : 'week')}>This week</button>
+          {topics.map((t) => (
+            <button key={t} type="button" className="u-chip" aria-pressed={topic === t} onClick={() => setTopic(topic === t ? '' : t)}>{t}</button>
+          ))}
+        </div>
+
         {loading ? (
           <Spinner size={36} label="Loading articles…" />
-        ) : groupedAffairs.length === 0 ? (
-          <div style={{ padding: 40, textAlign: 'center', backgroundColor: 'var(--bg-card)', borderRadius: 8 }}>
-            <p style={{ color: 'var(--text-secondary)' }}>No current affairs published yet.</p>
-          </div>
+        ) : shown.length === 0 ? (
+          <div className="u-empty">No current affairs match. Try another filter.</div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-            {groupedAffairs.map(group => (
-              <div key={group.date}>
-                <h2 style={{ 
-                  fontSize: 18, 
-                  fontWeight: 700, 
-                  color: 'var(--text-primary)', 
-                  margin: '0 0 16px 0',
-                  paddingBottom: 8,
-                  borderBottom: '2px solid var(--border-default)',
-                  position: 'sticky',
-                  top: 0,
-                  backgroundColor: 'var(--bg-base)',
-                  zIndex: 10,
-                  paddingTop: 8
-                }}>
-                  {new Date(group.date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                </h2>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  {group.items.map(affair => (
-                    <div 
-                      key={affair.id} 
-                      style={{ 
-                        backgroundColor: 'var(--bg-card)', 
-                        padding: '20px 24px', 
-                        borderRadius: 12, 
-                        boxShadow: 'var(--shadow-color-base)', 
-                        border: '1px solid var(--border-default)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 16
-                      }}
-                    >
-                      <div>
-                        <h3 style={{ margin: '0 0 8px 0', fontSize: 18, color: 'var(--text-primary)' }}>{affair.title}</h3>
-                        {affair.topic && (
-                          <span style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'inline-block' }}>
-                            {affair.topic} {affair.subtopic && ` • ${affair.subtopic}`}
-                          </span>
-                        )}
-                      </div>
-                      
-                      <button 
-                        onClick={() => navigate(`/learn/current-affairs/${affair.id}`)}
-                        style={{
-                          padding: '10px 20px', backgroundColor: 'var(--accent-primary)', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer',
-                          fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, whiteSpace: 'nowrap', fontSize: 14
-                        }}
-                      >
-                        Read Article <ChevronRight size={16} />
-                      </button>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0,5fr) minmax(0,7fr)', gap: 20, alignItems: 'start' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {shown.map((a) => {
+                const sel = !isMobile && selectedId === String(a.id);
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => open(a)}
+                    style={{ textAlign: 'left', cursor: 'pointer', padding: 14, borderRadius: 14, background: sel ? 'var(--primary-red-bg)' : 'var(--bg-card)', border: `1px solid ${sel ? 'var(--primary-red)' : 'var(--border-color)'}`, color: 'inherit' }}
+                  >
+                    {a.topic && <span className="u-badge teal">{a.topic}</span>}
+                    <div style={{ fontWeight: 800, fontSize: 15, margin: '8px 0 4px', lineHeight: 1.35, color: 'var(--text-main)' }}>{a.title}</div>
+                    <div className="u-muted" style={{ fontSize: 12.5 }}>{fmt(dateOf(a))}{a.subtopic ? ` · ${a.subtopic}` : ''}</div>
+                  </button>
+                );
+              })}
+            </div>
+            {!isMobile && (
+              <div className="u-card" style={{ position: 'sticky', top: 16 }}>
+                {article ? (
+                  <>
+                    <h2 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 8px', lineHeight: 1.3 }}>{article.title}</h2>
+                    <div className="u-muted" style={{ fontSize: 13, marginBottom: 16 }}>
+                      {fmt(dateOf(article))} · {readMin(article.content)} min read
                     </div>
-                  ))}
-                </div>
+                    <div className="markdown-content" style={{ fontSize: 15, lineHeight: 1.75, maxHeight: 520, overflowY: 'auto' }}>
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content || ''}</ReactMarkdown>
+                    </div>
+                    <div style={{ marginTop: 18, padding: 16, borderRadius: 14, background: '#E1F1EF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                      <span style={{ fontWeight: 700, color: '#155C56' }}>Test yourself on {article.subtopic || article.topic || 'this topic'}</span>
+                      <button type="button" className="u-btn u-btn-primary" onClick={() => practise(article)}>Practise questions</button>
+                    </div>
+                  </>
+                ) : (
+                  <Spinner size={28} label="Loading article…" />
+                )}
               </div>
-            ))}
+            )}
           </div>
         )}
       </div>

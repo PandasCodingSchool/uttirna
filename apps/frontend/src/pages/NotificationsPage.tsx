@@ -11,9 +11,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
-  Filter,
 } from 'lucide-react';
 import { Spinner } from '../components/common/Spinner';
+import { UpdatesTabs } from './CurrentAffairsPage';
 import {
   fetchPublishedNotifications,
   fetchNotificationDetail,
@@ -54,9 +54,9 @@ function NotificationCard({ notif, onClick }: { notif: BroadcastNotification; on
       onKeyDown={e => e.key === 'Enter' && onClick()}
       style={{
         background: 'var(--bg-card, #fff)',
-        border: '1px solid var(--border-default, #E5E7EB)',
-        borderRadius: 12,
-        padding: '18px 20px',
+        border: '1px solid var(--border-color, #DCE5EA)',
+        borderRadius: 18,
+        padding: '16px 18px',
         cursor: 'pointer',
         transition: 'box-shadow 0.15s, transform 0.12s',
         display: 'flex',
@@ -312,65 +312,32 @@ export function NotificationsPage() {
     <StudentLayout pageTitle="Announcements">
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
       <div style={{ paddingBottom: 64, width: '100%' }}>
-        {/* Header Hero Banner */}
-        <section style={{
-          marginBottom: 32, padding: 32, borderRadius: 'var(--radius)',
-          backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)',
-          boxShadow: 'var(--shadow-color-base)',
-          backgroundImage: 'linear-gradient(135deg, rgba(91,92,235,0.08) 0%, rgba(34,197,94,0.06) 100%)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 20
-        }}>
-          <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', backgroundColor: 'var(--accent-bg)', borderRadius: 'var(--radius)', marginBottom: 10, border: '1px solid var(--accent-border)' }}>
-              <Bell size={14} />
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-primary)', textTransform: 'uppercase' }}>Alerts & Updates</span>
-            </div>
-            <h1 style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>Announcements</h1>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>Stay up to date with the latest study materials, videos, and updates from your mentors.</p>
-          </div>
-        </section>
-
-        {/* Content Type Filters */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap', alignItems: 'center' }}>
-          <Filter size={14} color="var(--text-secondary, #9CA3AF)" />
+        <div style={{ marginBottom: 16 }}>
+          <div className="u-muted" style={{ fontSize: 13, marginBottom: 4 }}>Updates</div>
+          <h1 className="u-page-title" style={{ margin: 0 }}>Announcements</h1>
+          <p className="u-page-sub" style={{ margin: '4px 0 0' }}>Study material, videos and updates from your mentors</p>
+        </div>
+        <UpdatesTabs active="announcements" />
+        <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
           {CONTENT_FILTERS.map(f => (
-            <button
-              key={f.value}
-              onClick={() => handleFilterChange(f.value)}
-              style={{
-                padding: '6px 14px', borderRadius: 20, fontSize: 13, fontWeight: contentFilter === f.value ? 600 : 400,
-                border: contentFilter === f.value ? '1.5px solid var(--primary-red)' : '1.5px solid var(--border-default, #E5E7EB)',
-                background: contentFilter === f.value ? '#FFF1F2' : 'var(--bg-card, #fff)',
-                color: contentFilter === f.value ? 'var(--primary-red)' : 'var(--text-secondary, #6B7280)',
-                cursor: 'pointer', transition: 'all 0.15s',
-              }}>
+            <button key={f.value} type="button" className="u-chip" aria-pressed={contentFilter === f.value} onClick={() => handleFilterChange(f.value)}>
               {f.label}
             </button>
           ))}
-          {total > 0 && (
-            <span style={{ marginLeft: 'auto', fontSize: 13, color: 'var(--text-muted, #9CA3AF)' }}>
-              {total} announcement{total !== 1 ? 's' : ''}
-            </span>
-          )}
         </div>
 
         {/* Content */}
         {loading ? (
           <Spinner size={32} label="Loading announcements…" />
         ) : notifications.length === 0 ? (
-          <div style={{
-            padding: '48px 24px', textAlign: 'center',
-            background: 'var(--bg-card, #fff)',
-            border: '1px solid var(--border-default, #E5E7EB)',
-            borderRadius: 12,
-          }}>
+          <div className="u-empty">
             <Bell size={36} color="var(--border-default, #E5E7EB)" style={{ marginBottom: 12 }} />
             <p style={{ margin: 0, color: 'var(--text-secondary, #6B7280)', fontSize: 15 }}>
               No announcements found{contentFilter !== 'all' ? ` for filter "${contentFilter}"` : ''}.
             </p>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
             {notifications.map(n => (
               <NotificationCard
                 key={n.id}

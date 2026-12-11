@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trophy, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Minus, AlertCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Minus, AlertCircle } from 'lucide-react';
 import { StudentLayout } from '../components/student/StudentLayout';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import { fetchLeaderboard, LeaderboardEntry, LeaderboardResponse } from '../services/leaderboardService';
@@ -10,8 +10,8 @@ const PAGE_SIZE = 25;
 const card: React.CSSProperties = {
   backgroundColor: 'var(--bg-card)',
   border: '1px solid var(--border-color)',
-  borderRadius: 'var(--radius)',
-  padding: 20,
+  borderRadius: 18,
+  padding: 22,
 };
 
 function RankChange({ change }: { change: number | null }) {
@@ -66,28 +66,14 @@ export function LeaderboardPage(): React.ReactElement {
     : null;
 
   const tab = (value: 'national' | 'state', label: string) => (
-    <button
-      type="button"
-      onClick={() => { setScope(value); setPage(1); }}
-      aria-pressed={scope === value}
-      style={{
-        padding: '9px 16px',
-        borderRadius: 'var(--radius)',
-        border: 'none',
-        fontWeight: 700,
-        fontSize: 13.5,
-        cursor: 'pointer',
-        backgroundColor: scope === value ? 'var(--primary-red)' : 'var(--bg-hover)',
-        color: scope === value ? '#fff' : 'var(--text-muted)',
-      }}
-    >
+    <button type="button" onClick={() => { setScope(value); setPage(1); }} aria-pressed={scope === value}>
       {label}
     </button>
   );
 
   const row = (r: LeaderboardEntry, highlight: boolean) => (
-    <tr key={`${r.rank}-${r.name}`} style={{ backgroundColor: highlight ? 'rgba(var(--primary-red-rgb), 0.06)' : undefined, borderTop: '1px solid var(--border-color)' }}>
-      <td style={{ padding: '10px 12px', fontWeight: 800, color: r.rank <= 3 ? '#B45309' : 'var(--text-primary)', width: 56 }}>#{r.rank}</td>
+    <tr key={`${r.rank}-${r.name}`} style={{ backgroundColor: highlight ? '#E1F1EF' : undefined, borderTop: '1px solid var(--border-color)' }}>
+      <td style={{ padding: '10px 12px', fontWeight: 800, color: r.rank <= 3 ? '#B07A12' : 'var(--text-primary)', width: 56 }}>#{r.rank}</td>
       <td style={{ padding: '10px 12px', fontWeight: highlight ? 800 : 600, color: 'var(--text-primary)', wordBreak: 'break-word' }}>
         {r.name}
         {highlight && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: 'var(--primary-red)' }}>(you)</span>}
@@ -107,29 +93,21 @@ export function LeaderboardPage(): React.ReactElement {
   return (
     <StudentLayout pageTitle="Leaderboard">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: isMobile ? '16px 0' : '24px 0' }}>
-        <section style={{ ...card, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
           <div>
-            <h1 style={{ fontSize: isMobile ? 22 : 26, fontWeight: 800, margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Trophy size={24} color="#D97706" /> Leaderboard
-            </h1>
-            <p style={{ fontSize: 13.5, color: 'var(--text-muted)', margin: 0 }}>
-              Ranked by XP (10 per correct answer, 50 per test, 20 per active day), then correct answers.
-              {updated && <> Updated daily · last update {updated}.</>}
+            <div className="u-muted" style={{ fontSize: 13, marginBottom: 4 }}>Compete</div>
+            <h1 className="u-page-title" style={{ margin: 0 }}>Leaderboard</h1>
+            <p className="u-page-sub" style={{ margin: '4px 0 0' }}>
+              {[exam, 'XP: 10 per correct answer, 50 per test, 20 per active day'].filter(Boolean).join(' · ')}
+              {updated && <> · updated {updated}</>}
             </p>
           </div>
           {data && data.exams.length > 1 && (
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
-              Exam
-              <select
-                value={exam || ''}
-                onChange={(e) => { setExam(e.target.value); setPage(1); }}
-                style={{ padding: '9px 12px', borderRadius: 'var(--radius)', border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)', fontSize: 14 }}
-              >
-                {data.exams.map((x) => <option key={x} value={x}>{x}</option>)}
-              </select>
-            </label>
+            <select aria-label="Exam" className="u-select" value={exam || ''} onChange={(e) => { setExam(e.target.value); setPage(1); }} style={{ width: 'auto', minWidth: 160 }}>
+              {data.exams.map((x) => <option key={x} value={x}>{x}</option>)}
+            </select>
           )}
-        </section>
+        </div>
 
         {data && (data.profile_incomplete.state || data.profile_incomplete.username) && (
           <div role="note" style={{ ...card, padding: '12px 16px', borderColor: '#FDE68A', backgroundColor: '#FFFBEB', fontSize: 13.5, color: 'var(--text-secondary)' }}>
@@ -139,7 +117,7 @@ export function LeaderboardPage(): React.ReactElement {
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="u-seg" role="group" aria-label="Scope" style={{ maxWidth: 340 }}>
           {tab('national', 'National')}
           {tab('state', data?.state ? data.state : 'My state')}
         </div>

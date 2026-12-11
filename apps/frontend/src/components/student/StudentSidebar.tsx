@@ -37,6 +37,7 @@ const SECTIONS: Section[] = [
     children: [
       { label: 'Challenges', to: '/challenges' },
       { label: 'Leaderboard', to: '/leaderboard' },
+      { label: 'Milestones', to: '/milestones' },
     ],
   },
   {

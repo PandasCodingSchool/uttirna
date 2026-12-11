@@ -2,13 +2,14 @@ import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import { StudentLayout } from '../components/student/StudentLayout';
 import { listBookmarks, removeBookmark, getBookmarkSolution, BookmarkItem } from '../services/bookmarkService';
 import { formatEnum } from '../utils/formatEnum';
-import { Search, Bookmark, Trash2, Filter, AlertCircle, RefreshCw, ChevronDown, ChevronLeft, ChevronRight, CheckCircle2, PlayCircle } from 'lucide-react';
+import { Search, Bookmark, Trash2, Filter, AlertCircle, ChevronDown, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   QuestionSolutionMarkdownCard,
   QuestionSolutionData,
   DistractorItem,
 } from '../components/exam/QuestionSolutionMarkdownCard';
+import { RevisionTabs } from '../components/student/RevisionTabs';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -557,46 +558,23 @@ export function BookmarksPage(): React.ReactElement {
   };
 
   return (
-    <StudentLayout pageTitle="Bookmarked Questions">
+    <StudentLayout pageTitle="Revision">
       <div style={pageContainerStyle}>
-        {/* Header Hero Banner */}
-        <section style={{
-          marginBottom: 32, padding: 32, borderRadius: 'var(--radius)',
-          backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)',
-          boxShadow: 'var(--shadow-color-base)',
-          backgroundImage: 'linear-gradient(135deg, rgba(91,92,235,0.08) 0%, rgba(34,197,94,0.06) 100%)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 20
-        }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', backgroundColor: 'var(--accent-bg)', borderRadius: 'var(--radius)', marginBottom: 10, border: '1px solid var(--accent-border)' }}>
-              <Bookmark size={14} />
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-primary)', textTransform: 'uppercase' }}>Revision Materials</span>
-            </div>
-            <h1 style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>Bookmarked Questions</h1>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>Review and practice questions you saved for later revision.</p>
+            <div className="u-muted" style={{ fontSize: 13, marginBottom: 4 }}>Revision</div>
+            <h1 className="u-page-title" style={{ margin: 0 }}>Bookmarks</h1>
+            <p className="u-page-sub" style={{ margin: '4px 0 0' }}>
+              {total > 0 ? `${total} saved ${total === 1 ? 'question' : 'questions'}` : 'Questions you saved for later revision'}
+            </p>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexDirection: isMobile ? 'column' : 'row' }}>
-            {total > 0 && (
-              <button
-                type="button"
-                onClick={() => navigate('/practice-exam?source=bookmarks')}
-                style={{ ...refreshBtnStyle, background: 'var(--primary-red)', border: 'none', color: '#fff', cursor: 'pointer' }}
-              >
-                <PlayCircle size={14} />
-                <span>Practise these</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={reload}
-              disabled={loading}
-              style={refreshBtnStyle}
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-              <span>Refresh</span>
+          {total > 0 && (
+            <button type="button" className="u-btn u-btn-primary" onClick={() => navigate('/practice-exam?source=bookmarks')} style={{ width: isMobile ? '100%' : undefined }}>
+              Practise all {total}
             </button>
-          </div>
-        </section>
+          )}
+        </div>
+        <RevisionTabs active="bookmarks" />
 
         {/* Search and Filters */}
         {(total > 0 || hasFilters || searchQuery !== '') && (

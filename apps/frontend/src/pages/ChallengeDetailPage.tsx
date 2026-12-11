@@ -26,7 +26,7 @@ const RANK_STYLES: Record<number, { gradient: string; color: string; icon: typeo
 };
 
 const card: React.CSSProperties = {
-  backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 12,
+  backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 18,
   padding: 'clamp(16px, 3vw, 22px)',
 };
 const sectionTitle: React.CSSProperties = {
@@ -168,7 +168,7 @@ export function ChallengeDetailPage() {
         {backLink}
 
         {/* Summary */}
-        <section style={{ ...card, borderTop: `4px solid ${closed ? '#CBD5E1' : 'var(--accent-primary)'}`, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <VisibilityBadge visibility={challenge.visibility} />
             <StatusChip expiresAt={challenge.expires_at} />
@@ -189,7 +189,7 @@ export function ChallengeDetailPage() {
           </div>
 
           {challenge.has_attempted ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 14, borderRadius: 10, backgroundColor: 'rgba(245, 166, 35, 0.14)', color: '#7A4E00', fontWeight: 700, fontSize: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 14, borderRadius: 10, backgroundColor: '#E1F1EF', color: '#155C56', fontWeight: 700, fontSize: 14 }}>
               <Trophy size={16} /> You scored {challenge.my_best_score ?? 0} pts
               {myIndex !== -1 && <span>· ranked #{myIndex + 1} of {leaderboard.length}</span>}
               <span style={{ fontWeight: 500 }}>Each challenge can be taken once.</span>
@@ -201,7 +201,7 @@ export function ChallengeDetailPage() {
           ) : (
             <button
               onClick={() => navigate(`/challenges/attempt/${challenge.id}`)}
-              style={{ ...btn, backgroundColor: 'var(--accent-primary)', color: '#fff', border: 'none', padding: 14, fontSize: 15, borderRadius: 10 }}
+              style={{ ...btn, backgroundColor: 'var(--primary-red)', color: '#fff', border: 'none', padding: 14, fontSize: 15, borderRadius: 10 }}
             >
               {challenge.has_in_progress ? 'Resume challenge' : 'Take challenge'} <ArrowRight size={16} />
             </button>
@@ -212,7 +212,7 @@ export function ChallengeDetailPage() {
         {!closed && (isPublic || isCreator) && (
           <section ref={inviteRef} id="invite" style={{ ...card, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
-              <h2 style={sectionTitle}>{isPublic ? <><MessageCircle size={16} color="var(--accent-primary)" /> Share this challenge</> : <><Lock size={16} color="var(--accent-primary)" /> Invite people</>}</h2>
+              <h2 style={sectionTitle}>{isPublic ? <><MessageCircle size={16} color="var(--primary-red)" /> Share this challenge</> : <><Lock size={16} color="var(--primary-red)" /> Invite people</>}</h2>
               <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0', lineHeight: 1.5 }}>
                 {isPublic
                   ? 'Anyone with this link can sign in, take it once and join the leaderboard.'
@@ -251,7 +251,7 @@ export function ChallengeDetailPage() {
                     onChange={(e) => setInviteEmail(e.target.value)}
                     style={inputStyle}
                   />
-                  <button type="submit" disabled={inviting} style={{ ...btn, border: 'none', backgroundColor: 'var(--accent-primary)', color: '#fff', opacity: inviting ? 0.7 : 1 }}>
+                  <button type="submit" disabled={inviting} style={{ ...btn, border: 'none', backgroundColor: 'var(--primary-red)', color: '#fff', opacity: inviting ? 0.7 : 1 }}>
                     <UserPlus size={14} /> {inviting ? 'Inviting…' : 'Invite'}
                   </button>
                 </form>
@@ -288,7 +288,7 @@ export function ChallengeDetailPage() {
         {/* Leaderboard */}
         <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-            <h2 style={sectionTitle}><Trophy size={16} color="var(--accent-primary)" /> Leaderboard</h2>
+            <h2 style={sectionTitle}><Trophy size={16} color="var(--primary-red)" /> Leaderboard</h2>
             {leaderboard.length > 0 && <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{leaderboard.length} competing</span>}
           </div>
 
@@ -299,8 +299,8 @@ export function ChallengeDetailPage() {
           ) : (
             <>
               {myIndex !== -1 && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 10, backgroundColor: myIndex === 0 ? 'rgba(245, 166, 35, 0.14)' : 'var(--accent-bg)', border: '1px solid var(--accent-primary)', fontSize: 13 }}>
-                  <Zap size={16} color="var(--accent-primary)" style={{ flexShrink: 0 }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 10, backgroundColor: myIndex === 0 ? 'rgba(245, 166, 35, 0.14)' : 'var(--primary-red-bg)', border: '1px solid var(--primary-red)', fontSize: 13 }}>
+                  <Zap size={16} color="var(--primary-red)" style={{ flexShrink: 0 }} />
                   {myIndex === 0 ? (
                     <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>You're in the lead! Defend that top spot.</span>
                   ) : (
@@ -311,55 +311,44 @@ export function ChallengeDetailPage() {
                   )}
                 </div>
               )}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {leaderboard.map((entry, idx) => {
-                  const rank = idx + 1;
-                  const rankStyle = RANK_STYLES[rank];
-                  const RankIcon = rankStyle?.icon;
-                  const maxScore = leaderboard[0]?.total_score || 1;
-                  const barPct = Math.max(6, Math.round((entry.total_score / maxScore) * 100));
-                  return (
-                    <div
-                      key={entry.user_id}
-                      style={{
-                        position: 'relative', overflow: 'hidden', borderRadius: 10,
-                        border: entry.is_current_user ? '2px solid var(--accent-primary)' : '1px solid var(--border-color)',
-                        backgroundColor: 'var(--bg-card)', padding: '10px 14px',
-                      }}
-                    >
-                      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${barPct}%`, backgroundColor: rankStyle ? 'rgba(245, 166, 35, 0.08)' : 'rgba(120,120,120,0.05)', transition: 'width 400ms ease-out' }} />
-                      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                          <div style={{ width: 28, height: 28, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 12, background: rankStyle ? rankStyle.gradient : 'rgba(120,120,120,0.12)', color: rankStyle ? rankStyle.color : 'var(--text-muted)' }}>
-                            {RankIcon ? <RankIcon size={14} /> : rank}
-                          </div>
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <span style={{ fontWeight: 700, color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.user_name}</span>
-                              {entry.is_current_user && (
-                                <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 20, backgroundColor: 'var(--accent-primary)', color: '#fff', flexShrink: 0 }}>YOU</span>
-                              )}
-                            </div>
-                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                              {entry.total_correct} correct &middot; {Math.round(entry.time_spent_seconds)}s
-                            </div>
-                          </div>
-                        </div>
-                        <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                          <div style={{ fontWeight: 800, fontSize: 16, color: rankStyle ? rankStyle.color : 'var(--text-main)' }}>{entry.total_score}</div>
-                          <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--text-muted)' }}>PTS</div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, minWidth: 0 }}>
+                  <thead>
+                    <tr className="u-label" style={{ textAlign: 'left' }}>
+                      <th style={{ padding: '8px 8px', width: 44 }}>#</th>
+                      <th style={{ padding: '8px 8px' }}>Name</th>
+                      <th style={{ padding: '8px 8px', textAlign: 'right' }}>Marks</th>
+                      <th style={{ padding: '8px 8px', textAlign: 'right' }}>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leaderboard.map((entry, idx) => {
+                      const initials = (entry.user_name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+                      const secs = Math.round(entry.time_spent_seconds);
+                      return (
+                        <tr key={entry.user_id} style={{ borderTop: '1px solid var(--border-color)', backgroundColor: entry.is_current_user ? '#E1F1EF' : undefined }}>
+                          <td style={{ padding: '10px 8px', fontWeight: 800, color: idx < 3 ? '#B07A12' : 'var(--text-main)' }}>{idx + 1}</td>
+                          <td style={{ padding: '10px 8px' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                              <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: '50%', background: '#E1F1EF', color: '#155C56', fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{initials}</span>
+                              <span style={{ fontWeight: entry.is_current_user ? 800 : 600 }}>{entry.user_name}{entry.is_current_user && <span className="u-muted"> (you)</span>}</span>
+                            </span>
+                            <div className="u-muted" style={{ fontSize: 12, marginLeft: 38 }}>{entry.total_correct} correct</div>
+                          </td>
+                          <td style={{ padding: '10px 8px', textAlign: 'right', fontWeight: 800 }}>{entry.total_score}</td>
+                          <td style={{ padding: '10px 8px', textAlign: 'right' }} className="u-muted">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </>
           )}
         </section>
 
         <div style={{ textAlign: 'center', paddingBottom: 8 }}>
-          <Link to="/challenges" style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent-primary)', textDecoration: 'none' }}>
+          <Link to="/challenges" style={{ fontSize: 13, fontWeight: 600, color: 'var(--primary-red)', textDecoration: 'none' }}>
             ← Back to all challenges
           </Link>
         </div>

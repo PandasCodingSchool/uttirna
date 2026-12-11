@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, FileQuestion, Search, Target, Trophy, X } from 'lucide-react';
 
 interface SearchItem {
@@ -36,6 +36,7 @@ export function HeaderSearch({ compact = false }: { compact?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Debounced search
@@ -131,6 +132,12 @@ export function HeaderSearch({ compact = false }: { compact?: boolean }) {
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && query.trim()) {
+            navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+            close();
+          }
+        }}
         style={{
           width: '100%', height: 44, paddingLeft: 38, paddingRight: compact ? 12 : 44,
           borderRadius: 999, border: '1px solid #C5D2DA',

@@ -94,36 +94,23 @@ export function ChallengesPage() {
   return (
     <StudentLayout pageTitle="Challenges">
       <div style={{ maxWidth: 1100, margin: '0 auto', width: '100%' }}>
-        <section
-          style={{
-            marginBottom: 20, padding: isMobile ? 20 : 28, borderRadius: 'var(--radius)',
-            backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default, var(--border-color))',
-            backgroundImage: 'linear-gradient(135deg, rgba(31, 127, 119,0.07) 0%, rgba(242, 184, 75,0.07) 100%)',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16,
-          }}
-        >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
           <div style={{ minWidth: 0 }}>
-            <h1 style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, color: 'var(--text-main)', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Swords size={isMobile ? 22 : 26} color="var(--accent-primary)" /> Challenges
-            </h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: 0, maxWidth: 560, lineHeight: 1.5 }}>
-              Pick questions, set a timer and compete with friends. Share a link anyone can open, or invite people by email.
-            </p>
+            <div className="u-muted" style={{ fontSize: 13, marginBottom: 4 }}>Compete</div>
+            <h1 className="u-page-title" style={{ margin: 0 }}>Challenges</h1>
+            <p className="u-page-sub" style={{ margin: '4px 0 0' }}>Race friends on real PYQs. Share a link or invite by email.</p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: isMobile ? 'stretch' : 'flex-end', gap: 6, width: isMobile ? '100%' : undefined }}>
-            <button
-              onClick={() => setShowCreate(true)}
-              style={{ ...btn, backgroundColor: 'var(--accent-primary)', color: '#fff', border: 'none', padding: '12px 20px', fontSize: 14 }}
-            >
-              <Plus size={16} /> Create Challenge
+            <button className="u-btn u-btn-primary" onClick={() => setShowCreate(true)}>
+              <Plus size={16} /> New challenge
             </button>
             {!loading && !premium && (
-              <span style={{ fontSize: 12, fontWeight: 600, color: nearOrOverLimit ? 'var(--accent-primary)' : 'var(--text-muted)', textAlign: isMobile ? 'center' : 'right' }}>
-                {Math.min(createdCount, FREE_CHALLENGE_LIMIT)}/{FREE_CHALLENGE_LIMIT} free challenges used
+              <span className="u-muted" style={{ fontSize: 12.5, textAlign: isMobile ? 'center' : 'right' }}>
+                {Math.min(createdCount, FREE_CHALLENGE_LIMIT)} of {FREE_CHALLENGE_LIMIT} free challenges used
               </span>
             )}
           </div>
-        </section>
+        </div>
 
         {nearOrOverLimit && (
           <div
@@ -142,33 +129,19 @@ export function ChallengesPage() {
         )}
 
         {!loading && challenges.length > 0 && (
-          <div role="tablist" aria-label="Filter challenges" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-            {TABS.filter((t) => t.id === 'all' || t.id === 'created' || counts[t.id] > 0).map((t) => {
-              const on = tab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => setTab(t.id)}
-                  style={{
-                    ...btn, padding: '8px 14px',
-                    border: `1px solid ${on ? 'var(--accent-primary)' : 'var(--border-color)'}`,
-                    backgroundColor: on ? 'var(--accent-bg)' : 'var(--bg-card)',
-                    color: on ? 'var(--accent-primary)' : 'var(--text-muted)',
-                  }}
-                >
-                  {t.label} <span style={{ fontWeight: 600, opacity: 0.8 }}>({counts[t.id]})</span>
-                </button>
-              );
-            })}
+          <div className="u-tabs" role="tablist" aria-label="Filter challenges">
+            {TABS.filter((t) => t.id === 'all' || t.id === 'created' || counts[t.id] > 0).map((t) => (
+              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+                {t.label} · {counts[t.id]}
+              </button>
+            ))}
           </div>
         )}
 
         {loading ? (
           <div style={{ color: 'var(--text-muted)', padding: 40, textAlign: 'center' }}>Loading challenges…</div>
         ) : shown.length === 0 ? (
-          <div style={{ border: '1px dashed var(--border-color)', borderRadius: 12, padding: isMobile ? 28 : 48, textAlign: 'center', color: 'var(--text-muted)', backgroundColor: 'var(--bg-card)' }}>
+          <div className="u-empty">
             <Swords size={32} style={{ opacity: 0.4, marginBottom: 12 }} />
             <p style={{ margin: '0 0 16px' }}>
               {tab === 'all' ? "You haven't created or joined any challenges yet." : 'Nothing here yet.'}
@@ -190,12 +163,8 @@ export function ChallengesPage() {
                   key={c.id}
                   data-testid="challenge-card"
                   onClick={() => navigate(`/challenges/${c.id}`)}
-                  className="hover-lift"
-                  style={{
-                    backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 12,
-                    padding: 18, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 12,
-                    borderTop: `3px solid ${closed ? '#CBD5E1' : 'var(--accent-primary)'}`,
-                  }}
+                  className="u-card"
+                  style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 12, padding: 18 }}
                 >
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <VisibilityBadge visibility={c.visibility} />
@@ -231,7 +200,7 @@ export function ChallengesPage() {
                       onClick={() => navigate(canTake ? `/challenges/attempt/${c.id}` : `/challenges/${c.id}`)}
                       style={{
                         ...btn, flex: 1,
-                        backgroundColor: canTake ? 'var(--accent-primary)' : 'transparent',
+                        backgroundColor: canTake ? 'var(--primary-red)' : 'transparent',
                         color: canTake ? '#fff' : 'var(--text-main)',
                         border: canTake ? 'none' : '1px solid var(--border-color)',
                       }}
