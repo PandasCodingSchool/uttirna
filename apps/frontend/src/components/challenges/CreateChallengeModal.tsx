@@ -31,6 +31,8 @@ const VISIBILITY_CHOICES = [
 
 interface CreateChallengeModalProps {
   onClose: () => void;
+  /** Render as a panel in the page instead of a popup */
+  inline?: boolean;
 }
 
 const inputStyle: React.CSSProperties = {
@@ -61,12 +63,12 @@ const chipStyle = (on: boolean): React.CSSProperties => ({
   cursor: 'pointer',
   fontSize: 13,
   fontWeight: 600,
-  border: on ? '2px solid var(--accent-primary)' : '1px solid var(--border-color)',
-  backgroundColor: on ? 'var(--accent-bg)' : 'var(--bg-body)',
+  border: on ? '2px solid var(--primary-red)' : '1px solid var(--border-color)',
+  backgroundColor: on ? 'var(--primary-red-bg)' : 'var(--bg-body)',
   color: 'var(--text-main)',
 });
 
-export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
+export function CreateChallengeModal({ onClose, inline = false }: CreateChallengeModalProps) {
   const navigate = useNavigate();
   const titleRef = useRef<HTMLInputElement>(null);
   const [optionsLoaded, setOptionsLoaded] = useState(false);
@@ -90,11 +92,12 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
       setOptions(o);
       setOptionsLoaded(true);
     });
-    titleRef.current?.focus();
-  }, []);
+    if (!inline) titleRef.current?.focus();
+  }, [inline]);
 
   // Close on Escape and stop the page behind the modal from scrolling.
   useEffect(() => {
+    if (inline) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !submitting) onClose();
     };
@@ -105,7 +108,7 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = previousOverflow;
     };
-  }, [onClose, submitting]);
+  }, [onClose, submitting, inline]);
 
   const selectedExams = useMemo(
     () => options.exams.filter((e) => examTypeIds.includes(e.id)),
@@ -175,7 +178,7 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
         duration,
       });
       onClose();
-      navigate(`/challenges/${challenge.id}`);
+      navigate(`/challenges/${challenge.id}#share`);
     } catch (err) {
       if (err instanceof ChallengeQuotaError) {
         setLimitReached(true);
@@ -187,13 +190,13 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
     }
   };
 
-  return createPortal(
+  const shell = (
     <div
-      role="dialog"
-      aria-modal="true"
+      role={inline ? undefined : 'dialog'}
+      aria-modal={inline ? undefined : true}
       aria-label="Create a challenge"
-      onClick={() => !submitting && onClose()}
-      style={{
+      onClick={() => !inline && !submitting && onClose()}
+      style={inline ? {} : {
         position: 'fixed',
         inset: 0,
         zIndex: 1000,
@@ -208,14 +211,14 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
-          maxWidth: 600,
-          maxHeight: '92vh',
+          maxWidth: inline ? undefined : 600,
+          maxHeight: inline ? undefined : '92vh',
           display: 'flex',
           flexDirection: 'column',
           background: 'var(--bg-card)',
-          borderRadius: 'var(--radius)',
+          borderRadius: inline ? 18 : 'var(--radius)',
           border: '1px solid var(--border-color)',
-          boxShadow: '0 24px 60px -12px rgba(15, 23, 42, 0.45)',
+          boxShadow: inline ? 'none' : '0 24px 60px -12px rgba(15, 23, 42, 0.45)',
           overflow: 'hidden',
         }}
       >
@@ -230,9 +233,9 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 18, fontWeight: 800, color: 'var(--text-main)' }}>
-            <Swords size={20} color="var(--accent-primary)" /> Create a Challenge
+            <Swords size={20} color="var(--primary-red)" /> New challenge
           </div>
-          <button
+          {!inline && <button
             type="button"
             onClick={onClose}
             disabled={submitting}
@@ -240,21 +243,21 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', padding: 4 }}
           >
             <X size={20} />
-          </button>
+          </button>}
         </div>
 
         <div style={{ overflowY: 'auto', padding: 20, WebkitOverflowScrolling: 'touch' }}>
           {limitReached ? (
             <div
               style={{
-                border: '1px solid var(--accent-primary)',
-                backgroundColor: 'var(--accent-bg)',
+                border: '1px solid var(--primary-red)',
+                backgroundColor: 'var(--primary-red-bg)',
                 borderRadius: 'var(--radius)',
                 padding: 24,
                 textAlign: 'center',
               }}
             >
-              <Crown size={28} color="var(--accent-primary)" style={{ marginBottom: 8 }} />
+              <Crown size={28} color="var(--primary-red)" style={{ marginBottom: 8 }} />
               <h3 style={{ margin: '0 0 8px', color: 'var(--text-main)' }}>Free plan limit reached</h3>
               <p style={{ color: 'var(--text-muted)', fontSize: 14, marginBottom: 16 }}>
                 You've created the maximum of 5 free challenges. Upgrade to Pro for unlimited challenges.
@@ -265,7 +268,7 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
                   navigate('/billing');
                 }}
                 style={{
-                  backgroundColor: 'var(--accent-primary)',
+                  backgroundColor: 'var(--primary-red)',
                   color: '#fff',
                   border: 'none',
                   borderRadius: 'var(--radius)',
@@ -446,12 +449,12 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
                         style={{
                           display: 'flex', gap: 10, alignItems: 'flex-start', textAlign: 'left',
                           padding: '12px 14px', borderRadius: 'var(--radius)', cursor: 'pointer',
-                          border: on ? '2px solid var(--accent-primary)' : '1px solid var(--border-color)',
-                          backgroundColor: on ? 'var(--accent-bg)' : 'var(--bg-body)',
+                          border: on ? '2px solid var(--primary-red)' : '1px solid var(--border-color)',
+                          backgroundColor: on ? 'var(--primary-red-bg)' : 'var(--bg-body)',
                           color: 'var(--text-main)',
                         }}
                       >
-                        <Icon size={18} color={on ? 'var(--accent-primary)' : 'var(--text-muted)'} style={{ flexShrink: 0, marginTop: 1 }} />
+                        <Icon size={18} color={on ? 'var(--primary-red)' : 'var(--text-muted)'} style={{ flexShrink: 0, marginTop: 1 }} />
                         <span>
                           <span style={{ display: 'block', fontWeight: 700, fontSize: 13.5 }}>{title}</span>
                           <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.45 }}>{hint}</span>
@@ -481,7 +484,7 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
               flexShrink: 0,
             }}
           >
-            <button
+            {!inline && <button
               type="button"
               onClick={onClose}
               disabled={submitting}
@@ -497,13 +500,13 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
               }}
             >
               Cancel
-            </button>
+            </button>}
             <button
               type="submit"
               form="create-challenge-form"
               disabled={submitting}
               style={{
-                backgroundColor: 'var(--accent-primary)',
+                backgroundColor: 'var(--primary-red)',
                 color: '#fff',
                 border: 'none',
                 borderRadius: 'var(--radius)',
@@ -514,12 +517,12 @@ export function CreateChallengeModal({ onClose }: CreateChallengeModalProps) {
                 opacity: submitting ? 0.7 : 1,
               }}
             >
-              {submitting ? 'Creating…' : 'Create Challenge'}
+              {submitting ? 'Creating…' : 'Create and share'}
             </button>
           </div>
         )}
       </div>
-    </div>,
-    document.body
+    </div>
   );
+  return inline ? shell : createPortal(shell, document.body);
 }

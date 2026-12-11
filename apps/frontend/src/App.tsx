@@ -23,6 +23,9 @@ const WeeklyInsightsPage = lazy(() =>
 const MonthlyReportPage = lazy(() =>
   import('./pages/MonthlyReportPage').then((m) => ({ default: m.MonthlyReportPage })),
 );
+const RevisionSessionPage = lazy(() =>
+  import('./pages/RevisionSessionPage').then((m) => ({ default: m.RevisionSessionPage })),
+);
 const SearchPage = lazy(() =>
   import('./pages/SearchPage').then((m) => ({ default: m.SearchPage })),
 );
@@ -235,6 +238,7 @@ export default function App() {
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/milestones" element={<MilestonesPage />} />
             <Route path="/search" element={<SearchPage />} />
+            <Route path="/revision" element={<RevisionSessionPage />} />
             <Route path="/pyq" element={<PYQSelectionPage />} />
             <Route path="/mocks" element={<MockSelectionPage />} />
             <Route path="/profile" element={<ProfilePage />} />

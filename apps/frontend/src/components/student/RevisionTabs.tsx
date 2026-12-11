@@ -5,7 +5,7 @@ export type RevisionTab = 'mistakes' | 'bookmarks' | 'session';
 const TABS: { id: RevisionTab; label: string; path: string }[] = [
   { id: 'mistakes', label: 'Mistake notebook', path: '/mistakes' },
   { id: 'bookmarks', label: 'Bookmarks', path: '/bookmarks' },
-  { id: 'session', label: 'Revision session', path: '/practice-exam?source=revision' },
+  { id: 'session', label: 'Revision session', path: '/revision' },
 ];
 
 export function RevisionTabs({ active }: { active: RevisionTab }) {

@@ -30,6 +30,7 @@ const SECTIONS: Section[] = [
     children: [
       { label: 'Mistake notebook', to: '/mistakes' },
       { label: 'Bookmarks', to: '/bookmarks' },
+      { label: 'Revision session', to: '/revision' },
     ],
   },
   {

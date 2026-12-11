@@ -101,9 +101,11 @@ export function ChallengesPage() {
             <p className="u-page-sub" style={{ margin: '4px 0 0' }}>Race friends on real PYQs. Share a link or invite by email.</p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: isMobile ? 'stretch' : 'flex-end', gap: 6, width: isMobile ? '100%' : undefined }}>
-            <button className="u-btn u-btn-primary" onClick={() => setShowCreate(true)}>
-              <Plus size={16} /> New challenge
-            </button>
+            {isMobile && (
+              <button className="u-btn u-btn-primary" onClick={() => setShowCreate(true)}>
+                <Plus size={16} /> New challenge
+              </button>
+            )}
             {!loading && !premium && (
               <span className="u-muted" style={{ fontSize: 12.5, textAlign: isMobile ? 'center' : 'right' }}>
                 {Math.min(createdCount, FREE_CHALLENGE_LIMIT)} of {FREE_CHALLENGE_LIMIT} free challenges used
@@ -138,6 +140,8 @@ export function ChallengesPage() {
           </div>
         )}
 
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0,7fr) minmax(0,5fr)', gap: 24, alignItems: 'start' }}>
+        <div style={{ minWidth: 0 }}>
         {loading ? (
           <div style={{ color: 'var(--text-muted)', padding: 40, textAlign: 'center' }}>Loading challenges…</div>
         ) : shown.length === 0 ? (
@@ -153,7 +157,7 @@ export function ChallengesPage() {
             )}
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${isMobile ? 260 : 320}px, 1fr))`, gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${isMobile ? 260 : 280}px, 1fr))`, gap: 16 }}>
             {shown.map((c) => {
               const mine = relationOf(c, currentUserId) === 'created';
               const closed = isChallengeExpired(c.expires_at);
@@ -230,8 +234,15 @@ export function ChallengesPage() {
             })}
           </div>
         )}
+        </div>
+        {!isMobile && (
+          <div style={{ position: 'sticky', top: 16 }}>
+            <CreateChallengeModal key="inline-create" inline onClose={() => {}} />
+          </div>
+        )}
+        </div>
       </div>
-      {showCreate && <CreateChallengeModal onClose={() => setShowCreate(false)} />}
+      {isMobile && showCreate && <CreateChallengeModal onClose={() => setShowCreate(false)} />}
     </StudentLayout>
   );
 }

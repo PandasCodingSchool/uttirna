@@ -357,10 +357,10 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                       padding: '2px 4px',
                       transition: 'opacity 0.15s ease'
                     }}
-                    title="Clear all notifications"
+                    title="Mark all notifications as read"
                   >
                     <CheckCheck size={14} />
-                    Clear All
+                    Mark all read
                   </button>
                 )}
               </div>
@@ -401,12 +401,9 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                         className={isClearingNotifications || isRemoving ? 'notif-item-sliding-out' : ''}
                         style={{
                           padding: '10px 12px',
-                          borderRadius: 6,
-                          backgroundColor: 'var(--bg-subtle)',
-                          borderLeft: '3px solid var(--primary-red)',
-                          borderTop: '1px solid #EEF3F5',
-                          borderRight: '1px solid #EEF3F5',
-                          borderBottom: '1px solid #EEF3F5',
+                          borderRadius: 12,
+                          backgroundColor: '#E1F1EF',
+                          border: '1px solid #E1F1EF',
                           cursor: (isClearingNotifications || isRemoving) ? 'default' : 'pointer',
                           transition: 'background 0.15s ease',
                           minHeight: 44,
@@ -415,7 +412,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                         }}
                       >
                         <div style={{ fontSize: 13, fontWeight: 700, color: '#10222C', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                          <span style={{ flex: 1, paddingRight: 4 }}>{n.title}</span>
+                          <span style={{ flex: 1, paddingRight: 4 }}><span aria-hidden="true" style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: '#F2B84B', marginRight: 8 }} />{n.title}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                             <button
                               type="button"
@@ -472,6 +469,12 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
                   }}
                 >
                   View all announcements →
+                </button>
+                <button
+                  onClick={() => { setShowNotifications(false); navigate('/profile'); }}
+                  style={{ width: '100%', background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 12.5, cursor: 'pointer', padding: '4px 0', textAlign: 'center' }}
+                >
+                  Notification settings
                 </button>
               </div>
             </div>

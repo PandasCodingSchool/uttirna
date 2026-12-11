@@ -77,6 +77,7 @@ export function ChallengeDetailPage() {
   const [inviteResult, setInviteResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [inviting, setInviting] = useState(false);
   const inviteRef = useRef<HTMLDivElement>(null);
+  const [shareOpen, setShareOpen] = useState(location.hash === '#share');
 
   const currentUserId = getCurrentUserId();
   const isCreator = !!challenge && (challenge.relation === 'CREATED' || challenge.creator_id === currentUserId);
@@ -172,6 +173,9 @@ export function ChallengeDetailPage() {
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <VisibilityBadge visibility={challenge.visibility} />
             <StatusChip expiresAt={challenge.expires_at} />
+            {!closed && (isPublic || isCreator) && (
+              <button type="button" className="u-btn" style={{ marginLeft: 'auto', minHeight: 32 }} onClick={() => setShareOpen(true)}>Share</button>
+            )}
           </div>
           <div>
             <h1 style={{ fontSize: isMobile ? 22 : 26, fontWeight: 800, color: 'var(--text-main)', margin: 0, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{challenge.title}</h1>
@@ -193,6 +197,7 @@ export function ChallengeDetailPage() {
               <Trophy size={16} /> You scored {challenge.my_best_score ?? 0} pts
               {myIndex !== -1 && <span>· ranked #{myIndex + 1} of {leaderboard.length}</span>}
               <span style={{ fontWeight: 500 }}>Each challenge can be taken once.</span>
+              <Link to="/challenges" className="u-btn u-btn-primary" style={{ marginLeft: 'auto', minHeight: 36 }}>Rematch with a new challenge</Link>
             </div>
           ) : closed ? (
             <div style={{ padding: 14, borderRadius: 10, backgroundColor: '#FEF2F2', color: '#B91C1C', fontWeight: 600, fontSize: 14 }}>
@@ -353,6 +358,45 @@ export function ChallengeDetailPage() {
           </Link>
         </div>
       </div>
+
+      {shareOpen && challenge && (
+        <div role="dialog" aria-modal="true" aria-label={`Share ${challenge.title}`} onClick={() => setShareOpen(false)}
+          style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(16,34,44,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ ...card, width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Share “{challenge.title}”</h2>
+            {isPublic ? (
+              <>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input readOnly aria-label="Challenge link" value={shareUrl} onFocus={(e) => e.currentTarget.select()} style={{ ...inputStyle, color: 'var(--text-muted)' }} />
+                  <button onClick={handleCopy} className="u-btn">{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy link'}</button>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a className="u-btn" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Can you beat me? "${challenge.title}" on Uttirna: ${shareUrl}`)}`}>WhatsApp</a>
+                  <a className="u-btn" target="_blank" rel="noopener noreferrer" href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`Can you beat me? "${challenge.title}" on Uttirna`)}`}>Telegram</a>
+                  <a className="u-btn" href={`mailto:?subject=${encodeURIComponent(`Challenge: ${challenge.title}`)}&body=${encodeURIComponent(`Can you beat me? ${shareUrl}`)}`}>Email</a>
+                </div>
+              </>
+            ) : (
+              <p className="u-muted" style={{ margin: 0, fontSize: 14 }}>Only people you invite can take this challenge.</p>
+            )}
+            {isCreator && (
+              <>
+                <form onSubmit={handleInvite} style={{ display: 'flex', gap: 8 }}>
+                  <input type="email" required aria-label="Invite by email" placeholder="Invite by email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} style={inputStyle} />
+                  <button type="submit" disabled={inviting} className="u-btn u-btn-primary">{inviting ? 'Inviting…' : 'Invite'}</button>
+                </form>
+                {inviteResult && <div role={inviteResult.ok ? 'status' : 'alert'} style={{ fontSize: 13, fontWeight: 600, color: inviteResult.ok ? '#1E7A4C' : '#B3261E' }}>{inviteResult.text}</div>}
+                {invitees.length > 0 && (
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {invitees.map((p) => <span key={p.user_id} className="u-badge teal">{p.email}</span>)}
+                  </div>
+                )}
+              </>
+            )}
+            <button className="u-btn u-btn-primary" onClick={() => setShareOpen(false)} style={{ alignSelf: 'flex-end' }}>Done</button>
+          </div>
+        </div>
+      )}
     </StudentLayout>
   );
 }
