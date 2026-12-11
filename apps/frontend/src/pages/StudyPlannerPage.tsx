@@ -19,24 +19,16 @@ type Tab = PlannerTab | 'logs' | 'history';
 const PLANNER_TABS: PlannerTab[] = ['aaj', 'plan', 'progress', 'syllabus', 'revision'];
 
 export function StudyPlannerPage() {
-  const [activeTab, setActiveTab] = useState<Tab>(() => (new URLSearchParams(window.location.search).get('plan') ? 'plan' : 'aaj'));
+  const [activeTab, setActiveTab] = useState<Tab>(() => {
+    // ?plan=<token> is a shared plan; ?tab= links straight to a tab (e.g. from Progress)
+    const params = new URLSearchParams(window.location.search);
+    const wanted = params.get('tab') as PlannerTab;
+    return params.get('plan') ? 'plan' : PLANNER_TABS.includes(wanted) ? wanted : 'aaj';
+  });
   const [tasks, setTasks] = useState<StudyTaskItem[]>([]);
   const [activities, setActivities] = useState<StudyActivityItem[]>([]);
   const [summary, setSummary] = useState<StudySummaryResponse | null>(null);
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || '{}'));
   const [plannerVersion, setPlannerVersion] = useState(0);
-
-  useEffect(() => {
-    const handleUserUpdate = () => {
-      setUser(JSON.parse(localStorage.getItem('user') || '{}'));
-    };
-    window.addEventListener('user_profile_updated', handleUserUpdate);
-    window.addEventListener('storage', handleUserUpdate);
-    return () => {
-      window.removeEventListener('user_profile_updated', handleUserUpdate);
-      window.removeEventListener('storage', handleUserUpdate);
-    };
-  }, []);
 
   const [isLogModalOpen, setIsLogModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -155,7 +147,7 @@ export function StudyPlannerPage() {
 
 
   return (
-    <StudentLayout pageTitle="Study Planner">
+    <StudentLayout pageTitle="Planner">
       {/* Modals */}
       <LogStudyModal
         isOpen={isLogModalOpen}
@@ -170,102 +162,33 @@ export function StudyPlannerPage() {
         onSuccess={plannerChanged}
       />
 
-      {/* Header Hero Banner */}
-      <section style={{
-        marginBottom: 32, padding: 32, borderRadius: 'var(--radius)',
-        backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)',
-        boxShadow: 'var(--shadow-color-base)',
-        backgroundImage: 'linear-gradient(135deg, rgba(91,92,235,0.08) 0%, rgba(34,197,94,0.06) 100%)',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 20
-      }}>
-        <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', backgroundColor: 'var(--accent-bg)', borderRadius: 'var(--radius)', marginBottom: 10, border: '1px solid var(--accent-border)' }}>
-            <Ico.Cal size={14} />
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-primary)', textTransform: 'uppercase' }}>Plan · Track · Revise</span>
-          </div>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>Study Planner</h1>
-          <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>Generate a day-by-day plan from your exam syllabus, tick tasks off as you go, and track your coverage.</p>
+      <div className="pl-top">
+        <div className="u-tabs" role="tablist" aria-label="Planner sections">
+          {([
+            ['aaj', 'Today'],
+            ['plan', 'My plan'],
+            ['progress', 'Progress'],
+            ['syllabus', 'Syllabus'],
+            ['revision', 'Revision'],
+            ['logs', 'Study logs'],
+            ['history', 'History'],
+          ] as [Tab, string][]).map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={activeTab === key} onClick={() => setActiveTab(key)}>
+              {label}
+            </button>
+          ))}
         </div>
-
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <button
-            onClick={() => {
-              setLogModalInitialSubject('');
-              setLogModalInitialTopic('');
-              setIsLogModalOpen(true);
-            }}
-            style={{
-              padding: '12px 20px', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)',
-              borderRadius: 'var(--radius)', border: '1px solid var(--border-default)', fontSize: 14, fontWeight: 700, cursor: 'pointer',
-              display: 'flex', alignItems: 'center', gap: 8, boxShadow: 'var(--shadow-color-base)'
-            }}
-          >
-            <Ico.Clock size={16} /> Log Study Session
-          </button>
-        </div>
-      </section>
-
-      {/* Top Summary Stat Cards */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: 16,
-        marginBottom: 24
-      }}>
-        <div style={{ backgroundColor: 'var(--bg-card)', padding: '18px 20px', borderRadius: 'var(--radius)', border: '1px solid var(--border-default)' }}>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 4 }}>Total Logged Study Time</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--accent-primary)' }}>
-            {summary?.total_logged_hours || 0} <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-muted)' }}>hrs</span>
-          </div>
-        </div>
-
-        <div style={{ backgroundColor: 'var(--bg-card)', padding: '18px 20px', borderRadius: 'var(--radius)', border: '1px solid var(--border-default)' }}>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 4 }}>Practice Questions Attempted</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-primary)' }}>
-            {summary?.total_questions_attempted || 0} <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-muted)' }}>Qs</span>
-          </div>
-        </div>
-
-        <div style={{ backgroundColor: 'var(--bg-card)', padding: '18px 20px', borderRadius: 'var(--radius)', border: '1px solid var(--border-default)' }}>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 4 }}>Target Exam Focus</div>
-          <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', marginTop: 2 }}>
-            {user.target_exam || 'UPSC CSE'} {user.target_year || '2026'}
-          </div>
-          {user.optional_subject && (
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              Optional: {user.optional_subject}
-            </div>
-          )}
-        </div>
-      </div>
-      {/* Main Tabs Navigation */}
-      <div role="tablist" style={{ display: 'flex', gap: 8, marginBottom: 24, borderBottom: '1px solid var(--border-default)', paddingBottom: 12, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-        {([
-          { key: 'aaj', label: 'Aaj', icon: Ico.Check },
-          { key: 'plan', label: 'Plan', icon: Ico.Cal },
-          { key: 'progress', label: 'Progress', icon: Ico.Cal },
-          { key: 'syllabus', label: 'Syllabus', icon: Ico.Check },
-          { key: 'revision', label: 'Revision', icon: Ico.Clock },
-          { key: 'logs', label: `Study Logs (${activities.length})`, icon: Ico.Clock },
-          { key: 'history', label: `History (${completedTasks.length})`, icon: Ico.Check },
-        ] as { key: Tab; label: string; icon: typeof Ico.Cal }[]).map(tab => (
-          <button
-            key={tab.key}
-            role="tab"
-            aria-selected={activeTab === tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            style={{
-              padding: '10px 16px', borderRadius: 'var(--radius)', border: 'none',
-              backgroundColor: activeTab === tab.key ? 'var(--accent-bg)' : 'transparent',
-              color: activeTab === tab.key ? 'var(--accent-primary)' : 'var(--text-secondary)',
-              fontSize: 13, fontWeight: 600, cursor: 'pointer',
-              display: 'flex', alignItems: 'center', gap: 8, transition: 'all 0.2s',
-              whiteSpace: 'nowrap', flexShrink: 0
-            }}
-          >
-            <tab.icon size={16} /> {tab.label}
-          </button>
-        ))}
+        <button
+          type="button"
+          className="u-btn"
+          onClick={() => {
+            setLogModalInitialSubject('');
+            setLogModalInitialTopic('');
+            setIsLogModalOpen(true);
+          }}
+        >
+          <Ico.Clock size={15} /> Log study session
+        </button>
       </div>
 
       <div style={{ width: '100%' }}>
@@ -281,9 +204,14 @@ export function StudyPlannerPage() {
 
             {/* TAB 3: STUDY SESSION LOGS TABLE */}
             {activeTab === 'logs' && (
-              <div style={{ backgroundColor: 'var(--bg-card)', padding: 28, borderRadius: 'var(--radius)', border: '1px solid var(--border-default)', boxShadow: 'var(--shadow-color-base)' }}>
+              <div className="u-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                  <h3 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>Logged Study Sessions History</h3>
+                  <div>
+                    <h3 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>Logged study sessions</h3>
+                    <p className="u-muted" style={{ margin: '2px 0 0' }}>
+                      {summary?.total_logged_hours || 0} hours logged · {summary?.total_questions_attempted || 0} practice questions
+                    </p>
+                  </div>
                   <button
                     onClick={() => {
                       setLogModalInitialSubject('');
@@ -360,7 +288,7 @@ export function StudyPlannerPage() {
 
             {/* TAB 4: STUDY HISTORY (COMPLETED TASKS) */}
             {activeTab === 'history' && (
-              <div style={{ backgroundColor: 'var(--bg-card)', padding: 'clamp(16px, 3vw, 28px)', borderRadius: 'var(--radius)', border: '1px solid var(--border-default)', boxShadow: 'var(--shadow-color-base)' }}>
+              <div className="u-card">
                 <div style={{ marginBottom: 20 }}>
                   <h3 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>Completed Study History</h3>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>Review previously completed topics and study targets.</div>
@@ -432,7 +360,7 @@ export function StudyPlannerPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   {completedTasks.length === 0 ? (
                     <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
-                      No study tasks completed yet. Check off items from your Weekly Board to build history!
+                      No study tasks completed yet. Tick off tasks in Today to build your history.
                     </div>
                   ) : (
                     completedTasks.map(t => {

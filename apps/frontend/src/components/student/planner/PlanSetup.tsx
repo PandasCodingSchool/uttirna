@@ -1,18 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  PlanRequest, PlannerExams, PlannerSettings, estimatePlan, fetchSyllabus, generatePlan,
+  type PlanRequest, type PlannerExams, type PlannerSettings, estimatePlan, fetchSyllabus, generatePlan,
 } from '../../../services/plannerService';
 import { ExamPicker, validSyllabusId } from './ExamPicker';
-import { Check, Chip, Notice, ProTag, WEEKDAYS, btn, card, h2, input, label, sub, todayKey } from './plannerUi';
+import { Notice, ProTag, WEEKDAYS, addDays, fmt, todayKey } from './plannerUi';
 
 const DAY_PRESETS = [7, 15, 30, 60, 90];
+const HOUR_PRESETS = [1, 2, 3, 4, 6];
 
 const DEFAULTS: PlanRequest = {
   syllabus_id: 0, days: 30, exam_date: null, subjects: null, subject_days: {}, hours: 4, mock: 0, rest: null,
   tail: true, mix: 1, ca: true, pyq: true, custom_title: '', weak_first: false, auto_catch: true,
 };
 
-/** "Set up your study plan": pick an exam and days, optionally fine-tune, then generate. */
+/** "Create a plan": exam and dates, subjects, the shape of the week, with a summary that updates as you go. */
 export function PlanSetup({ exams, settings, onGenerated, onUpgrade }: {
   exams: PlannerExams;
   settings: PlannerSettings;
@@ -29,7 +30,8 @@ export function PlanSetup({ exams, settings, onGenerated, onUpgrade }: {
   const [estimate, setEstimate] = useState<{ text: string; warning: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [more, setMore] = useState(false);
+  // Planning by date or by a number of days; both end up as `days`
+  const [byDate, setByDate] = useState(Boolean(settings.prefs?.exam_date && settings.prefs.exam_date > todayKey()));
   const pro = settings.pro;
 
   const set = <K extends keyof PlanRequest>(k: K, v: PlanRequest[K]) => setForm((f) => ({ ...f, [k]: v }));
@@ -89,126 +91,179 @@ export function PlanSetup({ exams, settings, onGenerated, onUpgrade }: {
   const daysOk = pro || form.days <= settings.free_max_days;
   const noSubjects = !form.subjects?.length;
 
+  const weeks = Math.floor(form.days / 7);
+  const restDays = form.rest === null ? 0 : weeks;
+  const mockDays = form.mock === null ? 0 : weeks;
+  const studyDays = Math.max(0, form.days - restDays);
+  const revisionDays = form.tail && form.days >= 14 ? Math.round(form.days * 0.12) : 0;
+  const assigned = Object.entries(form.subject_days || {}).filter(([k]) => form.subjects?.includes(k)).reduce((s, [, v]) => s + v, 0);
+
+  const setSubjectDays = (name: string, v: number) => {
+    const next = { ...(form.subject_days || {}) };
+    if (v > 0) next[name] = Math.min(365, v);
+    else delete next[name];
+    set('subject_days', next);
+  };
+
+  const planByDays = () => {
+    setByDate(false);
+    set('exam_date', null);
+  };
+
+  const weekdaySelect = (id: string, value: number | null, onChange: (v: number | null) => void) => (
+    <select id={id} className="u-select" value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}>
+      <option value="">None</option>
+      {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+    </select>
+  );
+
   return (
-    <section style={card}>
-      <h2 style={h2}>Set up your study plan</h2>
-      <p style={sub}>Choose your exam and number of days, then tap Generate plan. Topics you've already covered are left out.</p>
+    <div className="pl-grid">
+      <div className="pl-col">
+        <section className="u-card">
+          <h2 className="pl-h" style={{ marginBottom: 14 }}>1 · Exam and dates</h2>
+          <ExamPicker exams={exams} value={form.syllabus_id || null} onChange={(id) => set('syllabus_id', id)} />
 
-      <div style={{ marginBottom: 10 }}>
-        <ExamPicker exams={exams} value={form.syllabus_id || null} onChange={(id) => set('syllabus_id', id)} />
-      </div>
-
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0 10px' }}>
-        <label htmlFor="planDays" style={label}>Plan for</label>
-        <input id="planDays" type="number" min={1} max={pro ? 365 : settings.free_max_days} inputMode="numeric" value={form.days || ''}
-          onChange={(e) => set('days', Math.max(0, Math.min(365, parseInt(e.target.value, 10) || 0)))} style={{ ...input, width: 80 }} />
-        <span style={label}>days</span>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {DAY_PRESETS.map((d) => (
-            <Chip key={d} on={form.days === d} disabled={!pro && d > settings.free_max_days} onClick={() => set('days', d)}>{d}</Chip>
-          ))}
-        </div>
-      </div>
-      {!pro && (
-        <p style={{ fontSize: 12.5, color: 'var(--text-muted)', margin: '0 0 10px' }}>
-          Free plan: up to {settings.free_max_days} days. <button type="button" onClick={onUpgrade} style={{ border: 'none', background: 'none', padding: 0, color: 'var(--accent-primary)', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Upgrade to Pro</button> for longer plans.
-        </p>
-      )}
-
-      {estimate && <div style={{ fontSize: 13, color: 'var(--text-secondary)', margin: '4px 0 8px' }}>{estimate.text}</div>}
-      {estimate?.warning && <div style={{ marginBottom: 10 }}><Notice kind="warn">{estimate.warning}</Notice></div>}
-
-      <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
-        style={{ border: 'none', background: 'none', padding: '4px 0', color: 'var(--accent-primary)', fontWeight: 700, cursor: 'pointer', fontSize: 13.5 }}>
-        {more ? '▾' : '▸'} Add subjects, days, etc.
-      </button>
-
-      {more && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 10, paddingTop: 12, borderTop: '1px dashed var(--border-default)' }}>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <label htmlFor="examDate" style={label}>Exam date (optional, sets the days)</label>
-            <input id="examDate" type="date" min={todayKey()} value={form.exam_date || ''} onChange={(e) => examDateChanged(e.target.value)} style={input} />
-          </div>
-
-          <div>
-            <div style={{ ...label, marginBottom: 6 }}>Subjects to include</div>
-            {!subjects.length && <p style={{ fontSize: 12.5, color: 'var(--text-muted)', margin: 0 }}>No subjects in this exam yet.</p>}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 8 }}>
-              {subjects.map((s) => {
-                const on = !!form.subjects?.includes(s.name);
-                return (
-                  <div key={s.name} style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
-                    <Check on={on} onChange={(v) => set('subjects', v ? [...(form.subjects || []), s.name] : (form.subjects || []).filter((n) => n !== s.name))}>
-                      {s.name} <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>({s.pending})</span>
-                    </Check>
-                    <input type="number" min={1} max={365} placeholder="days" disabled={!pro || !on} aria-label={`Days for ${s.name}`}
-                      value={form.subject_days?.[s.name] || ''} style={{ ...input, width: 70, padding: '5px 8px', fontSize: 13 }}
-                      onChange={(e) => {
-                        const v = parseInt(e.target.value, 10);
-                        const next = { ...(form.subject_days || {}) };
-                        if (v > 0) next[s.name] = Math.min(365, v); else delete next[s.name];
-                        set('subject_days', next);
-                      }} />
-                  </div>
-                );
-              })}
+          <div className="pl-field">
+            <span className="u-label">Plan by</span>
+            <div className="u-seg" role="group" aria-label="Plan by">
+              <button type="button" aria-pressed={!byDate} onClick={planByDays}>Number of days</button>
+              <button type="button" aria-pressed={byDate} onClick={() => setByDate(true)}>Exam date</button>
             </div>
-            <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '6px 0 0' }}>
-              Optional: days to give a subject. Leave blank and days are split by number of topics.{!pro && <ProTag />}
-            </p>
           </div>
 
-          <Check on={pro && form.weak_first} disabled={!pro} onChange={(v) => set('weak_first', v)}>
-            Study my weak topics first (from Practice){!pro && <ProTag />}
-          </Check>
+          {byDate ? (
+            <div className="pl-field">
+              <label className="u-label" htmlFor="examDate">Exam date</label>
+              <input id="examDate" className="pl-input" type="date" min={addDays(todayKey(), 1)} value={form.exam_date || ''} onChange={(e) => examDateChanged(e.target.value)} />
+            </div>
+          ) : (
+            <div className="pl-field">
+              <label className="u-label" htmlFor="planDays">Days</label>
+              <div className="pl-chips">
+                {DAY_PRESETS.map((d) => (
+                  <button key={d} type="button" className="u-chip" aria-pressed={form.days === d} disabled={!pro && d > settings.free_max_days} onClick={() => set('days', d)}>{d}</button>
+                ))}
+                <input id="planDays" className="pl-input narrow" type="number" min={1} max={pro ? 365 : settings.free_max_days} inputMode="numeric" value={form.days || ''}
+                  onChange={(e) => set('days', Math.max(0, Math.min(365, parseInt(e.target.value, 10) || 0)))} />
+              </div>
+            </div>
+          )}
 
-          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-            <label style={label}>Study hours per day{' '}
-              <input type="number" min={1} max={14} step={0.5} inputMode="decimal" value={form.hours}
-                onChange={(e) => set('hours', Math.max(1, Math.min(14, parseFloat(e.target.value) || 1)))} style={{ ...input, width: 76, marginLeft: 6 }} />
+          <div className="pl-field">
+            <label className="u-label" htmlFor="planHours">Hours per day</label>
+            <div className="pl-chips">
+              {HOUR_PRESETS.map((h) => (
+                <button key={h} type="button" className="u-chip" aria-pressed={form.hours === h} onClick={() => set('hours', h)}>{h}</button>
+              ))}
+              <input id="planHours" className="pl-input narrow" type="number" min={1} max={14} step={0.5} inputMode="decimal" value={form.hours}
+                onChange={(e) => set('hours', Math.max(1, Math.min(14, parseFloat(e.target.value) || 1)))} />
+            </div>
+          </div>
+        </section>
+
+        <section className="u-card">
+          <div className="pl-head" style={{ marginBottom: 8 }}>
+            <h2 className="pl-h">2 · Subjects and days</h2>
+            {pro && assigned > 0 && <span className="u-muted">{assigned} of {studyDays} study days assigned</span>}
+          </div>
+          <p className="u-muted">
+            Leave a subject on "auto" and days are split by number of topics. Topics you've covered are left out.
+            {!pro && <> Setting days yourself is part of Pro.<ProTag /></>}
+          </p>
+          {!subjects.length && <p className="u-muted">No subjects in this exam yet.</p>}
+          {subjects.map((s) => {
+            const on = !!form.subjects?.includes(s.name);
+            const d = form.subject_days?.[s.name] || 0;
+            return (
+              <div key={s.name} className="pl-subject">
+                <label>
+                  <input type="checkbox" checked={on}
+                    onChange={(e) => set('subjects', e.target.checked ? [...(form.subjects || []), s.name] : (form.subjects || []).filter((n) => n !== s.name))} />
+                  <span>{s.name} <small>· {s.pending} topics left</small></span>
+                </label>
+                <div className="pl-stepper">
+                  <button type="button" aria-label={`Fewer days for ${s.name}`} disabled={!pro || !on || !d} onClick={() => setSubjectDays(s.name, d - 1)}>−</button>
+                  <span>{d ? `${d} day${d === 1 ? '' : 's'}` : 'auto'}</span>
+                  <button type="button" aria-label={`More days for ${s.name}`} disabled={!pro || !on} onClick={() => setSubjectDays(s.name, d + 1)}>+</button>
+                </div>
+              </div>
+            );
+          })}
+          <label className="pl-check" style={{ marginTop: 14 }}>
+            <input type="checkbox" checked={pro && form.weak_first} disabled={!pro} onChange={(e) => set('weak_first', e.target.checked)} />
+            <span>Weak topics first, based on your practice{!pro && <ProTag />}</span>
+          </label>
+        </section>
+
+        <section className="u-card">
+          <h2 className="pl-h">3 · Week shape</h2>
+          <div className="pl-row">
+            <div className="pl-field">
+              <label className="u-label" htmlFor="mockDay">Mock test day</label>
+              {weekdaySelect('mockDay', form.mock, (v) => set('mock', v))}
+            </div>
+            <div className="pl-field">
+              <label className="u-label" htmlFor="restDay">Rest day</label>
+              {weekdaySelect('restDay', form.rest, (v) => set('rest', v))}
+            </div>
+          </div>
+          <div className="pl-field">
+            <span className="u-label">Subjects per day</span>
+            <div className="pl-chips">
+              {[1, 2, 3].map((m) => (
+                <button key={m} type="button" className="u-chip" aria-pressed={form.mix === m} onClick={() => set('mix', m)}>{m === 1 ? 'One by one' : `${m} mixed`}</button>
+              ))}
+            </div>
+          </div>
+          <div className="pl-field">
+            <span className="u-label">Daily blocks</span>
+            <div className="pl-chips">
+              <button type="button" className="u-chip" aria-pressed={form.ca} onClick={() => set('ca', !form.ca)}>Current affairs · 30 min</button>
+              <button type="button" className="u-chip" aria-pressed={form.pyq} onClick={() => set('pyq', !form.pyq)}>10 PYQs · 20 min</button>
+            </div>
+            <input className="pl-input" type="text" maxLength={60} placeholder="Your own daily task, e.g. Revise notes (optional)" aria-label="Your own daily task"
+              value={form.custom_title} onChange={(e) => set('custom_title', e.target.value)} />
+          </div>
+          <div className="pl-field">
+            <label className="pl-check">
+              <input type="checkbox" checked={form.tail} onChange={(e) => set('tail', e.target.checked)} />
+              <span>Keep the last days for full revision (plans of 14 days or more)</span>
             </label>
-            <label style={label}>Weekly mock day{' '}
-              <select value={form.mock ?? ''} onChange={(e) => set('mock', e.target.value === '' ? null : Number(e.target.value))} style={{ ...input, marginLeft: 6 }}>
-                <option value="">None</option>
-                {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-              </select>
-            </label>
-            <label style={label}>Rest day{' '}
-              <select value={form.rest ?? ''} onChange={(e) => set('rest', e.target.value === '' ? null : Number(e.target.value))} style={{ ...input, marginLeft: 6 }}>
-                <option value="">None</option>
-                {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-              </select>
+            <label className="pl-check">
+              <input type="checkbox" checked={form.auto_catch} onChange={(e) => set('auto_catch', e.target.checked)} />
+              <span>Auto catch-up: shift missed topics forward every day</span>
             </label>
           </div>
-
-          <Check on={form.tail} onChange={(v) => set('tail', v)}>Keep the last ~12% of days for full revision (plans of 14+ days)</Check>
-
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <span style={label}>Subjects per day</span>
-            {[1, 2, 3].map((m) => <Chip key={m} on={form.mix === m} onClick={() => set('mix', m)}>{m === 1 ? 'One by one' : `${m} mixed`}</Chip>)}
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={label}>Daily blocks (added every study day)</div>
-            <Check on={form.ca} onChange={(v) => set('ca', v)}>Current affairs, 30 min</Check>
-            <Check on={form.pyq} onChange={(v) => set('pyq', v)}>10 PYQs on today's topics, 20 min</Check>
-            <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5, flexWrap: 'wrap' }}>
-              Your own daily task
-              <input type="text" maxLength={60} placeholder="e.g. Revise notes (optional)" value={form.custom_title}
-                onChange={(e) => set('custom_title', e.target.value)} style={{ ...input, flex: 1, minWidth: 180 }} />
-            </label>
-            <Check on={form.auto_catch} onChange={(v) => set('auto_catch', v)}>Auto catch-up: shift missed topics forward every day</Check>
-          </div>
-        </div>
-      )}
-
-      {error && <div style={{ marginTop: 12 }}><Notice kind="error">{error}</Notice></div>}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
-        <button type="button" style={{ ...btn(true), opacity: busy || noSubjects || !daysOk || !form.days ? 0.6 : 1 }}
-          disabled={busy || noSubjects || !daysOk || !form.days} onClick={submit}>
-          {busy ? 'Generating…' : 'Generate plan'}
-        </button>
+        </section>
       </div>
-    </section>
+
+      <div className="pl-col">
+        <section className="u-card">
+          <h2 className="pl-h">Your plan</h2>
+          <dl className="pl-facts">
+            <div><dt>Length</dt><dd>{form.days} days{form.days > 0 && ` · to ${fmt(addDays(todayKey(), form.days - 1), { day: 'numeric', month: 'short' })}`}</dd></div>
+            <div><dt>Study days</dt><dd>about {studyDays}</dd></div>
+            <div><dt>Total time</dt><dd>about {Math.round(studyDays * form.hours)} h</dd></div>
+            <div><dt>Mock tests</dt><dd>{mockDays || 'None'}</dd></div>
+            <div><dt>Final revision</dt><dd>{revisionDays ? `${revisionDays} days` : 'None'}</dd></div>
+          </dl>
+          <div className="pl-col" style={{ gap: 10, marginTop: 12 }}>
+            {estimate && <p className="pl-info">{estimate.text}</p>}
+            {estimate?.warning && <p className="pl-warn">{estimate.warning}</p>}
+            {!pro && (
+              <p className="pl-info">
+                Free plans cover up to {settings.free_max_days} days.{' '}
+                <button type="button" className="u-link" onClick={onUpgrade}>Upgrade to Pro</button> for longer ones.
+              </p>
+            )}
+            {error && <Notice kind="error">{error}</Notice>}
+            <button type="button" className="u-btn u-btn-primary u-btn-block" disabled={busy || noSubjects || !daysOk || !form.days} onClick={submit}>
+              {busy ? 'Creating…' : 'Create my plan'}
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }

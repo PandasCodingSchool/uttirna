@@ -7,11 +7,12 @@ import { PlannerToday } from './PlannerToday';
 import { ProgressTracker } from './ProgressTracker';
 import { RevisionPlan } from './RevisionPlan';
 import { SyllabusCoverage } from './SyllabusCoverage';
-import { Notice, btn, card } from './plannerUi';
+import { Notice } from './plannerUi';
+import './planner.css';
 
 export type PlannerTab = 'aaj' | 'plan' | 'progress' | 'syllabus' | 'revision';
 
-/** Study Planner v2: the client's planner (Aaj / Plan / Progress / Syllabus / Revision), saved to the account. */
+/** Study Planner v2: the client's planner (Today / My plan / Progress / Syllabus / Revision), saved to the account. */
 export function StudyPlannerV2({ tab, setTab, version, onChanged, onAddTask }: {
   tab: PlannerTab;
   setTab: (t: PlannerTab) => void;
@@ -27,6 +28,7 @@ export function StudyPlannerV2({ tab, setTab, version, onChanged, onAddTask }: {
   const [error, setError] = useState<string | null>(null);
   const [generated, setGenerated] = useState<{ message: string; warning: string | null } | null>(null);
   const [focusDate, setFocusDate] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [share, setShare] = useState<{ token: string; text: string } | null>(null);
 
   const loadSettings = useCallback(() => fetchPlannerSettings().then(setSettings), []);
@@ -71,15 +73,29 @@ export function StudyPlannerV2({ tab, setTab, version, onChanged, onAddTask }: {
   const upgrade = () => navigate('/billing');
 
   if (error && (!exams || !settings)) return <Notice kind="error">{error}</Notice>;
-  if (!exams || !settings) return <div style={card}>Loading your planner…</div>;
+  if (!exams || !settings) return <div className="u-card">Loading your planner…</div>;
+
+  const setup = (
+    <PlanSetup
+      exams={exams}
+      settings={settings}
+      onUpgrade={upgrade}
+      onGenerated={(message, warning) => {
+        setGenerated({ message, warning });
+        setEditing(false);
+        loadSettings().catch(() => {});
+        onChanged();
+      }}
+    />
+  );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="pl">
       {share && (
-        <div style={{ ...card, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', borderColor: 'var(--accent-border)' }}>
-          <span style={{ flex: 1, minWidth: 200, fontSize: 13.5, color: 'var(--text-primary)' }}>{share.text}</span>
-          <button type="button" style={btn(true)} onClick={doImport}>Import</button>
-          <button type="button" style={btn()} onClick={dropToken}>Ignore</button>
+        <div className="u-card" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span style={{ flex: 1, minWidth: 200, fontSize: 14 }}>{share.text}</span>
+          <button type="button" className="u-btn u-btn-primary" onClick={doImport}>Import</button>
+          <button type="button" className="u-btn" onClick={dropToken}>Ignore</button>
         </div>
       )}
       {error && <Notice kind="error">{error}</Notice>}
@@ -88,19 +104,18 @@ export function StudyPlannerV2({ tab, setTab, version, onChanged, onAddTask }: {
 
       {tab === 'plan' && (
         <>
-          <PlanSetup
-            exams={exams}
-            settings={settings}
-            onUpgrade={upgrade}
-            onGenerated={(message, warning) => {
-              setGenerated({ message, warning });
-              loadSettings().catch(() => {});
-              onChanged();
-            }}
-          />
           {generated && <Notice kind="ok">{generated.message}</Notice>}
           {generated?.warning && <Notice kind="warn">{generated.warning}</Notice>}
-          <MyPlan version={version} pro={settings.pro} onChanged={onChanged} onOpenDay={openDay} onUpgrade={upgrade} />
+          {editing ? (
+            <>
+              <button type="button" className="u-link" style={{ alignSelf: 'flex-start' }} onClick={() => setEditing(false)}>← Back to my plan</button>
+              {setup}
+            </>
+          ) : (
+            // Keyed so the plan is read again after one is created
+            <MyPlan key={generated?.message} version={version} pro={settings.pro} onChanged={onChanged} onOpenDay={openDay} onUpgrade={upgrade}
+              onEdit={() => { setGenerated(null); setEditing(true); }} setup={setup} />
+          )}
         </>
       )}
 

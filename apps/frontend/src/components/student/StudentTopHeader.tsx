@@ -24,6 +24,8 @@ import { HeaderSearch } from './HeaderSearch';
 /** Pages that show a one-line description under their title. */
 const PAGE_SUBTITLES: Record<string, string> = {
   Practice: 'Previous year questions, as papers, by subject or as your own test',
+  Progress: 'Your trends across every test',
+  Planner: 'Your study plan, day by day',
 };
 
 interface StudentTopHeaderProps {
