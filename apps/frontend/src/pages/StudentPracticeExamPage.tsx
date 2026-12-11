@@ -1841,7 +1841,7 @@ export function StudentPracticeExamPage() {
           >
             Practice
           </a>{' '}
-          / {isBookmarkSession ? sessionName : 'By subject'}
+          / {isRevisionSession ? 'Revision session' : isBookmarkSession ? sessionName : 'By subject'}
         </nav>
         <div className="pq-actions">
           {dailyUsage?.limited && (
@@ -1868,8 +1868,24 @@ export function StudentPracticeExamPage() {
         </div>
       </div>
 
+      {isRevisionSession && !isFocusMode && (
+        <div data-testid="bookmark-session" style={{ marginBottom: 16 }}>
+          <h1 className="u-page-title" style={{ margin: 0 }}>Revision session</h1>
+          <p className="u-page-sub" style={{ margin: '4px 0 12px' }}>
+            {totalQuestions} {totalQuestions === 1 ? 'question' : 'questions'} due today
+          </p>
+          <div className="u-card" style={{ padding: '14px 18px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13.5, marginBottom: 8 }}>
+              <strong>{Math.min(currentQIndex + 1, totalQuestions)} of {totalQuestions}</strong>
+              <span className="u-muted">~{Math.max(0, Math.round((totalQuestions - Object.keys(revealedMap).length) * 0.7))} min left</span>
+            </div>
+            <div className="u-bar"><span style={{ width: `${totalQuestions ? Math.round((Object.keys(revealedMap).length / totalQuestions) * 100) : 0}%` }} /></div>
+          </div>
+        </div>
+      )}
+
       {/* Bookmark session: the filters don't apply, so a banner replaces them */}
-      {isBookmarkSession && !isFocusMode && (
+      {isBookmarkSession && !isRevisionSession && !isFocusMode && (
         <div style={{ marginBottom: 16 }}>
           <div
             data-testid="bookmark-session"
@@ -1900,10 +1916,10 @@ export function StudentPracticeExamPage() {
             )}
             <button
               type="button"
-              onClick={() => navigate(isRevisionSession ? '/dashboard' : isMistakeSession ? '/mistakes' : isSearchSession ? '/dashboard' : '/bookmarks')}
+              onClick={() => navigate(isRevisionSession ? '/revision' : isMistakeSession ? '/mistakes' : isSearchSession ? '/dashboard' : '/bookmarks')}
               style={{ background: 'none', border: 'none', color: 'var(--accent-primary)', fontWeight: 700, cursor: 'pointer', fontSize: 13.5 }}
             >
-              {isRevisionSession || isSearchSession ? 'Back to dashboard' : isMistakeSession ? 'Back to mistake notebook' : 'Back to bookmarks'}
+              {isRevisionSession ? 'Back to revision' : isSearchSession ? 'Back to dashboard' : isMistakeSession ? 'Back to mistake notebook' : 'Back to bookmarks'}
             </button>
           </div>
         </div>
@@ -3956,7 +3972,31 @@ export function StudentPracticeExamPage() {
               />
             </section>
           )}
-          {!isTabletOrBelow && (
+          {isRevisionSession && (() => {
+            const results = Object.values(revealedMap);
+            const right = results.filter((r) => r.is_user_correct).length;
+            const tricky = results.length - right;
+            const row = (label: string, value: number) => (
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderTop: '1px solid var(--border-color)', fontSize: 14 }}>
+                <span className="u-muted">{label}</span>
+                <strong>{value}</strong>
+              </div>
+            );
+            return (
+              <section className="u-card" data-testid="revision-stats">
+                <div className="u-label" style={{ marginBottom: 8 }}>This session</div>
+                {row('Right so far', right)}
+                {row('Still tricky', tricky)}
+                {row('Moving to a later review', right)}
+                {row('Back sooner', tricky)}
+                <p className="u-muted" style={{ fontSize: 13, margin: '10px 0 14px', lineHeight: 1.5 }}>
+                  Each answer schedules the next review: sooner if wrong, later if right.
+                </p>
+                <button type="button" className="u-btn u-btn-block" onClick={() => handleFinishPracticeExam()}>End session</button>
+              </section>
+            );
+          })()}
+          {!isTabletOrBelow && !isRevisionSession && (
             <section className="u-card pq-similar" ref={similarRef}>
               <RecommendedQuestionsPanel
                 subtitle={
