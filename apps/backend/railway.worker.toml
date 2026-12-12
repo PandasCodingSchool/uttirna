@@ -1,0 +1,11 @@
+# Railway service: Celery worker (PDF pipeline, translations, enrichment).
+# Same repo and Root Directory as the API (apps/backend); in the service settings set
+# "Config file path" to /apps/backend/railway.worker.toml. Give it the same variables as the API.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "python worker.py"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 import react from '@astrojs/react';
 import { fileURLToPath } from 'node:url';
 
@@ -45,7 +46,8 @@ const redirectAppPathsToSpa = {
 export default defineConfig({
   site: 'https://examplanner.in',
   output: 'static',
-  adapter: node({ mode: 'standalone' }),
+  // Vercel sets VERCEL=1 during its builds; the Docker/VPS build keeps the Node server.
+  adapter: process.env.VERCEL ? vercel() : node({ mode: 'standalone' }),
   integrations: [react()],
   trailingSlash: 'never',
   server: { port: 4321, host: true },

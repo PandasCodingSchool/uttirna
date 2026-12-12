@@ -1,0 +1,12 @@
+# Railway service: API. Create the service with Root Directory = apps/backend.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# Start command first creates the schema on a fresh database (otherwise applies migrations), then starts the API.
+startCommand = "sh -c 'python -m app.scripts.init_schema && exec uvicorn app.fastapi_server:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips=\"*\"'"
+healthcheckPath = "/api/v1/health"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

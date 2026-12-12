@@ -12,4 +12,6 @@ RUN uv pip install --system --no-cache -r pyproject.toml
 # Copy application source (code changes no longer bust the dependency layer)
 COPY . .
 
-CMD ["uvicorn", "app.fastapi_server:app", "--host", "0.0.0.0", "--port", "8000"]
+# Creates the schema on a fresh database (otherwise applies migrations), ensures the Super Admin exists, then starts the API.
+# PORT is injected by Railway; defaults to 8000 elsewhere.
+CMD ["sh", "-c", "python -m app.scripts.init_schema && python -m app.scripts.init_superadmin && exec uvicorn app.fastapi_server:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
