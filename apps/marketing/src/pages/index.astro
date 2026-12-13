@@ -1,25 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../islands/Hero';
-import CTA from '../islands/CTA';
-import { WorkflowSection } from '@app/components/landing/WorkflowSection';
-import { FeaturesSection } from '@app/components/landing/FeaturesSection';
-import { WhySection } from '@app/components/landing/WhySection';
-import { StatsSection } from '@app/components/landing/StatsSection';
-import { Testimonials } from '@app/components/landing/Testimonials';
+import LandingHeader from '../components/landing/LandingHeader.astro';
+import LandingHero from '../components/landing/LandingHero.astro';
+import LandingSections from '../components/landing/LandingSections.astro';
+import LandingFooter from '../components/landing/LandingFooter.astro';
 import { organizationLd, websiteLd } from '../lib/jsonld';
 ---
 
 <BaseLayout
   title="Uttirna – PYQ-Based UPSC & State PSC Preparation Platform"
-  description="Prepare for UPSC CSE and State PSC exams PYQ-first: 25+ years of previous year questions, smart mock tests, daily current affairs and AI analytics."
+  description="Practise real previous-year questions, sit them as timed tests, understand every mistake, and follow a plan that fits your day. In English, हिंदी or मराठी."
   jsonLd={[organizationLd, websiteLd]}
 >
-  <Hero client:load path="/" />
-  <WorkflowSection />
-  <FeaturesSection />
-  <WhySection />
-  <StatsSection client:visible />
-  <Testimonials client:visible />
-  <CTA client:visible />
+  <LandingHeader slot="header" />
+  <LandingHero />
+  <LandingSections />
+  <LandingFooter slot="footer" />
 </BaseLayout>

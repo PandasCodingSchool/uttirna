@@ -37,9 +37,9 @@ function TrendCard({ title, note, data, field, color, unit }: {
       <ResponsiveContainer width="100%" height={130}>
         <LineChart data={data} margin={{ top: 12, right: 8, bottom: 0, left: 8 }}>
           {/* Keyed by position: two tests on one day share a date label, which would merge their points */}
-          <XAxis dataKey="idx" tickFormatter={(i) => data[i]?.label || ''} tick={{ fontSize: 11, fill: '#5B6E7B' }} tickLine={false} axisLine={{ stroke: '#DCE5EA' }} interval="preserveStartEnd" />
+          <XAxis dataKey="idx" tickFormatter={(i: any) => data[Number(i)]?.label || ''} tick={{ fontSize: 11, fill: '#5B6E7B' }} tickLine={false} axisLine={{ stroke: '#DCE5EA' }} interval="preserveStartEnd" />
           <YAxis hide domain={['auto', 'auto']} />
-          <Tooltip labelFormatter={(i) => data[Number(i)]?.label} formatter={(v) => [`${v}${unit}`, title]} />
+          <Tooltip labelFormatter={(i: any) => data[Number(i)]?.label} formatter={(v: any) => [`${v}${unit}`, title]} />
           <Line type="monotone" dataKey={field} stroke={color} strokeWidth={2.5} dot={{ r: 3, fill: color }} connectNulls isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>

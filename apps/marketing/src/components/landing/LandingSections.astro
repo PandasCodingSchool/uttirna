@@ -1,0 +1,1335 @@
+---
+const paletteCells = [
+  'ans', 'ans', 'ans', 'rev', 'ans', 'ans', 'unv', 'ans',
+  'ans', 'ans', 'rev', 'ans', 'ans', 'unv', 'unv', 'unv',
+] as const;
+
+const faqs = [
+  {
+    q: 'Which exams are covered?',
+    a: 'UPSC Civil Services Prelims, MPSC Rajyaseva and BPSC CCE, with more state PSCs being added. Every question is from a real previous-year paper.',
+    open: true,
+  },
+  {
+    q: 'Are the questions available in Hindi and Marathi?',
+    a: 'Yes. English is always available, and you can add Hindi or Marathi as a second language and switch on any question or solution.',
+  },
+  {
+    q: 'Can I use it without signing up?',
+    a: 'You can try 5 PYQs as a guest in any of the three languages and see your score. Sign up free to save progress.',
+  },
+  {
+    q: 'What happens if I miss a day?',
+    a: 'Nothing dramatic. Your plan offers a short catch-up or spreads the topic over the week. Rest days never break your streak.',
+  },
+  {
+    q: 'Does it work on my phone and laptop?',
+    a: 'Yes: Android, iPhone and the web, with your progress synced. Downloaded papers also work offline on your phone.',
+  },
+];
+---
+
+<div class="ut-sections">
+  <!-- 1. Exam Trust Strip -->
+  <section class="ut-strip">
+    <div class="ut-container ut-strip-inner">
+      <span class="ut-strip-label">Previous year questions for</span>
+      <span class="ut-strip-exam">UPSC Civil Services</span>
+      <span class="ut-strip-exam">MPSC Rajyaseva</span>
+      <span class="ut-strip-exam">BPSC CCE</span>
+      <span class="ut-strip-exam">More state PSCs</span>
+    </div>
+  </section>
+
+  <!-- 2. How it works (#features) -->
+  <section id="features" class="ut-sec ut-bg-soft">
+    <div class="ut-container ut-sec-stack">
+      <div class="ut-eyebrow">How it works</div>
+      <div class="ut-heading-group">
+        <h2 class="ut-h2">Four steps, repeated until you pass</h2>
+        <p class="ut-lead">
+          The same loop toppers use, without the spreadsheets: practise, test, learn from mistakes, plan the next day.
+        </p>
+      </div>
+
+      <div class="ut-steps-grid">
+        <!-- Step 1 -->
+        <div class="ut-step-card">
+          <div class="ut-step-head">
+            <span class="ut-step-num">1</span>
+            <h3 class="ut-step-title">Practise PYQs</h3>
+          </div>
+          <p class="ut-step-desc">
+            Every question by year, subject, topic or difficulty. See which topics come up most.
+          </p>
+          <div class="ut-step-preview">
+            <div class="ut-prev-row">
+              <span class="ut-prev-bold">Prelims 2025 · GS I</span>
+              <span class="ut-pill ut-pill-teal">New</span>
+            </div>
+            <div class="ut-prev-row">
+              <span class="ut-prev-bold">Prelims 2024 · GS I</span>
+              <span class="ut-pill ut-pill-green">96.00</span>
+            </div>
+            <div class="ut-prev-row">
+              <span class="ut-prev-bold">Economy · 221 PYQs</span>
+              <span class="ut-pill ut-pill-neutral">28%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="ut-step-card">
+          <div class="ut-step-head">
+            <span class="ut-step-num">2</span>
+            <h3 class="ut-step-title">Sit timed tests</h3>
+          </div>
+          <p class="ut-step-desc">
+            Real papers with a palette, mark-for-review and negative marking. Pause and resume any time.
+          </p>
+          <div class="ut-step-preview">
+            <div class="ut-palette-grid" aria-hidden="true">
+              {paletteCells.map((state) => <span class={`ut-pal-cell is-${state}`}></span>)}
+            </div>
+            <div class="ut-prev-row">
+              <span>How sure? <strong>50-50</strong></span>
+              <strong class="ut-timer">1:12:40</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="ut-step-card">
+          <div class="ut-step-head">
+            <span class="ut-step-num">3</span>
+            <h3 class="ut-step-title">Understand mistakes</h3>
+          </div>
+          <p class="ut-step-desc">
+            Option-by-option reasoning, common traps and key takeaways for every question.
+          </p>
+          <div class="ut-step-preview">
+            <div class="ut-reason-row">
+              <span role="img" aria-label="Right" class="ut-icon-dot is-right">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#155C3A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+              <span><strong>(b)</strong> Statements 1 and 3 match Article 280</span>
+            </div>
+            <div class="ut-reason-row">
+              <span role="img" aria-label="Wrong" class="ut-icon-dot is-wrong">
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#7D1A14" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </span>
+              <span><strong>(a)</strong> Statement 2 is advisory, not binding</span>
+            </div>
+            <div class="ut-trap-note">Common trap: constitutional ≠ binding</div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="ut-step-card">
+          <div class="ut-step-head">
+            <span class="ut-step-num">4</span>
+            <h3 class="ut-step-title">Follow a plan</h3>
+          </div>
+          <p class="ut-step-desc">
+            A daily plan to your exam date that puts weak topics first and catches up on missed days.
+          </p>
+          <div class="ut-step-preview">
+            <div class="ut-plan-row">
+              <span role="img" aria-label="Done" class="ut-chk is-done">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+              <span class="ut-plan-text is-done">Polity · Parliament</span>
+              <span class="ut-plan-dur">30 min</span>
+            </div>
+            <div class="ut-plan-row">
+              <span role="img" aria-label="Not done" class="ut-chk"></span>
+              <span class="ut-plan-text">Economy · Inflation</span>
+              <span class="ut-plan-dur">45 min</span>
+            </div>
+            <div class="ut-plan-row">
+              <span role="img" aria-label="Not done" class="ut-chk"></span>
+              <span class="ut-plan-text">Revision · 18 due</span>
+              <span class="ut-plan-dur">30 min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Reports -->
+  <section class="ut-sec ut-bg-white">
+    <div class="ut-container">
+      <div class="ut-split">
+        <div class="ut-split-left">
+          <div class="ut-eyebrow">Reports</div>
+          <div class="ut-heading-group">
+            <h2 class="ut-h2">Know exactly what to fix after every test</h2>
+            <p class="ut-lead">
+              Score with negative marking, readiness against the cut-off, and an estimated percentile. But first: the few things worth your next hour.
+            </p>
+          </div>
+
+          <div class="ut-bullet">
+            <span class="ut-bullet-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#155C3A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            <div>
+              <div class="ut-bullet-title">Where marks slip</div>
+              <div class="ut-bullet-desc">By subject, topic, difficulty and question type, with time spent on each.</div>
+            </div>
+          </div>
+
+          <div class="ut-bullet">
+            <span class="ut-bullet-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#155C3A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            <div>
+              <div class="ut-bullet-title">How you guess</div>
+              <div class="ut-bullet-desc">See whether Sure, 50-50 and Guess answers help or hurt, and how often you change right answers.</div>
+            </div>
+          </div>
+
+          <div class="ut-bullet">
+            <span class="ut-bullet-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#155C3A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            <div>
+              <div class="ut-bullet-title">Same theme, other years</div>
+              <div class="ut-bullet-desc">Jump to every PYQ on the topic you just missed.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ut-split-right">
+          <section class="ut-report-card" aria-label="Sample diagnostic report">
+            <div class="ut-report-head">
+              <span class="ut-report-title">Your next three steps</span>
+              <span class="ut-report-sub">from 11 insights</span>
+            </div>
+
+            <div class="ut-insight-row">
+              <span class="ut-insight-num">1</span>
+              <div>
+                <div class="ut-insight-main">Economy: 6 of 15 right</div>
+                <div class="ut-insight-sub">Practise 20 inflation &amp; banking PYQs</div>
+              </div>
+            </div>
+
+            <div class="ut-insight-row">
+              <span class="ut-insight-num">2</span>
+              <div>
+                <div class="ut-insight-main">Blind guesses: 2 right, 7 wrong</div>
+                <div class="ut-insight-sub">Net −0.62. Keep your 50-50s, skip the rest</div>
+              </div>
+            </div>
+
+            <div class="ut-insight-row">
+              <span class="ut-insight-num">3</span>
+              <div>
+                <div class="ut-insight-main">4 right answers changed to wrong</div>
+                <div class="ut-insight-sub">All on multi-statement questions</div>
+              </div>
+            </div>
+
+            <div class="ut-bars">
+              <div class="ut-bar-row">
+                <span class="ut-bar-label">History</span>
+                <div aria-hidden="true" class="ut-bar-track">
+                  <div class="ut-bar-fill" style="width: 79%; background: #1F7F77"></div>
+                </div>
+                <span class="ut-bar-val">11/14</span>
+              </div>
+              <div class="ut-bar-row">
+                <span class="ut-bar-label">Polity</span>
+                <div aria-hidden="true" class="ut-bar-track">
+                  <div class="ut-bar-fill" style="width: 62%; background: #1F7F77"></div>
+                </div>
+                <span class="ut-bar-val">10/16</span>
+              </div>
+              <div class="ut-bar-row">
+                <span class="ut-bar-label is-weak">Economy</span>
+                <div aria-hidden="true" class="ut-bar-track">
+                  <div class="ut-bar-fill" style="width: 40%; background: #F2B84B"></div>
+                </div>
+                <span class="ut-bar-val">6/15</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Three languages (#languages) -->
+  <section id="languages" class="ut-sec ut-bg-soft">
+    <div class="ut-container ut-sec-stack">
+      <div class="ut-eyebrow">Three languages</div>
+      <div class="ut-heading-group">
+        <h2 class="ut-h2">Read it the way you think</h2>
+        <p class="ut-lead">
+          English is always there. Add <span lang="hi" class="ut-deva">हिंदी</span> or{' '}
+          <span lang="mr" class="ut-deva">मराठी</span> and switch any question, solution or explainer with one tap, even in the middle of a test.
+        </p>
+      </div>
+
+      <div class="ut-lang-grid">
+        <div lang="en" class="ut-lang-card">
+          <span class="ut-lang-tag">English</span>
+          <p class="ut-lang-q">Which river flows west into the Arabian Sea?</p>
+          <div class="ut-lang-opt"><span class="ut-lang-opt-key">(a)</span>Godavari</div>
+          <div class="ut-lang-opt"><span class="ut-lang-opt-key">(b)</span>Narmada</div>
+        </div>
+
+        <div lang="hi" class="ut-lang-card">
+          <span class="ut-lang-tag ut-deva">हिंदी</span>
+          <p class="ut-lang-q is-deva">कौन-सी नदी पश्चिम की ओर बहकर अरब सागर में मिलती है?</p>
+          <div class="ut-lang-opt is-deva"><span class="ut-lang-opt-key">(a)</span>गोदावरी</div>
+          <div class="ut-lang-opt is-deva"><span class="ut-lang-opt-key">(b)</span>नर्मदा</div>
+        </div>
+
+        <div lang="mr" class="ut-lang-card">
+          <span class="ut-lang-tag ut-deva">मराठी</span>
+          <p class="ut-lang-q is-deva">कोणती नदी पश्चिमेकडे वाहत जाऊन अरबी समुद्राला मिळते?</p>
+          <div class="ut-lang-opt is-deva"><span class="ut-lang-opt-key">(a)</span>गोदावरी</div>
+          <div class="ut-lang-opt is-deva"><span class="ut-lang-opt-key">(b)</span>नर्मदा</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Built for real days -->
+  <section class="ut-sec ut-bg-white">
+    <div class="ut-container ut-sec-stack">
+      <div class="ut-eyebrow">Built for real days</div>
+      <div class="ut-heading-group">
+        <h2 class="ut-h2">Ten minutes on the bus or two hours at midnight</h2>
+      </div>
+
+      <div class="ut-days-grid">
+        <div class="ut-day-item">
+          <span class="ut-day-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#155C56" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2.5 2M10 2h4" />
+            </svg>
+          </span>
+          <div class="ut-day-title">Short sessions count</div>
+          <div class="ut-day-desc">A 10-question set on the commute moves your plan and streak forward.</div>
+        </div>
+
+        <div class="ut-day-item">
+          <span class="ut-day-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#155C56" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M20 14A8 8 0 1110 4a6 6 0 0010 10z" />
+            </svg>
+          </span>
+          <div class="ut-day-title">Easy on tired eyes</div>
+          <div class="ut-day-desc">A calm dark theme and adjustable text size for long late-night reading.</div>
+        </div>
+
+        <div class="ut-day-item">
+          <span class="ut-day-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#155C56" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 3l18 18M8.5 16.5a5 5 0 017 0M5 12.5a10 10 0 015.5-2.8M19 12.5a10 10 0 00-3-2.1M2 9a15 15 0 015-2.6M22 9a15 15 0 00-8.5-3.4" />
+              <circle cx="12" cy="20" r="0.8" />
+            </svg>
+          </span>
+          <div class="ut-day-title">Works offline</div>
+          <div class="ut-day-desc">Download papers and keep practising. Answers sync when you’re back online.</div>
+        </div>
+
+        <div class="ut-day-item">
+          <span class="ut-day-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#155C56" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M17 2l3 3-3 3M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 01-4 4H4" />
+            </svg>
+          </span>
+          <div class="ut-day-title">Nothing slips</div>
+          <div class="ut-day-desc">Mistakes come back for revision on a schedule, so they don’t repeat in the exam.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Stay motivated -->
+  <section class="ut-sec ut-bg-soft">
+    <div class="ut-container">
+      <div class="ut-split">
+        <div class="ut-split-left ut-mot-left">
+          <div class="ut-eyebrow">Stay motivated</div>
+          <div class="ut-heading-group">
+            <h2 class="ut-h2">Progress you can feel, without the guilt</h2>
+            <p class="ut-lead">
+              Streaks, XP, badges and a state leaderboard keep you going. Challenge friends to a timed set of PYQs with one link. Miss a day? Your plan adjusts. No lectures.
+            </p>
+          </div>
+        </div>
+
+        <div class="ut-mot-right">
+          <div class="ut-mot-grid">
+            <section class="ut-mot-card">
+              <div class="ut-mot-big">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#F2B84B" aria-hidden="true" style="flex: none">
+                  <path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" />
+                </svg>
+                12
+              </div>
+              <div class="ut-mot-sub">day streak · rest days never break it</div>
+            </section>
+
+            <section class="ut-mot-card">
+              <div class="ut-mot-big">#1,204</div>
+              <div class="ut-mot-sub">in Maharashtra · ↑38 today</div>
+            </section>
+
+            <section class="ut-mot-card ut-mot-wide">
+              <div class="ut-sprint-row">
+                <span class="ut-sprint-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A4F00" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 13v4M8 21h8M9 17h6" />
+                  </svg>
+                </span>
+                <div>
+                  <div class="ut-sprint-title">Polity sprint</div>
+                  <div class="ut-sprint-sub">25 Q · 14 friends · you’re 3rd</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Pricing (#pricing) -->
+  <section id="pricing" class="ut-sec ut-bg-white">
+    <div class="ut-container ut-sec-stack">
+      <div class="ut-eyebrow">Pricing</div>
+      <div class="ut-heading-group">
+        <h2 class="ut-h2">Start free. Go Pro when you’re ready.</h2>
+        <p class="ut-lead">Prices shown are placeholders.</p>
+      </div>
+
+      <div class="ut-price-grid">
+        <!-- Free -->
+        <div class="ut-price-card">
+          <div class="ut-plan-name">Free</div>
+          <div class="ut-plan-price">
+            <span class="ut-price-num">₹0</span>
+            <span class="ut-price-per">forever</span>
+          </div>
+          <ul class="ut-plan-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>20 questions a day</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>Test score and full solutions</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>Study plans up to 7 days</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>1 challenge a week</span>
+            </li>
+          </ul>
+          <div class="ut-plan-cta">
+            <a href="/signup" class="ut-plan-btn">Start free</a>
+          </div>
+        </div>
+
+        <!-- Pro Monthly -->
+        <div class="ut-price-card">
+          <div class="ut-plan-name">Pro Monthly</div>
+          <div class="ut-plan-price">
+            <span class="ut-price-num">₹299</span>
+            <span class="ut-price-per">per month</span>
+          </div>
+          <ul class="ut-plan-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>Unlimited questions and challenges</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>Full test analysis and readiness</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>Mistake notebook and revision plan</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>Plans to your exam date, weak topics first</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>PDF, calendar and share your plan</span>
+            </li>
+          </ul>
+          <div class="ut-plan-cta">
+            <a href="/signup" class="ut-plan-btn">Choose monthly</a>
+          </div>
+        </div>
+
+        <!-- Pro Annual -->
+        <div class="ut-price-card is-featured">
+          <span class="ut-best-badge">Best value</span>
+          <div class="ut-plan-name is-featured">Pro Annual</div>
+          <div class="ut-plan-price">
+            <span class="ut-price-num">₹2,499</span>
+            <span class="ut-price-per">per year · ₹208 a month</span>
+          </div>
+          <ul class="ut-plan-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>Everything in Pro</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>Save 30% against monthly</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span>One payment, no renewals to watch</span>
+            </li>
+          </ul>
+          <div class="ut-plan-cta">
+            <a href="/signup" class="ut-plan-btn is-primary">Choose annual</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FAQ (#faq) -->
+  <section id="faq" class="ut-sec ut-bg-soft">
+    <div class="ut-container ut-sec-stack">
+      <div class="ut-eyebrow">FAQ</div>
+      <div class="ut-heading-group">
+        <h2 class="ut-h2">Questions aspirants ask us</h2>
+      </div>
+
+      <div class="ut-faq-list">
+        {faqs.map((item) => (
+          <details open={item.open} class="ut-faq-item">
+            <summary class="ut-faq-q">
+              <span>{item.q}</span>
+              <svg class="ut-faq-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6E7B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </summary>
+            <p class="ut-faq-a">{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Final CTA Banner -->
+  <section class="ut-cta-sec ut-bg-soft">
+    <div class="ut-container">
+      <div class="ut-cta-box">
+        <svg class="ut-cta-art" width="240" height="146" viewBox="0 0 360 220" aria-hidden="true">
+          <path
+            d="M10 210H95V150H180V90H265V30"
+            fill="none"
+            stroke="#B9DDD8"
+            stroke-width="28"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="318" cy="34" r="22" fill="#F7D894" />
+        </svg>
+        <h2 class="ut-cta-h2">Your next step is 10 minutes away.</h2>
+        <p class="ut-cta-sub">Start with today’s 20 free questions.</p>
+        <div class="ut-cta-btns">
+          <a href="/signup" class="ut-cta-primary">Start free</a>
+          <a href="/guest-exam" class="ut-cta-secondary">Try 5 PYQs, no sign-up</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .ut-sections {
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-variant-ligatures: none;
+    font-feature-settings: 'liga' 0, 'clig' 0, 'dlig' 0, 'calt' 0;
+    color: #10222C;
+  }
+  .ut-deva {
+    font-family: 'Mukta', sans-serif;
+  }
+  .ut-bg-soft {
+    background: #F6F9FA;
+  }
+  .ut-bg-white {
+    background: #FFFFFF;
+  }
+  .ut-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 48px);
+    box-sizing: border-box;
+    width: 100%;
+  }
+  .ut-sec {
+    padding: clamp(56px, 8vw, 104px) 0;
+  }
+  .ut-sec-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 4vw, 48px);
+  }
+  .ut-eyebrow {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #155C56;
+  }
+  .ut-heading-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ut-h2 {
+    margin: 0;
+    font-size: clamp(30px, 3.6vw, 46px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    max-width: 760px;
+    color: #10222C;
+  }
+  .ut-lead {
+    margin: 0;
+    font-size: clamp(16px, 1.6vw, 19px);
+    line-height: 1.55;
+    color: #3E5260;
+    max-width: 640px;
+  }
+
+  /* ---- 1. Strip ---- */
+  .ut-strip {
+    border-top: 1px solid #DCE5EA;
+    border-bottom: 1px solid #DCE5EA;
+    background: #FFFFFF;
+  }
+  .ut-strip-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 32px;
+    align-items: center;
+    justify-content: center;
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+  .ut-strip-label {
+    font-size: 14px;
+    color: #5B6E7B;
+    font-weight: 700;
+  }
+  .ut-strip-exam {
+    font-size: 17px;
+    font-weight: 800;
+    color: #3E5260;
+  }
+
+  /* ---- 2. How it works ---- */
+  .ut-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+    gap: 16px;
+  }
+  .ut-step-card {
+    background: #FFFFFF;
+    border: 1px solid #DCE5EA;
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ut-step-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ut-step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: #1F7F77;
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 800;
+    flex: none;
+  }
+  .ut-step-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #10222C;
+  }
+  .ut-step-desc {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #3E5260;
+  }
+  .ut-step-preview {
+    margin-top: auto;
+    background: #F6F9FA;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ut-prev-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .ut-prev-bold {
+    font-weight: 700;
+  }
+  .ut-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex: none;
+  }
+  .ut-pill-teal {
+    background: #E1F1EF;
+    color: #155C56;
+  }
+  .ut-pill-green {
+    background: #E4F3EA;
+    color: #155C3A;
+  }
+  .ut-pill-neutral {
+    background: #EEF3F5;
+    color: #3E5260;
+  }
+  .ut-palette-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .ut-pal-cell {
+    height: 22px;
+    border-radius: 5px;
+    box-sizing: border-box;
+  }
+  .ut-pal-cell.is-ans {
+    background: #1F7F77;
+  }
+  .ut-pal-cell.is-rev {
+    border: 1.5px dashed #B07A12;
+    background: #FDF1D8;
+  }
+  .ut-pal-cell.is-unv {
+    border: 1.5px solid #C5D2DA;
+  }
+  .ut-timer {
+    color: #7A4F00;
+  }
+  .ut-reason-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .ut-icon-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .ut-icon-dot.is-right {
+    background: #E4F3EA;
+  }
+  .ut-icon-dot.is-wrong {
+    background: #FBEAE8;
+  }
+  .ut-trap-note {
+    font-size: 12px;
+    font-weight: 800;
+    color: #7A4F00;
+  }
+  .ut-plan-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .ut-chk {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid #9FB0BC;
+    box-sizing: border-box;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  .ut-chk.is-done {
+    background: #1F7F77;
+    border: 0;
+  }
+  .ut-plan-text {
+    flex: 1;
+  }
+  .ut-plan-text.is-done {
+    text-decoration: line-through;
+    color: #5B6E7B;
+  }
+  .ut-plan-dur {
+    color: #5B6E7B;
+  }
+
+  /* ---- 3. Reports & 6. Split layout ---- */
+  .ut-split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+  }
+  .ut-split-left {
+    flex: 1 1 400px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .ut-split-right {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .ut-bullet {
+    display: flex;
+    gap: 12px;
+  }
+  .ut-bullet-icon {
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: #E4F3EA;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .ut-bullet-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #10222C;
+  }
+  .ut-bullet-desc {
+    font-size: 15px;
+    color: #3E5260;
+    line-height: 1.5;
+  }
+  .ut-report-card {
+    background: #FFFFFF;
+    border: 1px solid #DCE5EA;
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 20px 50px rgba(16, 34, 44, 0.16);
+  }
+  .ut-report-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ut-report-title {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .ut-report-sub {
+    font-size: 13px;
+    color: #5B6E7B;
+  }
+  .ut-insight-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #DCE5EA;
+  }
+  .ut-insight-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #FDF1D8;
+    color: #7A4F00;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    flex: none;
+  }
+  .ut-insight-main {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .ut-insight-sub {
+    font-size: 13px;
+    color: #5B6E7B;
+  }
+  .ut-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 6px;
+  }
+  .ut-bar-row {
+    display: grid;
+    grid-template-columns: 96px 1fr 52px;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .ut-bar-label {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ut-bar-label.is-weak {
+    font-weight: 800;
+  }
+  .ut-bar-track {
+    height: 10px;
+    background: #EEF3F5;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .ut-bar-fill {
+    height: 10px;
+    border-radius: 10px;
+  }
+  .ut-bar-val {
+    text-align: right;
+    font-weight: 800;
+  }
+
+  /* ---- 4. Three languages ---- */
+  .ut-lang-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 16px;
+  }
+  .ut-lang-card {
+    background: #FFFFFF;
+    border: 1px solid #DCE5EA;
+    border-radius: 20px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ut-lang-tag {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: #E1F1EF;
+    color: #155C56;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .ut-lang-q {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .ut-lang-q.is-deva {
+    font-size: 17px;
+    line-height: 1.7;
+    font-family: 'Mukta', sans-serif;
+  }
+  .ut-lang-opt {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #C5D2DA;
+    font-size: 15px;
+  }
+  .ut-lang-opt.is-deva {
+    font-family: 'Mukta', sans-serif;
+  }
+  .ut-lang-opt-key {
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: #5B6E7B;
+  }
+
+  /* ---- 5. Built for real days ---- */
+  .ut-days-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 32px;
+  }
+  .ut-day-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ut-day-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #E1F1EF;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .ut-day-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #10222C;
+  }
+  .ut-day-desc {
+    font-size: 15px;
+    color: #3E5260;
+    line-height: 1.55;
+  }
+
+  /* ---- 6. Stay motivated ---- */
+  .ut-mot-left {
+    gap: 20px;
+  }
+  .ut-mot-right {
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+  .ut-mot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .ut-mot-card {
+    background: #FFFFFF;
+    border: 1px solid #DCE5EA;
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ut-mot-wide {
+    grid-column: 1 / -1;
+  }
+  .ut-mot-big {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 28px;
+    font-weight: 800;
+    color: #10222C;
+  }
+  .ut-mot-sub {
+    font-size: 13px;
+    color: #5B6E7B;
+  }
+  .ut-sprint-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .ut-sprint-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #FDF1D8;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .ut-sprint-title {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .ut-sprint-sub {
+    font-size: 12px;
+    color: #5B6E7B;
+  }
+
+  /* ---- 7. Pricing ---- */
+  .ut-price-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+  .ut-price-card {
+    position: relative;
+    border: 1px solid #DCE5EA;
+    background: #FFFFFF;
+    border-radius: 24px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ut-price-card.is-featured {
+    border: 2px solid #1F7F77;
+    background: #E1F1EF;
+  }
+  .ut-best-badge {
+    position: absolute;
+    top: -12px;
+    right: 20px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 12px;
+    background: #F2B84B;
+    color: #1A1406;
+    font-size: 12px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+  .ut-plan-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #3E5260;
+  }
+  .ut-plan-name.is-featured {
+    color: #155C56;
+  }
+  .ut-plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ut-price-num {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #10222C;
+    line-height: 1.1;
+  }
+  .ut-price-per {
+    font-size: 14px;
+    color: #5B6E7B;
+  }
+  .ut-plan-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ut-plan-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #10222C;
+  }
+  .ut-plan-cta {
+    margin-top: auto;
+  }
+  .ut-plan-btn {
+    height: 52px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #10222C;
+    border: 1px solid #C5D2DA;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .ut-plan-btn:hover {
+    border-color: #1F7F77;
+    color: #10222C;
+  }
+  .ut-plan-btn.is-primary {
+    background: #1F7F77;
+    color: #FFFFFF;
+    border: 0;
+    font-weight: 800;
+  }
+  .ut-plan-btn.is-primary:hover {
+    background: #18665F;
+    color: #FFFFFF;
+  }
+
+  /* ---- 8. FAQ ---- */
+  .ut-faq-item {
+    border-bottom: 1px solid #DCE5EA;
+    padding: 18px 0;
+  }
+  .ut-faq-q {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 18px;
+    font-weight: 800;
+    min-height: 32px;
+    align-items: center;
+    color: #10222C;
+  }
+  .ut-faq-q::-webkit-details-marker {
+    display: none;
+  }
+  .ut-faq-chev {
+    transition: transform 0.18s ease;
+  }
+  .ut-faq-item[open] .ut-faq-chev {
+    transform: rotate(180deg);
+  }
+  .ut-faq-a {
+    margin: 12px 0 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #3E5260;
+    max-width: 760px;
+  }
+
+  /* ---- 9. Final CTA Banner ---- */
+  .ut-cta-sec {
+    padding: 0 0 clamp(56px, 8vw, 96px);
+  }
+  .ut-cta-box {
+    background: #E1F1EF;
+    border-radius: 32px;
+    padding: clamp(36px, 5vw, 64px);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .ut-cta-art {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .ut-cta-h2 {
+    margin: 0;
+    font-size: clamp(30px, 3.6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    max-width: 620px;
+    position: relative;
+    color: #10222C;
+  }
+  .ut-cta-sub {
+    margin: 0;
+    font-size: 18px;
+    color: #3E5260;
+    position: relative;
+  }
+  .ut-cta-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .ut-cta-primary {
+    height: 56px;
+    padding: 0 24px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: #1F7F77;
+    color: #FFFFFF;
+    border: 0;
+    font-size: 16px;
+    font-weight: 800;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+  }
+  .ut-cta-primary:hover {
+    background: #18665F;
+    color: #FFFFFF;
+  }
+  .ut-cta-secondary {
+    height: 56px;
+    padding: 0 24px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #10222C;
+    border: 1px solid #C5D2DA;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: border-color 0.15s ease;
+  }
+  .ut-cta-secondary:hover {
+    border-color: #1F7F77;
+    color: #10222C;
+  }
+
+  @media (max-width: 520px) {
+    .ut-mot-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

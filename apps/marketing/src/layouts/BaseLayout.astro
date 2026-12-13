@@ -5,7 +5,10 @@ import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
 import '@fontsource/manrope/800.css';
 import '@fontsource/mukta/400.css';
+import '@fontsource/mukta/500.css';
 import '@fontsource/mukta/600.css';
+import '@fontsource/mukta/700.css';
+import '@fontsource/mukta/800.css';
 import '@fontsource/dm-mono/400.css';
 import '@app/index.css';
 import '@app/styles/index.css';
@@ -88,11 +91,11 @@ const gscToken = import.meta.env.PUBLIC_GSC_TOKEN;
   </head>
   <body>
     <div class="landing-page">
-      <Header />
+      {Astro.slots.has('header') ? <slot name="header" /> : <Header />}
       <main id="main">
         <slot />
       </main>
-      <Footer />
+      {Astro.slots.has('footer') ? <slot name="footer" /> : <Footer />}
     </div>
   </body>
 </html>

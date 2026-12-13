@@ -19,7 +19,16 @@ export default defineConfig(({ mode }) => {
     }
   }
 
+  const hasClerkKey = Boolean(mergedEnv.VITE_CLERK_PUBLISHABLE_KEY?.trim());
+
   return {
+    resolve: hasClerkKey
+      ? undefined
+      : {
+          alias: {
+            '@clerk/clerk-react': path.resolve(frontendDir, 'src/utils/clerkFallback.tsx'),
+          },
+        },
     plugins: [
       react(),
       {

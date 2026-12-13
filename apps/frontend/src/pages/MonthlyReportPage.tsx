@@ -124,7 +124,7 @@ export function MonthlyReportPage() {
                     <LineChart data={curve} margin={{ top: 10, right: 16, bottom: 0, left: 16 }}>
                       <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#5B6E7B' }} tickLine={false} axisLine={{ stroke: '#DCE5EA' }} />
                       <YAxis hide domain={[0, 100]} />
-                      <Tooltip formatter={(v) => [`${v}%`, 'Readiness']} />
+                      <Tooltip formatter={(v: any) => [`${v}%`, 'Readiness']} />
                       <Line type="monotone" dataKey="readiness_index" stroke="#1F7F77" strokeWidth={2.5} dot={{ r: 4, fill: '#1F7F77' }} connectNulls isAnimationActive={false} />
                     </LineChart>
                   </ResponsiveContainer>

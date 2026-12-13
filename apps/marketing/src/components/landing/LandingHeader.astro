@@ -1,0 +1,167 @@
+---
+const links = [
+  { label: 'Features', href: '#features' },
+  { label: 'Languages', href: '#languages' },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'FAQ', href: '#faq' },
+];
+---
+
+<header class="ut-header">
+  <div class="ut-header-inner">
+    <a href="/" class="ut-brand" aria-label="Uttirna home">
+      <svg width="30" height="30" viewBox="0 0 112 112" aria-hidden="true" style="flex: none">
+        <path
+          d="M20 88H42V66H64V44H86"
+          fill="none"
+          stroke="#1F7F77"
+          stroke-width="13"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="88" cy="20" r="11" fill="#F2B84B" />
+      </svg>
+      <span class="ut-brand-word">uttirna</span>
+    </a>
+
+    <nav aria-label="Site" class="ut-nav">
+      {links.map((l) => <a href={l.href} class="ut-nav-link">{l.label}</a>)}
+    </nav>
+
+    <div class="ut-actions" data-auth="guest">
+      <a href="/signin" class="ut-btn-signin ut-guest">Sign in</a>
+      <a href="/signup" class="ut-btn-start ut-guest">Start free</a>
+      <a href="/dashboard" class="ut-btn-start ut-member">Dashboard</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  let signedIn = /(?:^|;\s*)__client_uat(?:_[^=]*)?=(?!0(?:;|$))[^;]+/.test(document.cookie);
+  try {
+    signedIn ||= !!localStorage.getItem('access_token');
+  } catch {}
+  if (signedIn) {
+    document.querySelectorAll('.ut-actions[data-auth]').forEach((el) => el.setAttribute('data-auth', 'member'));
+  }
+</script>
+
+<style>
+  .ut-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    border-bottom: 1px solid #DCE5EA;
+    background: rgba(246, 249, 250, 0.94);
+    backdrop-filter: blur(10px);
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-variant-ligatures: none;
+    font-feature-settings: 'liga' 0, 'clig' 0, 'dlig' 0, 'calt' 0;
+  }
+  .ut-header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 48px);
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 72px;
+    flex-wrap: wrap;
+  }
+  .ut-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #10222C;
+    margin-right: auto;
+  }
+  .ut-brand:hover {
+    color: #10222C;
+  }
+  .ut-brand-word {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #10222C;
+  }
+  .ut-nav {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  .ut-nav-link {
+    font-size: 15px;
+    font-weight: 600;
+    color: #3E5260;
+    text-decoration: none;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s ease;
+  }
+  .ut-nav-link:hover {
+    color: #1F7F77;
+  }
+  .ut-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .ut-actions[data-auth='guest'] .ut-member,
+  .ut-actions[data-auth='member'] .ut-guest {
+    display: none;
+  }
+  .ut-btn-signin {
+    height: 44px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: none;
+    color: #155C56;
+    border: 0;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .ut-btn-signin:hover {
+    color: #1F7F77;
+    background: rgba(31, 127, 119, 0.06);
+  }
+  .ut-btn-start {
+    height: 44px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: #1F7F77;
+    color: #FFFFFF;
+    border: 0;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+  }
+  .ut-btn-start:hover {
+    background: #18665F;
+    color: #FFFFFF;
+  }
+
+  @media (max-width: 720px) {
+    .ut-nav {
+      display: none;
+    }
+  }
+</style>
