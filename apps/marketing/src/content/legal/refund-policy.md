@@ -5,11 +5,11 @@ updated: 2026-10-03
 reviewed: false
 ---
 
-This policy covers purchases of paid plans on examplanner.in.
+This policy covers purchases of paid plans on uttirna-app.vercel.app.
 
 ## Cancellation
 
-You can cancel a paid plan at any time from your account, or by emailing [support@examplanner.in](mailto:support@examplanner.in). After you cancel, your plan stays active until the end of the current billing period and won't renew.
+You can cancel a paid plan at any time from your account, or by emailing [support@uttirna.app](mailto:support@uttirna.app). After you cancel, your plan stays active until the end of the current billing period and won't renew.
 
 ## Refunds
 
@@ -20,8 +20,8 @@ You can cancel a paid plan at any time from your account, or by emailing [suppor
 
 ## How to request a refund
 
-Email [support@examplanner.in](mailto:support@examplanner.in) from your registered email address with your order ID and the reason for your request. Approved refunds go back to your original payment method within **5–7 business days**. When the money reaches your account depends on your bank or payment provider.
+Email [support@uttirna.app](mailto:support@uttirna.app) from your registered email address with your order ID and the reason for your request. Approved refunds go back to your original payment method within **5–7 business days**. When the money reaches your account depends on your bank or payment provider.
 
 ## Contact
 
-For questions about payments, cancellations or refunds, email [support@examplanner.in](mailto:support@examplanner.in).
+For questions about payments, cancellations or refunds, email [support@uttirna.app](mailto:support@uttirna.app).

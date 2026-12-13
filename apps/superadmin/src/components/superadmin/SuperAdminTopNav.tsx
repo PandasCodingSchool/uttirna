@@ -332,7 +332,7 @@ export function SuperAdminTopNav({ activeTab, onNavigate, onToggleSidebar, onSig
               {user.full_name || 'Super Administrator'}
             </div>
             <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
-              {user.email || 'superadmin@examplanner.com'}
+              {user.email || 'superadmin@uttirna.app'}
             </div>
           </div>
 

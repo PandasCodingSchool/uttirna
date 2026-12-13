@@ -19,7 +19,7 @@ def _html(transport: str) -> str:
     return f"""
     <html>
         <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #172033; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <h2 style="margin: 0 0 12px;">ExamPlanner test email</h2>
+            <h2 style="margin: 0 0 12px;">Uttirna test email</h2>
             <p>If you can read this, email from <strong>{escape(settings.ENVIRONMENT)}</strong> is being delivered.</p>
             <table style="font-size: 14px; border-collapse: collapse;">
                 <tr><td style="padding:4px 12px 4px 0;color:#64748B;">Transport</td><td><strong>{escape(transport)}</strong></td></tr>
@@ -32,7 +32,7 @@ def _html(transport: str) -> str:
 
 
 async def main(recipient: str) -> int:
-    subject = f"ExamPlanner test email ({settings.ENVIRONMENT})"
+    subject = f"Uttirna test email ({settings.ENVIRONMENT})"
     if settings.MAIL_USERNAME and settings.MAIL_PASSWORD:
         from fastapi_mail import FastMail, MessageSchema, MessageType
         from app.services.email_service import get_fastmail_config

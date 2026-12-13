@@ -44,7 +44,7 @@ const redirectAppPathsToSpa = {
 };
 
 export default defineConfig({
-  site: 'https://examplanner.in',
+  site: process.env.SITE_URL || 'https://uttirna-app.vercel.app',
   output: 'static',
   // Vercel sets VERCEL=1 during its builds; the Docker/VPS build keeps the Node server.
   adapter: process.env.VERCEL ? vercel() : node({ mode: 'standalone' }),

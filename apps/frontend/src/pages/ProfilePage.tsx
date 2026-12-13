@@ -412,7 +412,7 @@ export function ProfilePage() {
             </div>
 
             <div style={{ fontSize: isMobile ? 13 : 14, color: 'var(--text-muted, #5B6E7B)', marginBottom: 12, overflowWrap: 'anywhere' }}>
-              {clerkUser?.primaryEmailAddress?.emailAddress || user.email || 'superadmin@examplanner.com'}
+              {clerkUser?.primaryEmailAddress?.emailAddress || user.email || 'superadmin@uttirna.app'}
               {!(isSuperAdmin || isAdmin) && (
                 targetExam && (
                   <> • Target: <strong style={{ color: 'var(--text-primary, #10222C)' }}>{targetExam} {targetYear}</strong></>

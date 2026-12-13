@@ -34,7 +34,7 @@ async def _send_via_aws_ses(recipients: list[str], subject: str, html_body: str)
             aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
             aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY
         )
-        sender = settings.MAIL_FROM or settings.AWS_SES_SENDER or "support@examplanner.in"
+        sender = settings.MAIL_FROM or settings.AWS_SES_SENDER or "support@uttirna.app"
         response = client.send_email(
             Destination={'ToAddresses': recipients},
             Message={
@@ -61,22 +61,22 @@ async def send_subscription_confirmation(email: EmailStr, user_name: str):
                 <h2 style="color: #4F46E5;">Welcome to Premium, {user_name}! 🚀</h2>
             </div>
             
-            <p>Your payment was successful and your <strong>Premium Access</strong> to ExamPlanner is now fully active.</p>
+            <p>Your payment was successful and your <strong>Premium Access</strong> to Uttirna is now fully active.</p>
             <p>You can now instantly access all Mock Tests, advanced AI Analytics, and personalized study planning.</p>
             
             <div style="text-align: center; margin: 30px 0;">
-                <a href="https://examplanner.in/dashboard" style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">Go to Dashboard</a>
+                <a href="{settings.FRONTEND_URL.rstrip('/')}/dashboard" style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">Go to Dashboard</a>
             </div>
             
             <p>Happy studying!</p>
             <br>
-            <p style="color: #666; font-size: 14px;">The ExamPlanner Team</p>
+            <p style="color: #666; font-size: 14px;">The Uttirna Team</p>
         </body>
     </html>
     """
     
     message = MessageSchema(
-        subject="Your ExamPlanner Premium Subscription is Active! 🎉",
+        subject="Your Uttirna Premium Subscription is Active! 🎉",
         recipients=[email],
         body=html,
         subtype=MessageType.html
@@ -121,7 +121,7 @@ async def send_pending_tasks_summary_email(email: EmailStr, user_name: str, pend
             
             <p>Stay consistent and crush your goals!</p>
             <br>
-            <p style="color: #666; font-size: 14px;">The ExamPlanner Team</p>
+            <p style="color: #666; font-size: 14px;">The Uttirna Team</p>
         </body>
     </html>
     """
@@ -178,7 +178,7 @@ async def send_weekly_summary_email(email: str, user_name: str, summary: dict, u
     html = f"""
     <html>
       <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <h2 style="color:#0F172A;margin:0 0 4px">Your week on ExamPlanner</h2>
+        <h2 style="color:#0F172A;margin:0 0 4px">Your week on Uttirna</h2>
         <p style="margin:0 0 16px;color:#64748B">Hi {escape(user_name or 'there')}, here's how the last 7 days went.</p>
         <table role="presentation" style="width:100%;border-collapse:separate;border-spacing:8px"><tr>
           {stat('Questions', str(summary.get('questions', 0)))}
@@ -195,7 +195,7 @@ async def send_weekly_summary_email(email: str, user_name: str, summary: dict, u
       </body>
     </html>
     """
-    subject = "Your week on ExamPlanner"
+    subject = "Your week on Uttirna"
     try:
         if settings.MAIL_USERNAME and settings.MAIL_PASSWORD:
             message = MessageSchema(subject=subject, recipients=[email], body=html, subtype=MessageType.html)
@@ -288,26 +288,26 @@ async def send_verification_email(email: str, token: str):
         <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="background-color: #4F46E5; padding: 24px; border-radius: 12px; text-align: center; color: white;">
                 <h2 style="margin: 0; font-size: 22px;">Verify Your Email Address ✉️</h2>
-                <p style="margin: 8px 0 0 0; opacity: 0.9;">ExamPlanner AI Mentorship Platform</p>
+                <p style="margin: 8px 0 0 0; opacity: 0.9;">Uttirna AI Mentorship Platform</p>
             </div>
             
-            <p style="margin-top: 24px;">Welcome to ExamPlanner!</p>
+            <p style="margin-top: 24px;">Welcome to Uttirna!</p>
             <p>Please confirm your email address to activate your account and start your personalized AI study plan.</p>
             
             <div style="text-align: center; margin: 32px 0;">
                 <a href="{verify_url}" style="background-color: #4F46E5; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Verify Email Address</a>
             </div>
             
-            <p style="color: #666; font-size: 13px;">If you didn't create an account with ExamPlanner, you can safely ignore this email.</p>
+            <p style="color: #666; font-size: 13px;">If you didn't create an account with Uttirna, you can safely ignore this email.</p>
             <p style="color: #666; font-size: 12px; word-break: break-all;">Link: <a href="{verify_url}">{verify_url}</a></p>
             <br>
-            <p style="color: #888; font-size: 13px;">The ExamPlanner Team</p>
+            <p style="color: #888; font-size: 13px;">The Uttirna Team</p>
         </body>
     </html>
     """
     
     message = MessageSchema(
-        subject="Verify your ExamPlanner email address ✉️",
+        subject="Verify your Uttirna email address ✉️",
         recipients=[email],
         body=html,
         subtype=MessageType.html
@@ -342,7 +342,7 @@ async def send_password_reset_email(email: str, token: str):
                 <h2 style="margin: 0; font-size: 22px;">Reset Your Password 🔒</h2>
             </div>
             
-            <p style="margin-top: 24px;">We received a request to reset your password for your ExamPlanner account.</p>
+            <p style="margin-top: 24px;">We received a request to reset your password for your Uttirna account.</p>
             
             <div style="text-align: center; margin: 32px 0;">
                 <a href="{reset_url}" style="background-color: #DC2626; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Reset Password</a>
@@ -354,7 +354,7 @@ async def send_password_reset_email(email: str, token: str):
     """
     
     message = MessageSchema(
-        subject="Reset your ExamPlanner password 🔒",
+        subject="Reset your Uttirna password 🔒",
         recipients=[email],
         body=html,
         subtype=MessageType.html
@@ -395,11 +395,11 @@ async def send_staff_welcome_email(email: str, user_name: str, role_label: str, 
     <html>
         <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="background-color: #DC2626; padding: 24px; border-radius: 12px; text-align: center; color: white;">
-                <h2 style="margin: 0; font-size: 22px;">Welcome to ExamPlanner</h2>
+                <h2 style="margin: 0; font-size: 22px;">Welcome to Uttirna</h2>
             </div>
 
             <p style="margin-top: 24px;">Hi {escape(user_name)},</p>
-            <p>A Super Admin has created an ExamPlanner <strong>{escape(role_label)}</strong> account for you.</p>
+            <p>A Super Admin has created an Uttirna <strong>{escape(role_label)}</strong> account for you.</p>
 
             <p style="margin-bottom: 4px;">Sign in with this email address and the temporary password below:</p>
             <div style="background: #f3f4f6; border-radius: 8px; padding: 16px; text-align: center; font-family: monospace; font-size: 20px; letter-spacing: 1px;">{escape(temp_password)}</div>
@@ -416,7 +416,7 @@ async def send_staff_welcome_email(email: str, user_name: str, role_label: str, 
     """
 
     message = MessageSchema(
-        subject="Your ExamPlanner account is ready",
+        subject="Your Uttirna account is ready",
         recipients=[email],
         body=html,
         subtype=MessageType.html
@@ -475,7 +475,7 @@ async def send_broadcast_notification_email(
             
             <div style="background-color: #FFFFFF; padding: 24px; border: 1px solid #E2E8F0; border-top: none; border-radius: 0 0 8px 8px;">
                 <p>Hello <strong>{user_name}</strong>,</p>
-                <p>A new announcement has been published on the <strong>ExamPlanner Mentorship Platform</strong>:</p>
+                <p>A new announcement has been published on the <strong>Uttirna Mentorship Platform</strong>:</p>
                 
                 <div style="background-color: #F8FAFC; border-left: 4px solid {badge_color}; padding: 14px 16px; margin: 20px 0; border-radius: 0 4px 4px 0;">
                     <h3 style="margin: 0 0 8px 0; font-size: 16px; color: #111111;">{title}</h3>
@@ -493,7 +493,7 @@ async def send_broadcast_notification_email(
                     <a href="{detail_url}" style="color: #E31B23; word-break: break-all;">{detail_url}</a>
                 </p>
                 <p style="color: #94A3B8; font-size: 12px; margin-top: 8px;">
-                    You are receiving this email because you are a registered student or mentor on ExamPlanner.
+                    You are receiving this email because you are a registered student or mentor on Uttirna.
                 </p>
             </div>
         </body>

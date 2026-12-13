@@ -269,7 +269,7 @@ class ExamSessionService:
         if not u_obj:
             u_obj = User(
                 id=user_id,
-                email=f"candidate_{str(user_id)[:8]}@examplanner.ai",
+                email=f"candidate_{str(user_id)[:8]}@uttirna.app",
                 full_name="Candidate User",
                 role=UserRole.STUDENT,
                 status=UserStatus.ACTIVE,

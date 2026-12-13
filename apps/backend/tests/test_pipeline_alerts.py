@@ -33,7 +33,7 @@ class TestNotifyPipelineFailure(unittest.IsolatedAsyncioTestCase):
             settings.PIPELINE_ALERTS_ENABLED,
         )
         settings.DISCORD_ALERT_WEBHOOK_URL = "https://discord.test/api/webhooks/1/abc"
-        settings.PIPELINE_ALERT_EMAILS = "a@examplanner.in, b@examplanner.in"
+        settings.PIPELINE_ALERT_EMAILS = "a@uttirna.app, b@uttirna.app"
         settings.PIPELINE_ALERTS_ENABLED = True
         label = patch.object(pipeline_alert_service, "_exam_label", AsyncMock(return_value="#7 — UPSC 2024"))
         label.start()
@@ -73,7 +73,7 @@ class TestNotifyPipelineFailure(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fields["Failed step"], "OCR → FAILED")
 
         recipients, subject, html = send_email.await_args.args
-        self.assertEqual(recipients, ["a@examplanner.in", "b@examplanner.in"])
+        self.assertEqual(recipients, ["a@uttirna.app", "b@uttirna.app"])
         self.assertIn("DOCUMENT_EXTRACTION pipeline FAILED", subject)
         self.assertIn("OCR blew up", html)
 

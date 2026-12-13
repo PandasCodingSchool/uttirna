@@ -5,7 +5,7 @@ updated: 2026-10-03
 reviewed: false
 ---
 
-These Terms of Service ("Terms") govern your use of examplanner.in and the related services (the "Service") provided by Uttirna. By creating an account or using the Service, you agree to these Terms.
+These Terms of Service ("Terms") govern your use of uttirna-app.vercel.app and the related services (the "Service") provided by Uttirna. By creating an account or using the Service, you agree to these Terms.
 
 ## Your account
 
@@ -49,4 +49,4 @@ These Terms are governed by the laws of India, and disputes are subject to the j
 
 ## Contact
 
-For questions about these Terms, email [support@examplanner.in](mailto:support@examplanner.in).
+For questions about these Terms, email [support@uttirna.app](mailto:support@uttirna.app).

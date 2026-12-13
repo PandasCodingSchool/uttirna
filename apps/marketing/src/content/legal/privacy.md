@@ -5,7 +5,7 @@ updated: 2026-10-03
 reviewed: false
 ---
 
-This Privacy Policy explains how Uttirna ("we", "us") collects, uses and protects your information when you use examplanner.in and our related services (the "Service").
+This Privacy Policy explains how Uttirna ("we", "us") collects, uses and protects your information when you use uttirna-app.vercel.app and our related services (the "Service").
 
 ## Information we collect
 
@@ -38,7 +38,7 @@ We keep your information for as long as your account is active, and afterwards a
 
 ## Your rights
 
-You can access, correct or delete your personal information, or withdraw consent, by writing to us at [support@examplanner.in](mailto:support@examplanner.in). We will respond within a reasonable time and as the applicable law, including the Digital Personal Data Protection Act, 2023, requires.
+You can access, correct or delete your personal information, or withdraw consent, by writing to us at [support@uttirna.app](mailto:support@uttirna.app). We will respond within a reasonable time and as the applicable law, including the Digital Personal Data Protection Act, 2023, requires.
 
 ## Children
 
@@ -50,4 +50,4 @@ We may update this policy from time to time. The "Last updated" date above shows
 
 ## Contact
 
-For questions about this policy, email [support@examplanner.in](mailto:support@examplanner.in).
+For questions about this policy, email [support@uttirna.app](mailto:support@uttirna.app).

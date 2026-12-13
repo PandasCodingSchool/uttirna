@@ -40,7 +40,7 @@ async def test_admin_notifications_full_lifecycle():
         if not admin_user:
             admin_user = User(
                 full_name="Test Admin",
-                email=f"test_admin_{int(datetime.now().timestamp())}@examplanner.in",
+                email=f"test_admin_{int(datetime.now().timestamp())}@uttirna.app",
                 role=UserRole.ADMIN,
             )
             session.add(admin_user)
@@ -50,7 +50,7 @@ async def test_admin_notifications_full_lifecycle():
         if not student_user:
             student_user = User(
                 full_name="Test Student",
-                email=f"test_student_{int(datetime.now().timestamp())}@examplanner.in",
+                email=f"test_student_{int(datetime.now().timestamp())}@uttirna.app",
                 role=UserRole.STUDENT,
             )
             session.add(student_user)
@@ -190,7 +190,7 @@ async def test_admin_notifications_full_lifecycle():
         noti_reject_payload = NotificationCreatePayload(
             title="Old Notification To Be Rejected",
             contentType="article",
-            link="https://examplanner.in/article-test",
+            link="https://uttirna-app.vercel.app/article-test",
         )
         res_rejectable = await create_notification(
             payload=noti_reject_payload,

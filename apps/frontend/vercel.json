@@ -48,7 +48,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, must-revalidate",
         "X-Robots-Tag": "noindex, nofollow",
-        "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' 'sha256-fBfhgji3UixCXToN+tqEpGiMdYm6HUDdQxN6Objrnzo=' https://clerk.examplanner.in https://*.clerk.accounts.dev https://challenges.cloudflare.com https://sdk.cashfree.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://clerk.examplanner.in https://*.clerk.accounts.dev https://*.cashfree.com; frame-src https://challenges.cloudflare.com https://*.cashfree.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+        "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' 'sha256-fBfhgji3UixCXToN+tqEpGiMdYm6HUDdQxN6Objrnzo=' https://*.clerk.accounts.dev https://challenges.cloudflare.com https://sdk.cashfree.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.clerk.accounts.dev https://*.cashfree.com; frame-src https://challenges.cloudflare.com https://*.cashfree.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin"
       }

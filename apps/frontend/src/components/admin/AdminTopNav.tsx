@@ -579,7 +579,7 @@ export function AdminTopNav({ user, activeView, onNavigate, onToggleSidebar }: T
                   {user?.full_name || 'System Administrator'}
                 </div>
                 <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
-                  {user?.email || 'admin@examplanner.com'}
+                  {user?.email || 'admin@uttirna.app'}
                 </div>
               </div>
 

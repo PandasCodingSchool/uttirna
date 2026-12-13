@@ -43,7 +43,7 @@ def _get_jwks_client() -> jwt.PyJWKClient:
             cache_keys=True,
             lifespan=3600,
             # Clerk's edge rejects urllib's default "Python-urllib" User-Agent with 403.
-            headers={"Authorization": f"Bearer {_clerk_secret_key()}", "User-Agent": "examplanner-api"},
+            headers={"Authorization": f"Bearer {_clerk_secret_key()}", "User-Agent": "uttirna-api"},
             timeout=10,
         )
     return _jwks_client

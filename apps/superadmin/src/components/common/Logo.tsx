@@ -3,7 +3,7 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <img
         src="/logo.jpeg"
-        alt="ExamPlanner Logo"
+        alt="Uttirna Logo"
         style={{ width: 40, height: 40, objectFit: 'contain', flexShrink: 0 }}
       />
       <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.3px', lineHeight: 1.1 }}>

@@ -53,5 +53,5 @@ def test_recovery_codes_are_unique_and_hash_case_insensitively():
 
 def test_provisioning_uri_contains_secret_and_issuer():
     uri = totp.provisioning_uri("ABCDEF", "a@b.com")
-    assert uri.startswith("otpauth://totp/ExamPlanner%3Aa%40b.com?secret=ABCDEF")
-    assert "issuer=ExamPlanner" in uri
+    assert uri.startswith("otpauth://totp/Uttirna%3Aa%40b.com?secret=ABCDEF")
+    assert "issuer=Uttirna" in uri

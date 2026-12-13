@@ -13,7 +13,7 @@ const marked = new Marked({
     link({ href, tokens }) {
       const label = this.parser.parseInline(tokens);
       if (!/^(https?:|mailto:|\/|#)/i.test(href)) return label;
-      const external = /^https?:/i.test(href) && !href.startsWith('https://examplanner.in');
+      const external = /^https?:/i.test(href) && !href.startsWith('https://uttirna-app.vercel.app');
       return `<a href="${escape(href)}"${external ? ' rel="nofollow noopener" target="_blank"' : ''}>${label}</a>`;
     },
   },

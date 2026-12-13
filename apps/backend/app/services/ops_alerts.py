@@ -35,7 +35,7 @@ async def send_discord_alert(
     if not url:
         return False
     payload = {
-        "username": "ExamPlanner Alerts",
+        "username": "Uttirna Alerts",
         # Text can come from students: never let it ping @everyone / roles
         "allowed_mentions": {"parse": []},
         "embeds": [

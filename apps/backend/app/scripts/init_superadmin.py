@@ -23,7 +23,7 @@ async def init_superadmin():
     logger.info("Ensuring database tables are initialized...")
     await async_init_db()
 
-    email = getattr(settings, "SUPERADMIN_EMAIL", "admin@examplanner.com").lower()
+    email = getattr(settings, "SUPERADMIN_EMAIL", "admin@uttirna.app").lower()
     password = getattr(settings, "SUPERADMIN_PASSWORD", "SuperAdmin#2026!")
     full_name = getattr(settings, "SUPERADMIN_NAME", "System Super Admin")
 

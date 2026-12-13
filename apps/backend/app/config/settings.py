@@ -32,7 +32,7 @@ class Settings(BaseSettings):
 
     # Core Application Settings
     APP_NAME: str = Field(default="Exam Mentorship Platform")
-    PROJECT_NAME: str = Field(default="Exam Planner AI API")
+    PROJECT_NAME: str = Field(default="Uttirna API")
     API_V1_STR: str = Field(default="/api/v1")
     ENVIRONMENT: str = Field(
         default="development"
@@ -49,8 +49,8 @@ class Settings(BaseSettings):
     ALGORITHM: str = Field(default="HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=30 * 24 * 60)  # 30 days (43200 minutes)
     REFRESH_TOKEN_EXPIRE_DAYS: int = Field(default=30)  # 30 days
-    FRONTEND_URL: str = Field(default="https://examplanner.in")
-    SUPERADMIN_EMAIL: str = Field(default="admin@examplanner.com")
+    FRONTEND_URL: str = Field(default="https://uttirna-app.vercel.app")
+    SUPERADMIN_EMAIL: str = Field(default="admin@uttirna.app")
     SUPERADMIN_PASSWORD: str = Field(default="SuperAdmin#2026!")
     SUPERADMIN_NAME: str = Field(default="System Super Admin")
 
@@ -87,7 +87,7 @@ class Settings(BaseSettings):
     CLERK_WEBHOOK_SECRET: Optional[str] = Field(default=None)
     CLERK_AUTHORIZED_PARTIES: Optional[str] = Field(
         default=None,
-        description="Comma-separated origins allowed in a Clerk token's `azp` claim, e.g. https://examplanner.in. Unset skips the check.",
+        description="Comma-separated origins allowed in a Clerk token's `azp` claim, e.g. https://uttirna-app.vercel.app. Unset skips the check.",
     )
 
     # RBAC / Teacher Review Rewards
@@ -143,12 +143,12 @@ class Settings(BaseSettings):
         description="Endpoint URL for MinIO (e.g. http://localhost:9000) or LocalStack",
     )
     S3_ENDPOINT_URL: Optional[str] = Field(default=None)
-    AWS_SES_SENDER: str = Field(default="no-reply@examplanner.com")
+    AWS_SES_SENDER: str = Field(default="no-reply@uttirna.app")
 
     # SMTP Mail Settings (Hostinger / General SMTP)
     MAIL_USERNAME: Optional[str] = Field(default=None)
     MAIL_PASSWORD: Optional[str] = Field(default=None)
-    MAIL_FROM: str = Field(default="support@examplanner.in")
+    MAIL_FROM: str = Field(default="support@uttirna.app")
     MAIL_PORT: int = Field(default=465)
     MAIL_SERVER: str = Field(default="smtp.hostinger.com")
     MAIL_STARTTLS: bool = Field(default=False)

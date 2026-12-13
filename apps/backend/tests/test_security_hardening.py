@@ -259,11 +259,11 @@ async def test_clerk_token_for_another_origin_is_rejected(monkeypatch):
     ours = _rsa()
     monkeypatch.setattr(deps.settings, "CLERK_SECRET_KEY", "sk_test_hardening")
     monkeypatch.setattr(deps, "_get_jwks_client", lambda: _StubJWKS(ours.public_key()))
-    monkeypatch.setattr(deps.settings, "CLERK_AUTHORIZED_PARTIES", "https://examplanner.in")
+    monkeypatch.setattr(deps.settings, "CLERK_AUTHORIZED_PARTIES", "https://uttirna-app.vercel.app")
 
     with pytest.raises(HTTPException):
         await deps.verify_clerk_token(_token(ours, azp="https://evil.example"))
-    assert (await deps.verify_clerk_token(_token(ours, azp="https://examplanner.in")))["sub"] == "user_x"
+    assert (await deps.verify_clerk_token(_token(ours, azp="https://uttirna-app.vercel.app")))["sub"] == "user_x"
 
 
 @pytest.mark.anyio

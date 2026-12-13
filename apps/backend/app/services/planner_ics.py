@@ -8,7 +8,7 @@ from collections import OrderedDict
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List
 
-CAL_NAME = "ExamPlanner study plan"
+CAL_NAME = "Uttirna study plan"
 REFRESH = "PT6H"  # how often we ask calendar apps to refresh (Google decides on its own)
 
 
@@ -42,12 +42,12 @@ def build_calendar(tasks: List[Dict[str, Any]], user_id: int, label: str = "") -
     """tasks: planner_service.task_out() dicts (date, title, subject, minutes, block)."""
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     name = f"{CAL_NAME} – {label}" if label else CAL_NAME
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ExamPlanner//Study Planner//EN", "CALSCALE:GREGORIAN",
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Uttirna//Study Planner//EN", "CALSCALE:GREGORIAN",
              "METHOD:PUBLISH", f"X-WR-CALNAME:{_esc(name)}", "X-WR-TIMEZONE:Asia/Kolkata",
              f"REFRESH-INTERVAL;VALUE=DURATION:{REFRESH}", f"X-PUBLISHED-TTL:{REFRESH}"]
 
     def event(day: date, uid: str, summary: str, desc: str) -> None:
-        lines.extend(["BEGIN:VEVENT", f"UID:{uid}-{user_id}@examplanner", f"DTSTAMP:{stamp}",
+        lines.extend(["BEGIN:VEVENT", f"UID:{uid}-{user_id}@uttirna", f"DTSTAMP:{stamp}",
                       f"DTSTART;VALUE=DATE:{_day(day)}", f"DTEND;VALUE=DATE:{_day(day + timedelta(days=1))}",
                       f"SUMMARY:{_esc(summary)}", f"DESCRIPTION:{_esc(desc)}", "TRANSP:TRANSPARENT", "END:VEVENT"])
 

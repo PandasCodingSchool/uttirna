@@ -432,7 +432,7 @@ class ChallengeService:
         res = await self.session.exec(select(User).where(func.lower(User.email) == email.strip().lower()))
         invited_user = res.first()
         if not invited_user:
-            raise HTTPException(status_code=404, detail="No ExamPlanner student has that email. Ask them to sign up first.")
+            raise HTTPException(status_code=404, detail="No Uttirna student has that email. Ask them to sign up first.")
         if invited_user.id == inviter.id:
             raise HTTPException(status_code=400, detail="That's your own email.")
 

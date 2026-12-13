@@ -1,9 +1,9 @@
 export const SITE = {
   name: 'Uttirna',
-  url: 'https://examplanner.in',
+  url: 'https://uttirna-app.vercel.app',
   description:
     'PYQ-first preparation for UPSC and State PSC exams: previous year questions, smart mock tests, daily current affairs and performance analytics.',
-  supportEmail: 'support@examplanner.in',
+  supportEmail: 'support@uttirna.app',
   ogImage: '/og-image.png',
 };
 

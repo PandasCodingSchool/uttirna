@@ -333,7 +333,7 @@ async def test_calendar_subscription_feed(client):
     feed = await client.get(path)  # no login: calendar apps fetch it by the secret link
     assert feed.status_code == 200 and feed.headers["content-type"].startswith("text/calendar")
     body = feed.text
-    assert body.startswith("BEGIN:VCALENDAR") and "X-WR-CALNAME:ExamPlanner study plan – UPSC Prelims" in body
+    assert body.startswith("BEGIN:VCALENDAR") and "X-WR-CALNAME:Uttirna study plan – UPSC Prelims" in body
     assert body.count("BEGIN:VEVENT") == body.count("END:VEVENT") > 3 and "SUMMARY:Study: " in body
     assert all(len(line.encode()) <= 75 for line in body.split("\r\n"))
 
@@ -350,4 +350,4 @@ def test_ics_escaping_and_folding():
                             "minutes": 30, "block": None}], 7, "UPSC Prelims")
     assert r"Art\, Culture\; Heritage" in body.replace("\r\n ", "")
     assert all(len(line.encode()) <= 75 for line in body.split("\r\n"))
-    assert "UID:2026-11-01-plan-7@examplanner" in body
+    assert "UID:2026-11-01-plan-7@uttirna" in body

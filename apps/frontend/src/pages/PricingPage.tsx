@@ -128,7 +128,7 @@ export function PricingPage() {
         {!isPro && (
           <p id="pro-availability" className="u-muted" style={{ textAlign: 'center', fontSize: 13.5, margin: '18px 0 0', lineHeight: 1.5 }}>
             Want Pro now? Write to{' '}
-            <a href="mailto:support@examplanner.in" className="u-link">support@examplanner.in</a> and we'll activate it for you.
+            <a href="mailto:support@uttirna.app" className="u-link">support@uttirna.app</a> and we'll activate it for you.
           </p>
         )}
       </div>

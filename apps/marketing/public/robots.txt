@@ -24,4 +24,4 @@ Disallow: /reset-password
 Disallow: /change-password
 Disallow: /sso-callback
 
-Sitemap: https://examplanner.in/sitemap-index.xml
+Sitemap: https://uttirna-app.vercel.app/sitemap-index.xml

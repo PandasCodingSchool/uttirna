@@ -413,7 +413,7 @@ async def unsubscribe_weekly_email(
         status_code=code,
         content=(
             "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            "<title>ExamPlanner</title></head><body style='font-family:Arial,sans-serif;max-width:480px;margin:60px auto;padding:0 16px;color:#1e293b'>"
-            f"<h2>ExamPlanner</h2><p>{escape(message)}</p></body></html>"
+            "<title>Uttirna</title></head><body style='font-family:Arial,sans-serif;max-width:480px;margin:60px auto;padding:0 16px;color:#1e293b'>"
+            f"<h2>Uttirna</h2><p>{escape(message)}</p></body></html>"
         ),
     )

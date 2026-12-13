@@ -525,7 +525,7 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
             >
               <div style={{ padding: '8px 16px', borderBottom: '1px solid #EEF3F5' }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--deep-navy)' }}>{user?.full_name || 'Student Account'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{user?.email || 'student@examplanner.ai'}</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{user?.email || 'student@uttirna.app'}</div>
               </div>
               <Link to="/profile" onClick={() => setShowProfileMenu(false)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', color: 'var(--text-secondary)', textDecoration: 'none', fontSize: 13, fontWeight: 500, minHeight: 44 }}>
                 <User size={15} /> Profile Settings

@@ -114,7 +114,7 @@ export function buildPlanIcs(tasks: PlannerTask[]): string {
     const nx = new Date(d);
     nx.setDate(nx.getDate() + 1);
     const add = (title: string, desc: string, uid: string) => ev.push([
-      'BEGIN:VEVENT', `UID:${uid}@examplanner`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${icsDate(d)}`,
+      'BEGIN:VEVENT', `UID:${uid}@uttirna`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${icsDate(d)}`,
       `DTEND;VALUE=DATE:${icsDate(nx)}`, `SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(desc)}`, 'END:VEVENT'].join('\r\n'));
     const topics = list.filter((t) => !t.block);
     const blocks = list.filter((t) => t.block && t.block !== 'auto_rev');

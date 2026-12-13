@@ -6,12 +6,12 @@ from sqlmodel import select
 
 async def main():
     async with async_session_factory() as session:
-        result = await session.exec(select(User).where(User.email == "admin@examplanner.com"))
+        result = await session.exec(select(User).where(User.email == "admin@uttirna.app"))
         user = result.first()
         if not user:
             print("Creating superadmin user...")
             new_user = User(
-                email="admin@examplanner.com",
+                email="admin@uttirna.app",
                 password_hash=get_password_hash("SuperAdmin#2026!"),
                 full_name="Super Admin",
                 is_active=True,

@@ -63,7 +63,7 @@ async def _send_discord(title: str, exam: str, fields: dict[str, str], error: st
     if tb:
         description += f"\n**Traceback (tail)**\n```\n{_truncate(tb[-1500:], 1500)}\n```"
     payload = {
-        "username": "ExamPlanner Alerts",
+        "username": "Uttirna Alerts",
         # Error text is untrusted: never let it ping @everyone / roles
         "allowed_mentions": {"parse": []},
         "embeds": [
@@ -116,7 +116,7 @@ async def _send_email(title: str, exam: str, fields: dict[str, str], error: str,
             <div style="margin: 24px 0;">
                 <a href="{settings.FRONTEND_URL}/admin" style="background-color: #172033; color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: bold;">Open Admin Pipeline Queue</a>
             </div>
-            <p style="color: #94A3B8; font-size: 12px;">Automated alert from ExamPlanner ({escape(settings.ENVIRONMENT)}).</p>
+            <p style="color: #94A3B8; font-size: 12px;">Automated alert from Uttirna ({escape(settings.ENVIRONMENT)}).</p>
         </body>
     </html>
     """
