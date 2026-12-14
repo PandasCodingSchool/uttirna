@@ -1,0 +1,80 @@
+import { Compass, Eye, HelpCircle, Languages, RotateCcw } from 'lucide-react';
+import { ATLAS_TEXT, type AtlasLang } from '../../types/atlas';
+
+interface AtlasToolbarProps {
+  lang: AtlasLang;
+  quizEnabled: boolean;
+  quizActive: boolean;
+  bordersVisible: boolean;
+  webglAvailable?: boolean;
+  onToggleQuiz: () => void;
+  onToggleBorders: () => void;
+  onTopView: () => void;
+  onResetView: () => void;
+  onToggleLang: () => void;
+}
+
+export function AtlasToolbar({
+  lang,
+  quizEnabled,
+  quizActive,
+  bordersVisible,
+  webglAvailable = true,
+  onToggleQuiz,
+  onToggleBorders,
+  onTopView,
+  onResetView,
+  onToggleLang,
+}: AtlasToolbarProps) {
+  const t = ATLAS_TEXT[lang];
+
+  return (
+    <div className="atlas-toolbar" role="toolbar" aria-label="Map controls">
+      {webglAvailable && quizEnabled && (
+        <button
+          type="button"
+          className={`atlas-tool-btn${quizActive ? ' is-active' : ''}`}
+          aria-pressed={quizActive}
+          onClick={onToggleQuiz}
+        >
+          <HelpCircle size={15} aria-hidden="true" />
+          <span className={lang === 'hi' ? 'is-deva' : undefined}>{t.quizMe}</span>
+        </button>
+      )}
+
+      {webglAvailable && (
+        <>
+          <button
+            type="button"
+            className={`atlas-tool-btn${bordersVisible ? ' is-active' : ''}`}
+            aria-pressed={bordersVisible}
+            onClick={onToggleBorders}
+          >
+            <Eye size={15} aria-hidden="true" />
+            <span className={lang === 'hi' ? 'is-deva' : undefined}>{t.stateBorders}</span>
+          </button>
+
+          <button type="button" className="atlas-tool-btn" onClick={onTopView}>
+            <Compass size={15} aria-hidden="true" />
+            <span className={lang === 'hi' ? 'is-deva' : undefined}>{t.topView}</span>
+          </button>
+
+          <button type="button" className="atlas-tool-btn" onClick={onResetView}>
+            <RotateCcw size={15} aria-hidden="true" />
+            <span className={lang === 'hi' ? 'is-deva' : undefined}>{t.reset}</span>
+          </button>
+        </>
+      )}
+
+      <button
+        type="button"
+        className="atlas-tool-btn atlas-lang-toggle"
+        onClick={onToggleLang}
+        aria-label={lang === 'hi' ? 'Switch to English' : 'हिन्दी में बदलें'}
+      >
+        <Languages size={15} aria-hidden="true" />
+        <span className={lang === 'en' ? 'is-deva' : undefined}>{t.langToggle}</span>
+      </button>
+    </div>
+  );
+}

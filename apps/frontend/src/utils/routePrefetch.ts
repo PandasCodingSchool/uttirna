@@ -36,6 +36,9 @@ export function prefetchRoute(routePath: string) {
     case '/pyq':
       import('../pages/PYQSelectionPage');
       break;
+    case '/maps':
+      import('../pages/MapsPage');
+      break;
     case '/learn/current-affairs':
       import('../pages/CurrentAffairsPage');
       break;

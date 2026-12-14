@@ -1,0 +1,845 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LandingHeader from '../landing/LandingHeader.astro';
+import LandingFooter from '../landing/LandingFooter.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import AtlasSeoIsland from '../../islands/AtlasSeoIsland';
+import { breadcrumbLd } from '../../lib/jsonld';
+import {
+  ATLAS_CATEGORY_MAP,
+  ATLAS_SEO_CATEGORIES,
+  buildAtlasPath,
+  getCategoryAlternates,
+  getEnrichedCategoryItems,
+  getHubAlternates,
+  getRelatedItems,
+  readAllCategoryCountsSync,
+  type AtlasCategoryId,
+  type AtlasCategorySeoMeta,
+  type AtlasLang,
+  type EnrichedAtlasItem,
+} from '../../lib/atlasSeo';
+
+interface Props {
+  lang: AtlasLang;
+  mode: 'hub' | 'category' | 'item';
+  categoryMeta?: AtlasCategorySeoMeta;
+  itemEntry?: EnrichedAtlasItem;
+}
+
+const { lang, mode, categoryMeta, itemEntry } = Astro.props;
+const isHi = lang === 'hi';
+const htmlLang = isHi ? 'hi-IN' : 'en-IN';
+const counts = readAllCategoryCountsSync();
+const totalCount = Object.values(counts).reduce((a, b) => a + b, 0);
+
+const activeCategoryId: AtlasCategoryId = categoryMeta?.id ?? 'rivers';
+const categoryItems =
+  mode === 'category' || mode === 'item'
+    ? getEnrichedCategoryItems(activeCategoryId, lang)
+    : [];
+
+// Group category items by state when `st` exists on the category
+const hasStateField = categoryItems.some((x) => Boolean(x.item.st));
+const groupedByState = new Map<string, EnrichedAtlasItem[]>();
+if (hasStateField) {
+  for (const entry of categoryItems) {
+    const st = entry.item.st || (isHi ? 'अन्य' : 'Other');
+    const bucket = groupedByState.get(st);
+    if (bucket) bucket.push(entry);
+    else groupedByState.set(st, [entry]);
+  }
+}
+
+const relatedItems =
+  mode === 'item' && itemEntry && categoryMeta
+    ? getRelatedItems(categoryMeta.id, itemEntry.index, lang, 8)
+    : [];
+
+// Strict indexing & hreflang rules
+let noindex = false;
+let alternates: { hreflang: string; href: string }[] | undefined;
+
+if (mode === 'hub') {
+  noindex = false;
+  alternates = getHubAlternates();
+} else if (mode === 'category' && categoryMeta) {
+  noindex = isHi ? !categoryMeta.indexHi : !categoryMeta.indexEn;
+  alternates = noindex ? undefined : getCategoryAlternates(categoryMeta);
+} else {
+  // Change 1: item deep-link URLs use `noindex, follow` ONLY (no canonical, no hreflang)
+  noindex = true;
+  alternates = undefined;
+}
+
+// Breadcrumbs
+const crumbs: { name: string; path: string }[] = [
+  { name: isHi ? 'मुखपृष्ठ' : 'Home', path: '/' },
+  { name: isHi ? 'भारत मानचित्र' : 'Maps', path: isHi ? '/hi/maps' : '/maps' },
+];
+if (categoryMeta && (mode === 'category' || mode === 'item')) {
+  crumbs.push({
+    name: isHi ? categoryMeta.hiTitle : categoryMeta.enTitle,
+    path: buildAtlasPath(lang, categoryMeta.id),
+  });
+}
+if (mode === 'item' && itemEntry && categoryMeta) {
+  crumbs.push({
+    name: itemEntry.displayName,
+    path: buildAtlasPath(lang, categoryMeta.id, itemEntry.slug),
+  });
+}
+
+// Unique title, meta description & single H1 built strictly from verified dataset content
+let pageTitle = '';
+let pageDescription = '';
+let h1Text = '';
+
+if (mode === 'hub') {
+  h1Text = isHi
+    ? 'भारत का भूगोल — 3D अध्ययन मानचित्र'
+    : 'Geography of India — 3D Study Atlas';
+  pageTitle = isHi
+    ? `भारत का भूगोल 3D मानचित्र (${totalCount} स्थल) – नदियाँ, झीलें, दर्रे`
+    : `India 3D Geography Map (${totalCount} Locations) – Rivers, Parks, Passes & Ramsar Sites`;
+  pageDescription = isHi
+    ? `प्रतियोगी परीक्षाओं के लिए भारत का 3D भूगोल मानचित्र: ${counts.rivers} नदियाँ, ${counts.lakes} झीलें, ${counts.passes} पर्वतीय दर्रे, राष्ट्रीय उद्यान और रामसर स्थल।`
+    : `Interactive 3D geography map of India for UPSC & State PSC exams: ${counts.rivers} rivers, ${counts.parks} national parks, ${counts.ramsar} Ramsar sites, ${counts.tiger} tiger reserves, lakes, passes, peaks and dams.`;
+} else if (mode === 'category' && categoryMeta) {
+  const count = categoryItems.length;
+  const sampleNames = categoryItems
+    .slice(0, 4)
+    .map((e) => e.displayName)
+    .join(', ');
+  h1Text = isHi ? `${categoryMeta.hiTitle} (${count})` : `${categoryMeta.enTitle} (${count})`;
+  pageTitle = isHi
+    ? `${categoryMeta.hiTitle} – ${count} स्थल व 3D मानचित्र`
+    : `${categoryMeta.enTitle} – List of ${count} Locations & 3D Map`;
+  pageDescription = isHi
+    ? `${categoryMeta.hiTitle} की सूची (${count}): ${sampleNames} सहित राज्य व तथ्य, भारत के 3D मानचित्र पर।`
+    : `${categoryMeta.enTitle} (${count}): ${sampleNames}${groupedByState.size > 0 ? ` across ${groupedByState.size} states and union territories` : ''}, with exam facts on an interactive 3D map of India.`;
+} else if (mode === 'item' && categoryMeta && itemEntry) {
+  const catLabel = isHi ? categoryMeta.hiTitle : categoryMeta.enTitle;
+  const stSuffix = itemEntry.item.st ? ` (${itemEntry.item.st})` : '';
+  h1Text = `${itemEntry.displayName}${stSuffix}`;
+  pageTitle = `${itemEntry.displayName}${stSuffix} – ${catLabel}`;
+  const factPart = itemEntry.cleanedFact ? ` ${itemEntry.cleanedFact}` : '';
+  pageDescription = isHi
+    ? `${itemEntry.displayName}${stSuffix} — ${catLabel}।${factPart}`.trim()
+    : `${itemEntry.displayName}${stSuffix} in ${catLabel}.${factPart}`.trim();
+}
+
+// Hub cards with sample verified items (zero invented text)
+const hubCards =
+  mode === 'hub'
+    ? ATLAS_SEO_CATEGORIES.map((meta) => {
+        const targetIsEnglishOnly = isHi && !meta.hasHindiPage;
+        const cardLang: AtlasLang = targetIsEnglishOnly ? 'en' : lang;
+        const entries = getEnrichedCategoryItems(meta.id, cardLang);
+        const statesCount = new Set(entries.map((e) => e.item.st).filter(Boolean)).size;
+        return {
+          meta,
+          colorHex: ATLAS_CATEGORY_MAP[meta.id].colorHex,
+          count: entries.length,
+          statesCount,
+          targetHref: targetIsEnglishOnly ? `/maps/${meta.slug}` : buildAtlasPath(lang, meta.id),
+          targetIsEnglishOnly,
+          samples: entries.slice(0, 4),
+        };
+      })
+    : [];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  image="/images/india-atlas-preview.svg"
+  noindex={noindex}
+  lang={htmlLang}
+  alternates={alternates}
+  jsonLd={breadcrumbLd(crumbs)}
+>
+  <LandingHeader slot="header" />
+
+  <div class="mk-atlas-page">
+    <div class="mk-atlas-container">
+      <div class="mk-atlas-toprow">
+        <Breadcrumbs items={crumbs} />
+
+        {mode === 'hub' && (
+          <a
+            href={isHi ? '/maps' : '/hi/maps'}
+            hreflang={isHi ? 'en-IN' : 'hi-IN'}
+            class="mk-atlas-lang-link"
+          >
+            {isHi ? 'View in English' : 'हिन्दी में देखें'}
+          </a>
+        )}
+        {mode === 'category' && categoryMeta?.hasHindiPage && (
+          <a
+            href={isHi ? `/maps/${categoryMeta.slug}` : `/hi/maps/${categoryMeta.slug}`}
+            hreflang={isHi ? 'en-IN' : 'hi-IN'}
+            class="mk-atlas-lang-link"
+          >
+            {isHi ? 'View in English' : 'हिन्दी में देखें'}
+          </a>
+        )}
+      </div>
+
+      <header class="mk-atlas-header">
+        <h1 class:list={['mk-atlas-h1', { 'is-deva': isHi }]}>{h1Text}</h1>
+
+        {mode === 'hub' && (
+          <p class:list={['mk-atlas-meta', { 'is-deva': isHi }]}>
+            {isHi
+              ? `${ATLAS_SEO_CATEGORIES.length} श्रेणियाँ · ${totalCount} स्थान`
+              : `${ATLAS_SEO_CATEGORIES.length} categories · ${totalCount} locations`}
+          </p>
+        )}
+
+        {mode === 'category' && categoryMeta && (
+          <p class:list={['mk-atlas-meta', { 'is-deva': isHi }]}>
+            {isHi
+              ? `${categoryItems.length} स्थान${groupedByState.size > 0 ? ` · ${groupedByState.size} राज्य / केंद्र शासित प्रदेश` : ''}`
+              : `${categoryItems.length} locations${groupedByState.size > 0 ? ` · ${groupedByState.size} states & union territories` : ''}`}
+          </p>
+        )}
+      </header>
+
+      {/* Focused Item Detail Card (zero-JS HTML on direct item deep-link URLs) */}
+      {mode === 'item' && itemEntry && categoryMeta && (
+        <article class="mk-item-focus">
+          <div class="mk-item-focus-badges">
+            <a href={buildAtlasPath(lang, categoryMeta.id)} class="mk-cat-pill">
+              <span
+                class="mk-dot"
+                style={`background:${ATLAS_CATEGORY_MAP[categoryMeta.id].colorHex}`}
+              />
+              <span class={isHi ? 'is-deva' : undefined}>
+                {isHi ? categoryMeta.hiTitle : categoryMeta.enTitle}
+              </span>
+            </a>
+            {itemEntry.item.st && <span class="mk-state-pill">{itemEntry.item.st}</span>}
+          </div>
+
+          {itemEntry.cleanedFact && (
+            <p class:list={['mk-item-focus-fact', { 'is-deva': isHi }]}>{itemEntry.cleanedFact}</p>
+          )}
+
+          {relatedItems.length > 0 && (
+            <div class="mk-related-block">
+              <h2 class:list={['mk-related-h2', { 'is-deva': isHi }]}>
+                {isHi
+                  ? itemEntry.item.st
+                    ? `${itemEntry.item.st} और इसी श्रेणी के अन्य स्थान`
+                    : `${categoryMeta.hiTitle} के अन्य स्थान`
+                  : itemEntry.item.st
+                    ? `Related in ${itemEntry.item.st} & ${categoryMeta.enTitle}`
+                    : `More in ${categoryMeta.enTitle}`}
+              </h2>
+              <ul class="mk-related-grid">
+                {relatedItems.map((rel) => (
+                  <li class="mk-related-card">
+                    <a
+                      href={rel.href}
+                      data-atlas-item-slug={rel.slug}
+                      data-atlas-category={categoryMeta.id}
+                      class:list={['mk-related-link', { 'is-deva': isHi }]}
+                    >
+                      {rel.displayName}
+                    </a>
+                    {rel.item.st && <span class="mk-item-st">{rel.item.st}</span>}
+                    {rel.cleanedFact && (
+                      <p class:list={['mk-item-fact', { 'is-deva': isHi }]}>{rel.cleanedFact}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </article>
+      )}
+
+      {/* Interactive 3D Map Island (renders static SVG preview immediately in HTML; loads Three.js afterwards) */}
+      <section aria-label={isHi ? '3D मानचित्र' : 'Interactive 3D map'} class="mk-atlas-stage-sec">
+        <AtlasSeoIsland
+          client:idle
+          initialLang={lang}
+          initialCategory={activeCategoryId}
+          initialItemSlug={itemEntry?.slug ?? null}
+          initialCounts={counts}
+        />
+      </section>
+
+      {/* Hub Directory: All 10 Categories with Verified Counts, States & Sample Links */}
+      {mode === 'hub' && (
+        <section class="mk-directory-sec" aria-labelledby="atlas-categories-heading">
+          <h2 id="atlas-categories-heading" class:list={['mk-sec-h2', { 'is-deva': isHi }]}>
+            {isHi ? 'भूगोल श्रेणियाँ' : 'Explore by Geography Topic'}
+          </h2>
+
+          <div class="mk-hub-grid">
+            {hubCards.map((card) => (
+              <article class="mk-hub-card">
+                <div class="mk-hub-card-top">
+                  <span class="mk-dot" style={`background:${card.colorHex}`} aria-hidden="true" />
+                  <h3 class="mk-hub-card-h3">
+                    <a
+                      href={card.targetHref}
+                      hreflang={card.targetIsEnglishOnly ? 'en-IN' : undefined}
+                      class:list={[{ 'is-deva': isHi && !card.targetIsEnglishOnly }]}
+                    >
+                      {isHi ? card.meta.hiTitle : card.meta.enTitle}
+                    </a>
+                    {card.targetIsEnglishOnly && (
+                      <span class="mk-en-tag" lang="en">English</span>
+                    )}
+                  </h3>
+                  <span class="mk-count-pill">{card.count}</span>
+                </div>
+
+                {card.statesCount > 0 && (
+                  <div class="mk-hub-states">
+                    {isHi
+                      ? `${card.statesCount} राज्य / केंद्र शासित प्रदेश`
+                      : `${card.statesCount} states & UTs`}
+                  </div>
+                )}
+
+                <ul class="mk-hub-samples">
+                  {card.samples.map((s) => (
+                    <li>
+                      <a
+                        href={s.href}
+                        hreflang={card.targetIsEnglishOnly ? 'en-IN' : undefined}
+                        class:list={[{ 'is-deva': isHi && !card.targetIsEnglishOnly }]}
+                      >
+                        {s.displayName}
+                      </a>
+                      {s.item.st && <span class="mk-sample-st"> · {s.item.st}</span>}
+                      {s.cleanedFact && (
+                        <span class:list={['mk-sample-fact', { 'is-deva': isHi && !card.targetIsEnglishOnly }]}>
+                          {' '}— {s.cleanedFact}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+
+                <a
+                  href={card.targetHref}
+                  hreflang={card.targetIsEnglishOnly ? 'en-IN' : undefined}
+                  class="mk-hub-more"
+                >
+                  {isHi
+                    ? card.targetIsEnglishOnly
+                      ? `सभी ${card.count} देखें (English) →`
+                      : `सभी ${card.count} देखें →`
+                    : `View all ${card.count} →`}
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Category & Item Complete Crawlable Reference Directory (Zero-JS HTML) */}
+      {(mode === 'category' || mode === 'item') && categoryMeta && (
+        <section class="mk-directory-sec" aria-labelledby="atlas-list-heading">
+          <div class="mk-dir-head">
+            <h2 id="atlas-list-heading" class:list={['mk-sec-h2', { 'is-deva': isHi }]}>
+              {isHi
+                ? `सभी ${categoryMeta.hiTitle} (${categoryItems.length})`
+                : `All ${categoryMeta.enTitle} (${categoryItems.length})`}
+            </h2>
+            {mode === 'item' && (
+              <a href={buildAtlasPath(lang, categoryMeta.id)} class="mk-back-cat">
+                {isHi ? `← ${categoryMeta.hiTitle}` : `← All ${categoryMeta.enTitle}`}
+              </a>
+            )}
+          </div>
+
+          {hasStateField ? (
+            <div class="mk-state-groups">
+              {[...groupedByState.entries()].map(([stateName, entries]) => (
+                <div class="mk-state-group">
+                  <h3 class="mk-state-h3">
+                    {stateName} <span class="mk-state-cnt">({entries.length})</span>
+                  </h3>
+                  <ul class="mk-items-grid">
+                    {entries.map((entry) => (
+                      <li id={entry.slug} class:list={['mk-item-card', { 'is-active': itemEntry?.slug === entry.slug }]}>
+                        <div class="mk-item-card-head">
+                          <a
+                            href={entry.href}
+                            data-atlas-item-slug={entry.slug}
+                            data-atlas-category={categoryMeta.id}
+                            class:list={['mk-item-link', { 'is-deva': isHi }]}
+                          >
+                            {entry.displayName}
+                          </a>
+                          {entry.item.st && <span class="mk-item-st">{entry.item.st}</span>}
+                        </div>
+                        {entry.cleanedFact && (
+                          <p class:list={['mk-item-fact', { 'is-deva': isHi }]}>{entry.cleanedFact}</p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <ul class="mk-items-grid">
+              {categoryItems.map((entry) => (
+                <li id={entry.slug} class:list={['mk-item-card', { 'is-active': itemEntry?.slug === entry.slug }]}>
+                  <div class="mk-item-card-head">
+                    <a
+                      href={entry.href}
+                      data-atlas-item-slug={entry.slug}
+                      data-atlas-category={categoryMeta.id}
+                      class:list={['mk-item-link', { 'is-deva': isHi }]}
+                    >
+                      {entry.displayName}
+                    </a>
+                  </div>
+                  {entry.cleanedFact && (
+                    <p class:list={['mk-item-fact', { 'is-deva': isHi }]}>{entry.cleanedFact}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* Cross-Category & Exam Internal Links */}
+      <nav class="mk-cross-nav" aria-label={isHi ? 'अन्य मानचित्र श्रेणियाँ' : 'Other map categories'}>
+        <h2 class:list={['mk-cross-h2', { 'is-deva': isHi }]}>
+          {isHi ? 'अन्य मानचित्र श्रेणियाँ और परीक्षा गाइड' : 'Other Map Topics & Exam Guides'}
+        </h2>
+        <div class="mk-cross-pills">
+          {ATLAS_SEO_CATEGORIES.map((meta) => {
+            const englishOnly = isHi && !meta.hasHindiPage;
+            const href = englishOnly ? `/maps/${meta.slug}` : buildAtlasPath(lang, meta.id);
+            const active = categoryMeta?.id === meta.id && mode === 'category';
+            return (
+              <a
+                href={href}
+                hreflang={englishOnly ? 'en-IN' : undefined}
+                aria-current={active ? 'page' : undefined}
+                class:list={['mk-cross-pill', { 'is-active': active, 'is-deva': isHi && !englishOnly }]}
+              >
+                <span class="mk-dot" style={`background:${ATLAS_CATEGORY_MAP[meta.id].colorHex}`} />
+                <span>{isHi ? meta.hiTitle : meta.enTitle}</span>
+                {englishOnly && <span class="mk-en-tag" lang="en">English</span>}
+              </a>
+            );
+          })}
+          <a href="/exams/upsc-cse" hreflang={isHi ? 'en-IN' : undefined} class="mk-cross-pill">
+            <span>UPSC CSE</span>
+            {isHi && <span class="mk-en-tag" lang="en">English</span>}
+          </a>
+          <a href="/exams/mpsc-rajyaseva" hreflang={isHi ? 'en-IN' : undefined} class="mk-cross-pill">
+            <span>MPSC Rajyaseva</span>
+            {isHi && <span class="mk-en-tag" lang="en">English</span>}
+          </a>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <LandingFooter slot="footer" />
+</BaseLayout>
+
+<style>
+  .mk-atlas-page {
+    background: #F6F9FA;
+    color: #10222C;
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-variant-ligatures: none;
+    padding: 24px 0 64px;
+  }
+  .is-deva {
+    font-family: 'Mukta', 'Manrope', sans-serif;
+  }
+  .mk-atlas-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 48px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .mk-atlas-toprow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .mk-atlas-toprow :global(.mk-breadcrumbs) {
+    margin-bottom: 0;
+  }
+  .mk-atlas-lang-link {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid #B9DDD8;
+    background: #FFFFFF;
+    color: #155C56;
+    font-family: 'Mukta', 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .mk-atlas-lang-link:hover {
+    background: #E1F1EF;
+  }
+  .mk-atlas-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mk-atlas-h1 {
+    margin: 0;
+    font-size: clamp(26px, 3.4vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: #10222C;
+  }
+  .mk-atlas-meta {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #5B6E7B;
+  }
+
+  /* Item focus card */
+  .mk-item-focus {
+    background: #FFFFFF;
+    border: 1px solid #DCE5EA;
+    border-radius: 20px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mk-item-focus-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mk-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #E1F1EF;
+    color: #155C56;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .mk-state-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #EEF3F5;
+    color: #3E5260;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .mk-item-focus-fact {
+    margin: 0;
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: #10222C;
+  }
+  .mk-related-block {
+    border-top: 1px solid #DCE5EA;
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mk-related-h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #3E5260;
+  }
+  .mk-related-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .mk-related-card {
+    background: #F6F9FA;
+    border: 1px solid #DCE5EA;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mk-related-link {
+    font-size: 14px;
+    font-weight: 800;
+    color: #155C56;
+    text-decoration: none;
+  }
+  .mk-related-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Directory & Cards */
+  .mk-directory-sec {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 12px;
+  }
+  .mk-dir-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .mk-sec-h2 {
+    margin: 0;
+    font-size: clamp(20px, 2.4vw, 26px);
+    font-weight: 800;
+    color: #10222C;
+  }
+  .mk-back-cat {
+    font-size: 14px;
+    font-weight: 700;
+    color: #155C56;
+    text-decoration: none;
+  }
+  .mk-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .mk-en-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #FDF1D8;
+    color: #7A4F00;
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+
+  /* Hub Grid */
+  .mk-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    gap: 16px;
+  }
+  .mk-hub-card {
+    background: #FFFFFF;
+    border: 1px solid #DCE5EA;
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mk-hub-card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mk-hub-card-h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    flex: 1;
+  }
+  .mk-hub-card-h3 a {
+    color: #10222C;
+    text-decoration: none;
+  }
+  .mk-hub-card-h3 a:hover {
+    color: #1F7F77;
+  }
+  .mk-count-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #E1F1EF;
+    color: #155C56;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .mk-hub-states {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #5B6E7B;
+  }
+  .mk-hub-samples {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #3E5260;
+  }
+  .mk-hub-samples a {
+    font-weight: 700;
+    color: #155C56;
+    text-decoration: none;
+  }
+  .mk-hub-samples a:hover {
+    text-decoration: underline;
+  }
+  .mk-sample-st {
+    color: #5B6E7B;
+    font-size: 12.5px;
+  }
+  .mk-hub-more {
+    margin-top: auto;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #155C56;
+    text-decoration: none;
+  }
+  .mk-hub-more:hover {
+    color: #1F7F77;
+  }
+
+  /* Category Item Lists */
+  .mk-state-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .mk-state-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mk-state-h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #10222C;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #DCE5EA;
+  }
+  .mk-state-cnt {
+    font-weight: 600;
+    color: #5B6E7B;
+    font-size: 14px;
+  }
+  .mk-items-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+    gap: 10px;
+  }
+  .mk-item-card {
+    background: #FFFFFF;
+    border: 1px solid #DCE5EA;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .mk-item-card.is-active {
+    border-color: #1F7F77;
+    background: #E1F1EF;
+  }
+  .mk-item-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mk-item-link {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #10222C;
+    text-decoration: none;
+  }
+  .mk-item-link:hover {
+    color: #1F7F77;
+    text-decoration: underline;
+  }
+  .mk-item-st {
+    font-size: 12px;
+    font-weight: 600;
+    color: #5B6E7B;
+  }
+  .mk-item-fact {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #3E5260;
+  }
+
+  /* Cross-category footer nav */
+  .mk-cross-nav {
+    border-top: 1px solid #DCE5EA;
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mk-cross-h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #10222C;
+  }
+  .mk-cross-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mk-cross-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid #DCE5EA;
+    background: #FFFFFF;
+    color: #3E5260;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .mk-cross-pill:hover {
+    border-color: #1F7F77;
+    color: #10222C;
+  }
+  .mk-cross-pill.is-active {
+    background: #10222C;
+    border-color: #10222C;
+    color: #FFFFFF;
+  }
+</style>

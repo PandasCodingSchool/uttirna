@@ -13,7 +13,7 @@
       "dest": "https://uttirna-marketing.vercel.app/$1"
     },
     {
-      "src": "/(exams|current-affairs)(/.*)?",
+      "src": "/(exams|current-affairs|maps|hi/maps)(/.*)?",
       "dest": "https://uttirna-marketing.vercel.app/$1$2"
     },
     {
