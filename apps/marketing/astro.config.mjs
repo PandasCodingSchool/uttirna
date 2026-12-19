@@ -5,6 +5,7 @@ import react from '@astrojs/react';
 import { fileURLToPath } from 'node:url';
 
 const frontendSrc = fileURLToPath(new URL('../frontend/src', import.meta.url));
+const localThree = fileURLToPath(new URL('./node_modules/three', import.meta.url));
 
 // The SPA's global CSS pulls fonts from Google with a render-blocking @import.
 // The marketing site self-hosts them via @fontsource instead, so drop those lines.
@@ -54,9 +55,12 @@ export default defineConfig({
   vite: {
     plugins: [stripGoogleFontImports, redirectAppPathsToSpa],
     resolve: {
-      alias: { '@app': frontendSrc },
-      // Shared SPA components must use this app's single copy of React.
-      dedupe: ['react', 'react-dom', 'react-router-dom', 'lucide-react'],
+      alias: {
+        '@app': frontendSrc,
+        three: localThree,
+      },
+      // Shared SPA components must use this app's single copy of React and Three.
+      dedupe: ['react', 'react-dom', 'react-router-dom', 'lucide-react', 'three'],
     },
     server: {
       fs: { allow: ['..'] },
