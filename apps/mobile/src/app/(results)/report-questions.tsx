@@ -1,48 +1,156 @@
-import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
+import { attemptQuestions, attemptState, savedResponse, TestQuestion } from '../../api/attempts';
+import { solutionFor } from '../../api/practice';
+import type { Language, Solution } from '../../api/questions';
 import { makeStyles, useTheme } from '../../theme';
+import { Art_34f6c7 } from '../../ui/art';
+import { back } from '../../ui/nav';
 import { Screen, Press, T, V } from '../../ui/primitives';
-import { back, go } from '../../ui/nav';
-import { Art_035c0c, Art_27be92, Art_34f6c7, Art_738a56, Art_809d37 } from '../../ui/art';
+import { LanguageToggle, Options, QuestionBody } from '../../ui/question';
+import { Notice } from '../../ui/state';
 
+type Answer = { id: string; picked: string | null; correct: string | null; solution: Solution };
+
+/** A submitted test, one question at a time: what was picked, the right answer and why. */
 export default function ReportQuestionsScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
-  const [g0, set_g0] = useState(0);
+  const { attempt = '' } = useLocalSearchParams<{ attempt?: string }>();
+  const [test, setTest] = useState<{ questions: TestQuestion[]; language: Language } | null>(null);
+  const [index, setIndex] = useState(0);
+  const [shown, setShown] = useState<Language | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; answer: Answer } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
+
+  const load = useCallback(() => {
+    setError(null);
+    Promise.all([attemptState(attempt), attemptQuestions(attempt)]).then(
+      ([state, { questions }]) => setTest({ questions, language: state.language ?? 'en' }),
+      (e) => setError(e instanceof Error ? e.message : 'Couldn’t load your answers.'),
+    );
+  }, [attempt]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a fetch on mount; state is set after the request starts
+  useEffect(load, [load]);
+
+  const q = test?.questions[index];
+  const second = test?.language ?? 'en';
+  const lang = shown ?? second;
+  const key = q ? `${q.question_id}:${q.question_number}:${lang}` : '';
+
+  useEffect(() => {
+    if (!key) return;
+    const [id, number, language] = key.split(':');
+    let live = true;
+    Promise.all([savedResponse(attempt, Number(number)), solutionFor(id, language as Language)]).then(
+      ([{ response_state: r }, solution]) => {
+        if (!live) return;
+        const correct = (solution as { correct_option_id?: string | number | null }).correct_option_id;
+        setLoaded({
+          key,
+          answer: {
+            id,
+            picked: r.selected_option_id == null ? null : String(r.selected_option_id),
+            correct: correct == null ? null : String(correct),
+            solution,
+          },
+        });
+      },
+      (e) => live && setError(e instanceof Error ? e.message : 'Couldn’t load this answer.'),
+    );
+    return () => {
+      live = false;
+    };
+  }, [attempt, key, retry]);
+
+  const answer = loaded?.key === key ? loaded.answer : null;
+  const verdict = !answer ? '' : answer.picked === null ? 'Left blank' : answer.picked === answer.correct ? 'Right' : 'Wrong';
+  const explanation = answer?.solution.explanation;
+  const move = (to: number) => {
+    setError(null);
+    setIndex(to);
+  };
+
   return (
-    <Screen top="bg" bottom="bg">
-      <V style={s.s27}><V style={s.s4}><Press style={s.s0} onPress={back('home')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press><V style={s.s3}><T style={s.s1} numberOfLines={1}>{"Prelims 2023 · GS Paper I"}</T><T style={s.s2} numberOfLines={1}>{"Full test · 7 Dec · 1 h 54 min"}</T></V><Press style={s.s0} accessibilityLabel={"Share report"}><Art_738a56 color={c.ink} /></Press></V><ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.s9} contentContainerStyle={s.s10}><Press style={s.s5} onPress={go('report-summary')}><T style={s.s6}>{"Summary"}</T></Press><Press style={s.s7} onPress={go('report-questions')}><T style={s.s8}>{"Questions"}</T></Press><Press style={s.s5} onPress={go('report-topics')}><T style={s.s6}>{"Topics"}</T></Press><Press style={s.s5} onPress={go('report-plan')}><T style={s.s6}>{"Study plan"}</T></Press></ScrollView><ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.s15} contentContainerStyle={s.s16}>{g0 === 0 ? (<Press onPress={() => set_g0(0)} style={s.s11} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s12}>{"All 100"}</T></Press>) : (<Press onPress={() => set_g0(0)} style={s.s13} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s14}>{"All 100"}</T></Press>)}{g0 === 1 ? (<Press onPress={() => set_g0(1)} style={s.s11} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s12}>{"Wrong 19"}</T></Press>) : (<Press onPress={() => set_g0(1)} style={s.s13} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s14}>{"Wrong 19"}</T></Press>)}{g0 === 2 ? (<Press onPress={() => set_g0(2)} style={s.s11} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s12}>{"Skipped 20"}</T></Press>) : (<Press onPress={() => set_g0(2)} style={s.s13} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s14}>{"Skipped 20"}</T></Press>)}{g0 === 3 ? (<Press onPress={() => set_g0(3)} style={s.s11} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s12}>{"Guessed 9"}</T></Press>) : (<Press onPress={() => set_g0(3)} style={s.s13} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s14}>{"Guessed 9"}</T></Press>)}{g0 === 4 ? (<Press onPress={() => set_g0(4)} style={s.s11} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s12}>{"Changed 7"}</T></Press>) : (<Press onPress={() => set_g0(4)} style={s.s13} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s14}>{"Changed 7"}</T></Press>)}</ScrollView><ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.s25} contentContainerStyle={s.s26}><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s17} accessibilityLabel={"Right"}><Art_809d37 /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q1 · Harappan town planning"}</T><T style={s.s2}>{"History · Sure · 0:48"}</T></V><T style={s.s19}>{"+2"}</T></Press><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s21} accessibilityLabel={"Wrong"}><Art_035c0c /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q2 · Anti-defection law"}</T><T style={s.s2}>{"Polity · 50-50 · 1:55"}</T></V><T style={s.s22}>{"−0.66"}</T></Press><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s17} accessibilityLabel={"Right"}><Art_809d37 /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q3 · Western Ghats rivers"}</T><T style={s.s2}>{"Geography · Sure · 1:02"}</T></V><T style={s.s19}>{"+2"}</T></Press><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s21} accessibilityLabel={"Wrong"}><Art_035c0c /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q4 · Marginal Standing Facility"}</T><T style={s.s2}>{"Economy · Guess · 2:31"}</T></V><T style={s.s22}>{"−0.66"}</T></Press><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s23} accessibilityLabel={"Skipped"}><Art_27be92 /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q5 · Ramsar Convention"}</T><T style={s.s2}>{"Environment · — · 0:22"}</T></V><T style={s.s24}>{"0"}</T></Press><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s17} accessibilityLabel={"Right"}><Art_809d37 /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q6 · mRNA vaccines"}</T><T style={s.s2}>{"S&T · 50-50 · 1:14"}</T></V><T style={s.s19}>{"+2"}</T></Press><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s17} accessibilityLabel={"Right"}><Art_809d37 /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q7 · Fiscal deficit components"}</T><T style={s.s2}>{"Economy · Sure · 1:40"}</T></V><T style={s.s19}>{"+2"}</T></Press><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s17} accessibilityLabel={"Right"}><Art_809d37 /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q8 · Finance Commission"}</T><T style={s.s2}>{"Polity · 50-50 · 1:42"}</T></V><T style={s.s19}>{"+2"}</T></Press><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s21} accessibilityLabel={"Wrong"}><Art_035c0c /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q9 · Bhakti saints"}</T><T style={s.s2}>{"History · Sure · 0:51"}</T></V><T style={s.s22}>{"−0.66"}</T></Press><Press style={s.s20} onPress={go('practice-solution')}><V style={s.s23} accessibilityLabel={"Skipped"}><Art_27be92 /></V><V style={s.s3}><T style={s.s18} numberOfLines={1}>{"Q10 · G20 summits"}</T><T style={s.s2}>{"Current affairs · — · 0:15"}</T></V><T style={s.s24}>{"0"}</T></Press></ScrollView></V>
+    <Screen top="sf" bottom="bg">
+      <V style={s.screen}>
+        <V style={s.header}>
+          <Press style={s.close} onPress={back('practice')} accessibilityLabel="Back">
+            <Art_34f6c7 color={c.ink} />
+          </Press>
+          <V style={s.screen0}>
+            <T style={s.title}>{q ? `Question ${index + 1} of ${test.questions.length}` : 'Review'}</T>
+            <T style={[s.sub, verdict === 'Right' && s.right, verdict === 'Wrong' && s.wrong]}>{verdict}</T>
+          </V>
+          <LanguageToggle second={second} value={lang} onChange={setShown} />
+        </V>
+        {!q || error ? (
+          <Notice
+            message={error}
+            action="Try again"
+            onPress={() => {
+              setError(null);
+              if (test) setRetry((n) => n + 1);
+              else load();
+            }}
+          />
+        ) : (
+          <ScrollView key={q.question_id} style={s.screen0} contentContainerStyle={s.body}>
+            <QuestionBody q={q} lang={lang} />
+            <Options
+              options={q.options.map((o) => ({ ...o, option_id: String(o.option_id) }))}
+              lang={lang}
+              picked={answer?.picked}
+              // Until the answer arrives the choices stay inert.
+              correctId={answer?.correct ?? 'pending'}
+              onPick={() => {}}
+            />
+            {explanation?.detailed_solution || explanation?.common_mistake ? (
+              <V style={s.card}>
+                <T style={s.title}>Explanation</T>
+                {explanation.detailed_solution ? <T style={s.explain}>{explanation.detailed_solution.replace(/\*/g, '')}</T> : null}
+                {explanation.common_mistake ? <T style={s.sub}>{`Common trap: ${explanation.common_mistake}`}</T> : null}
+              </V>
+            ) : null}
+          </ScrollView>
+        )}
+        {test ? (
+          <V style={s.footer}>
+            <Press style={[s.side, index === 0 && s.off]} disabled={index === 0} onPress={() => move(index - 1)}>
+              <T style={s.sideText}>Previous</T>
+            </Press>
+            <Press
+              style={[s.button, index + 1 >= test.questions.length && s.off]}
+              disabled={index + 1 >= test.questions.length}
+              onPress={() => move(index + 1)}
+            >
+              <T style={s.buttonText}>Next</T>
+            </Press>
+          </V>
+        ) : null}
+      </V>
     </Screen>
   );
 }
 
 const useStyles = makeStyles((c) => ({
-  s0: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s1: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.ink },
-  s2: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
-  s3: { flex: 1, minWidth: 0, flexShrink: 1 },
-  s4: { gap: 4, paddingTop: 10, paddingRight: 8, paddingBottom: 6, paddingLeft: 8, backgroundColor: c.bg, flexShrink: 0, flexDirection: 'row', alignItems: 'center' },
-  s5: { paddingTop: 12, paddingRight: 2, paddingBottom: 10, paddingLeft: 2, borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  s6: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: c.mut },
-  s7: { paddingTop: 12, paddingRight: 2, paddingBottom: 10, paddingLeft: 2, borderBottomWidth: 3, borderBottomColor: c.pri },
-  s8: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: c.ink },
-  s9: { flexShrink: 0, borderBottomWidth: 1, borderBottomColor: c.ln, flexGrow: 0 },
-  s10: { gap: 18, paddingHorizontal: 20, flexDirection: 'row' },
-  s11: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: c.ink, borderWidth: 1, borderColor: c.ink, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s12: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: c.onPri, textAlign: 'center' },
-  s13: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln2, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s14: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: c.ink2, textAlign: 'center' },
-  s15: { flexShrink: 0, flexGrow: 0 },
-  s16: { paddingTop: 12, paddingRight: 20, paddingBottom: 4, paddingLeft: 20, gap: 8, flexDirection: 'row' },
-  s17: { width: 24, height: 24, borderRadius: 999, backgroundColor: c.okT, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s18: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink },
-  s19: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: c.okInk, flexShrink: 1 },
-  s20: { gap: 12, minHeight: 60, borderBottomWidth: 1, borderBottomColor: c.ln, flexDirection: 'row', alignItems: 'center' },
-  s21: { width: 24, height: 24, borderRadius: 999, backgroundColor: c.badT, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s22: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: c.badInk, flexShrink: 1 },
-  s23: { width: 24, height: 24, borderRadius: 999, backgroundColor: c.sf2, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s24: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: c.mut, flexShrink: 1 },
-  s25: { flex: 1, minHeight: 0 },
-  s26: { paddingVertical: 4, paddingHorizontal: 20, gap: 0, flexGrow: 1 },
-  s27: { backgroundColor: c.bg, flex: 1 },
+  screen: { flex: 1, backgroundColor: c.bg },
+  screen0: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 8, backgroundColor: c.sf, borderBottomWidth: 1, borderBottomColor: c.ln },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink },
+  sub: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
+  right: { color: c.okInk },
+  wrong: { color: c.badInk },
+  body: { padding: 20, gap: 12 },
+  card: { backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 14, padding: 16, gap: 8 },
+  explain: { fontFamily: 'Mukta_400Regular', fontSize: 16, color: c.ink, lineHeight: 26 },
+  footer: { flexDirection: 'row', gap: 8, padding: 12 },
+  side: { height: 52, paddingHorizontal: 18, borderRadius: 14, borderWidth: 1, borderColor: c.ln2, backgroundColor: c.sf, alignItems: 'center', justifyContent: 'center' },
+  sideText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink },
+  button: { flex: 1, height: 52, borderRadius: 14, backgroundColor: c.pri, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15, color: c.onPri },
+  off: { opacity: 0.4 },
 }));

@@ -43,6 +43,13 @@ export default function PracticeScreen() {
           <Notice message={error} action="Try again" onPress={load} />
         ) : (
           <ScrollView style={s.screen} contentContainerStyle={s.list}>
+            <Press style={s.card} onPress={() => router.push('/mistakes')}>
+              <V style={s.grow}>
+                <T style={s.name}>Mistake notebook</T>
+                <T style={s.sub}>Go back over what you got wrong</T>
+              </V>
+              <T style={s.badge}>Pro</T>
+            </Press>
             {tab === 'year' ? (
               data.exams.length ? (
                 data.exams.map((e) => {

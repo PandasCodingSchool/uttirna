@@ -45,6 +45,11 @@ export default function ReportSummaryScreen() {
           </ScrollView>
         )}
         <V style={s.footer}>
+          {result ? (
+            <Press style={s.again} onPress={() => router.push({ pathname: '/report-questions', params: { attempt } })}>
+              <T style={s.againText}>Review answers</T>
+            </Press>
+          ) : null}
           {result && exam ? (
             <Press style={s.again} onPress={() => router.replace({ pathname: '/test-intro', params: { exam } })}>
               <T style={s.againText}>Retake test</T>

@@ -1,5 +1,8 @@
-import { createContext, ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { ApiError } from '../api/client';
+import { recordAnswer } from '../api/practice';
 import { Language, listQuestions, Question } from '../api/questions';
+import { useAuth } from './AuthProvider';
 
 export const GUEST_SET_SIZE = 5;
 
@@ -47,6 +50,26 @@ export function GuestProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     }
   }, []);
+
+  // Once the guest signs in as a student, their answers join the account: they count
+  // towards today's limit, and the wrong ones come back in revision and the mistake notebook.
+  const { user } = useAuth();
+  const carried = useRef(new Set<string>());
+  useEffect(() => {
+    if (user?.role !== 'STUDENT') return;
+    const fresh = Object.entries(answers).filter(([id]) => !carried.current.has(id));
+    fresh.forEach(([id]) => carried.current.add(id));
+    (async () => {
+      for (const [id, a] of fresh) {
+        try {
+          await recordAnswer(id, a.optionId);
+        } catch (e) {
+          // No connection: leave it to be tried again. A refusal (the daily limit) is final.
+          if (e instanceof ApiError && e.status === 0) carried.current.delete(id);
+        }
+      }
+    })();
+  }, [user, answers]);
 
   // The first answer is the one that counts.
   const answer = useCallback((id: string, a: Answer) => setAnswers((all) => (all[id] ? all : { ...all, [id]: a })), []);

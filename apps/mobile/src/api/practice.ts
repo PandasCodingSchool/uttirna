@@ -36,3 +36,24 @@ export const recordAnswer = (questionId: string, optionId: string) =>
   post('/practice/answers', { question_id: Number(questionId), selected_option_id: Number(optionId) });
 
 export const solutionFor = (questionId: string, lang: Language) => api<Solution>(`/questions/${questionId}/solution?language=${lang}`);
+
+export type Mistake = {
+  question_id: string;
+  question_text: string;
+  subject?: string | null;
+  exam_name?: string | null;
+  source_year?: number | null;
+  wrong_count: number;
+};
+
+/** Pro only: free accounts get a 403. */
+export const listMistakes = (view: 'all' | 'frequent') =>
+  api<{ items: Mistake[]; total: number; counts: { open: number; frequent: number } }>(`/users/me/mistakes?limit=100&view=${view}`);
+
+/** Questions to work through again: open mistakes (Pro), or what is due for revision today. */
+export const reviewQuestions = (source: 'mistakes' | 'revision') =>
+  api<{ items: Question[] }>(source === 'mistakes' ? '/users/me/mistakes/practice' : '/users/me/revision/practice').then((r) => ({
+    items: r.items,
+    pages: 1,
+    total: r.items.length,
+  }));

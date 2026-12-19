@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { ApiError } from '../../api/client';
-import { recordAnswer, solutionFor, subjectQuestions } from '../../api/practice';
+import { recordAnswer, reviewQuestions, solutionFor, subjectQuestions } from '../../api/practice';
 import type { Language, Question, Solution } from '../../api/questions';
 import { useAuth } from '../../auth/AuthProvider';
 import { makeStyles, useTheme } from '../../theme';
@@ -15,7 +15,8 @@ import { Notice } from '../../ui/state';
 export default function PracticeQuestionScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
-  const { subject = '' } = useLocalSearchParams<{ subject?: string }>();
+  const { subject = '', source } = useLocalSearchParams<{ subject?: string; source?: 'mistakes' | 'revision' }>();
+  const title = source === 'mistakes' ? 'Your mistakes' : source === 'revision' ? 'Due for revision' : subject;
   const { user } = useAuth();
   const second = (['hi', 'mr'].includes(user?.preferred_language ?? '') ? user!.preferred_language : 'en') as Language;
 
@@ -33,7 +34,7 @@ export default function PracticeQuestionScreen() {
     (page: number) => {
       setError(null);
       setSet(null);
-      subjectQuestions(subject, page).then(
+      (source ? reviewQuestions(source) : subjectQuestions(subject, page)).then(
         (res) => {
           setSet({ items: res.items, page, pages: res.pages, total: res.total });
           setIndex(0);
@@ -43,7 +44,7 @@ export default function PracticeQuestionScreen() {
         (e) => setError(e instanceof Error ? e.message : 'Couldn’t load questions.'),
       );
     },
-    [subject],
+    [subject, source],
   );
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a fetch on mount; state is set after the request starts
   useEffect(() => load(1), [load]);
@@ -96,7 +97,7 @@ export default function PracticeQuestionScreen() {
             <Art_e02685 color={c.ink} />
           </Press>
           <V style={s.grow}>
-            <T style={s.title} numberOfLines={1}>{subject}</T>
+            <T style={s.title} numberOfLines={1}>{title}</T>
             {q && set ? (
               <T style={s.sub} numberOfLines={1}>
                 {[q.source_year, `${(set.page - 1) * 20 + index + 1} of ${set.total}`].filter(Boolean).join(' · ')}
@@ -111,7 +112,7 @@ export default function PracticeQuestionScreen() {
         ) : !set ? (
           <Notice message={error} action="Try again" onPress={() => load(1)} />
         ) : !q ? (
-          <Notice message="No questions for this subject yet." action="Back" onPress={back('practice')} />
+          <Notice message={source ? 'Nothing to go over right now.' : 'No questions for this subject yet.'} action="Back" onPress={back('practice')} />
         ) : (
           <>
             <ScrollView key={q.question_id} style={s.grow} contentContainerStyle={s.body}>
