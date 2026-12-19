@@ -1,7 +1,7 @@
 # Gamification & Study Streak Engine - Technical Spec
 
 ## 1. Overview
-The Gamification Engine is designed to drive user retention and consistent study habits on the Exam Planner platform. Rather than rewarding simple logins, the system strictly rewards actual study progress. The core pillars of this engine are:
+The Gamification Engine is designed to drive user retention and consistent study habits on the Uttirna platform. Rather than rewarding simple logins, the system strictly rewards actual study progress. The core pillars of this engine are:
 1. **Daily Study Streak:** Maintained only when all AI-assigned tasks for a given day are completed.
 2. **XP & Leveling:** Users earn Experience Points (XP) for completing tasks, mocks, and maintaining streaks.
 3. **Badges:** Unlockable achievements based on XP thresholds or specific milestones.

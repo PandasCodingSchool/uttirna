@@ -7,7 +7,7 @@ from app.db.models import QuestionAsset
 from app.storage.factory import get_storage_provider
 
 # Cropped asset files downloaded from storage are kept here between requests
-ASSET_CACHE_DIR = Path(tempfile.gettempdir()) / "exam_planner_asset_cache"
+ASSET_CACHE_DIR = Path(tempfile.gettempdir()) / "uttirna_asset_cache"
 
 
 def asset_image_url(asset_id: int) -> str:

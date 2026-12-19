@@ -4,7 +4,7 @@
 
 ## 1. Executive Summary & Core User Experience
 
-The **Adaptive AI Study Planner & Study Logger** is a central module of the ExamPlanner platform. It transforms **diagnostic test analytics** into a structured **weekly and daily study schedule** with **4 activity category dropdowns**, automated plan generation, and **end-of-day pending task email notifications**.
+The **Adaptive AI Study Planner & Study Logger** is a central module of the Uttirna platform. It transforms **diagnostic test analytics** into a structured **weekly and daily study schedule** with **4 activity category dropdowns**, automated plan generation, and **end-of-day pending task email notifications**.
 
 ### Key Workflow Highlights:
 1. **Schedule Explorer by Day (Single Dynamic Card)**: Students browse their weekly targets seamlessly using quick day pills (`[Mon (9)] [Tue (9)] ... [Fri NOW (9)]`) and a day selector dropdown.

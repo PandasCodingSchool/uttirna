@@ -1,6 +1,6 @@
 # Premium/Pro Membership Flow
 
-This document outlines the end-to-end architecture and logic for the Premium ("Pro") membership features within the Exam Planner application. It serves as a guide to understanding how plans are structured, how users interact with premium content, and how administrators manage subscriptions, discounts, and overrides.
+This document outlines the end-to-end architecture and logic for the Premium ("Pro") membership features within the Uttirna application. It serves as a guide to understanding how plans are structured, how users interact with premium content, and how administrators manage subscriptions, discounts, and overrides.
 
 ## 1. Core Concepts & Models
 

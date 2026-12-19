@@ -28,7 +28,7 @@ Immediately upon the instant database upgrade, the FastAPI backend dispatches tw
 
 **Email 1: To the User (Instant Gratification)**
 *   **Recipient:** The Student's Email Address.
-*   **Content:** "Congratulations! Your payment was successful and your Premium Access to ExamPlanner is now active. You can now access all Mock Tests and AI Analytics instantly."
+*   **Content:** "Congratulations! Your payment was successful and your Premium Access to Uttirna is now active. You can now access all Mock Tests and AI Analytics instantly."
 
 **Email 2: To the Admin (Audit & Review)**
 *   **Recipient:** `admin@examplanner.in`

@@ -378,7 +378,7 @@ As of 19 Oct 2026, on `release/0.0.1`.
 - Client to confirm the free limits (8.5) and the MPSC Prelims syllabus (seeded from the client's generic State PCS list; an MPSC-specific one can be entered under Exam Types → Syllabus). MPSC and CDS syllabi appear only once those exam types exist.
 - Admins to link the remaining planner subtopics to the question bank (Exam Types → Syllabus). Each paper has its own copy of the syllabus, so pick the active paper's copy.
 - Remove the unused `/study-plan/generate-weekly-plan` and `/generate-monthly-plan` endpoints.
-- **To do: direct Google Calendar sync** (instead of, or alongside, the subscription link): write the plan into a dedicated "ExamPlanner Study Plan" calendar in the student's Google account, updated instantly with reminders.
+- **To do: direct Google Calendar sync** (instead of, or alongside, the subscription link): write the plan into a dedicated "Uttirna Study Plan" calendar in the student's Google account, updated instantly with reminders.
   - **Google:** needs the `calendar.events` permission, which means Google OAuth app verification (privacy policy, demo video, review; can take weeks), so start verification early.
   - **Clerk:** needs our own Google OAuth client in Clerk with the extra scope, and existing students re-consent once ("Connect Google Calendar").
   - **Build:** store event IDs and sync on generate, skip, catch-up, complete and clear; handle disconnect and revoked access.

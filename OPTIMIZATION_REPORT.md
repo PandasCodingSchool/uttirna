@@ -1,4 +1,4 @@
-# RankEdge / Exam Planner Full-Stack Optimization Report
+# RankEdge / Uttirna Full-Stack Optimization Report
 
 This report documents all architectural performance audits, caching implementations, latency optimizations, and loading-speed passes executed across the RankEdge application.
 

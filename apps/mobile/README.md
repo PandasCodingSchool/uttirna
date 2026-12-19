@@ -25,6 +25,6 @@ The screens were generated from the design markup and are now ordinary source fi
 
 ## Status
 
-UI only. All content is the design's sample data; nothing calls the ExamPlanner backend yet. Sign-in, payments,
+UI only. All content is the design's sample data; nothing calls the Uttirna backend yet. Sign-in, payments,
 timers, search, sliders and steppers are visual only. Selectable options, chips, switches, the theme setting and
 navigation work.

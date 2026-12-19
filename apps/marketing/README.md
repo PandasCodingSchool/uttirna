@@ -1,4 +1,4 @@
-# ExamPlanner marketing site
+# Uttirna marketing site
 
 Astro site for the public, indexable pages on examplanner.in: `/`, `/about`, `/contact`, `/pricing`,
 `/exams/*`, `/current-affairs/*`, `/privacy`, `/terms`, `/refund-policy`, sitemaps and `robots.txt`.

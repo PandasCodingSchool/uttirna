@@ -1,6 +1,6 @@
 # Existing Color Scheme & Visual Guidelines
 
-This document details the existing design color palette, CSS variable design tokens, and semantic state mapping rules for the **ExamPlanner** application interface.
+This document details the existing design color palette, CSS variable design tokens, and semantic state mapping rules for the **Uttirna** application interface.
 
 ---
 

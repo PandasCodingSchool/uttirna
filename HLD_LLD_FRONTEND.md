@@ -1,7 +1,7 @@
 # 🏛️ High-Level Design (HLD) & Low-Level Design (LLD)
 ## Frontend Architecture Specification & Technical Blueprint
 
-**Project Name:** Exam Planner / RankEdge Mentorship Platform (Web Frontend)  
+**Project Name:** Uttirna / RankEdge Mentorship Platform (Web Frontend)  
 **Target Audience:** Senior Frontend Engineers, AI Autonomous Agents, Full-Stack Architects  
 **Author:** Senior Frontend Architect  
 **Specification Version:** 2.0 (Dual-Auth & Real-Time Telemetry Architecture)  
@@ -48,7 +48,7 @@
 
 ## 1. System Overview
 
-The **Exam Planner / RankEdge Web Frontend** is a high-performance, single-page application (SPA) designed to serve competitive civil services and government exam aspirants (e.g., UPSC CSE, State PCS, SSC) across India. It provides a multi-role, responsive web interface tailored for four primary user personas:
+The **Uttirna / RankEdge Web Frontend** is a high-performance, single-page application (SPA) designed to serve competitive civil services and government exam aspirants (e.g., UPSC CSE, State PCS, SSC) across India. It provides a multi-role, responsive web interface tailored for four primary user personas:
 1. **Students / Candidates:** Engage with past-year question (PYQ) papers and AI-generated mock tests in realistic timed exam conditions or interactive practice modes; monitor sub-second answer telemetry and option revisions; review granular psychometric diagnostic reports; follow personalized spaced-repetition revision schedules; and participate in peer-to-peer competitive challenges.
 2. **Educators / Teachers:** Perform Human-in-the-Loop (HITL) audits of automatically extracted exam questions, review distractor explanations, flag low-confidence OCR segments, accrue review points, and submit reward redemption requests.
 3. **Content Administrators:** Upload raw question papers (PDFs) and answer keys, track OCR pipeline extraction runs, monitor pipeline health, manage syllabus taxonomies, curate daily current affairs compilations, and publish broadcast announcements.

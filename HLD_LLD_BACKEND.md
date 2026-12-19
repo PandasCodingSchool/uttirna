@@ -1,7 +1,7 @@
 # 🏛️ High-Level Design (HLD) & Low-Level Design (LLD)
 ## Backend Architecture Specification & Technical Blueprint
 
-**Project Name:** Exam Planner / RankEdge Mentorship Platform  
+**Project Name:** Uttirna / RankEdge Mentorship Platform  
 **Target Audience:** Senior Backend Engineers, AI Autonomous Agents, Technical Architects  
 **Author:** Senior Backend Architect  
 **Specification Version:** 2.0 (Post-Deterministic Pipeline Architecture)  

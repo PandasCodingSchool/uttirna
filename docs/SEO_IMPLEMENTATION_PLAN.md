@@ -1,10 +1,10 @@
-# SEO Plan — ExamPlanner (rank for UPSC/NDA question & topic searches)
+# SEO Plan — Uttirna (rank for UPSC/NDA question & topic searches)
 
 ## Context
 
-ExamPlanner (`apps/frontend` + `apps/backend`) currently has **zero SEO surface**: it's a pure client-side Vite/React SPA (`BrowserRouter`, no SSR), `index.html` ships one static `<title>` with no meta description/OG/canonical tags, and there is no `robots.txt` or `sitemap.xml` anywhere in the repo. Worse for the stated goal, there is **no crawlable, per-question URL** — question content only exists behind `/guest-exam?exam=...&topic=...` (query-param driven, not a stable link) or behind `ProtectedRoute`-gated pages like `/practice-exam` and `/exam/:examId` that require login.
+Uttirna (`apps/frontend` + `apps/backend`) currently has **zero SEO surface**: it's a pure client-side Vite/React SPA (`BrowserRouter`, no SSR), `index.html` ships one static `<title>` with no meta description/OG/canonical tags, and there is no `robots.txt` or `sitemap.xml` anywhere in the repo. Worse for the stated goal, there is **no crawlable, per-question URL** — question content only exists behind `/guest-exam?exam=...&topic=...` (query-param driven, not a stable link) or behind `ProtectedRoute`-gated pages like `/practice-exam` and `/exam/:examId` that require login.
 
-The goal: when someone Googles a UPSC/NDA topic or question, ExamPlanner should rank and the click should land directly on a page where they can solve that question — no signup wall. The good news, confirmed by investigation: the backend already serves all question data unauthenticated (`GET /api/v1/questions`, `/questions/{id}`, `/questions/{id}/solution`, `/questions/taxonomy` have no auth `Depends`), and `GuestExamPage` already proves the no-login solve flow end-to-end. What's missing is (1) stable public URLs per question/topic, (2) a way for Google to actually see rendered content from an SPA, and (3) the on-page/technical SEO signals (meta, structured data, sitemap) that make those URLs rank. This plan closes all three gaps, plus lays out the content/keyword strategy to target UPSC/NDA search demand specifically.
+The goal: when someone Googles a UPSC/NDA topic or question, Uttirna should rank and the click should land directly on a page where they can solve that question — no signup wall. The good news, confirmed by investigation: the backend already serves all question data unauthenticated (`GET /api/v1/questions`, `/questions/{id}`, `/questions/{id}/solution`, `/questions/taxonomy` have no auth `Depends`), and `GuestExamPage` already proves the no-login solve flow end-to-end. What's missing is (1) stable public URLs per question/topic, (2) a way for Google to actually see rendered content from an SPA, and (3) the on-page/technical SEO signals (meta, structured data, sitemap) that make those URLs rank. This plan closes all three gaps, plus lays out the content/keyword strategy to target UPSC/NDA search demand specifically.
 
 **Decisions already made with the user:**
 - Rendering fix: add a **prerendering layer** on top of the existing Vite/nginx/FastAPI stack (no Next.js migration).
@@ -56,7 +56,7 @@ New frontend pages (all `React.lazy`, added to `apps/frontend/src/App.tsx` **out
 
 - Add `react-helmet-async`; wrap the router in `HelmetProvider` (`apps/frontend/src/main.tsx`).
 - New `SEOHead` component (`apps/frontend/src/components/seo/SEOHead.tsx`) — `title`, `description`, `canonical`, OG/Twitter tags, optional `noindex`.
-- New `apps/frontend/src/utils/seo.ts` — `buildQuestionMeta(question)` generating e.g. *"Solve: {question text, ~60 chars} | {exam} {subject} Practice | ExamPlanner"*; `buildTopicMeta(exam, subject, topic, count)` similarly.
+- New `apps/frontend/src/utils/seo.ts` — `buildQuestionMeta(question)` generating e.g. *"Solve: {question text, ~60 chars} | {exam} {subject} Practice | Uttirna"*; `buildTopicMeta(exam, subject, topic, count)` similarly.
 - Add a baseline `<meta name="description">` to `index.html` too (cheap Phase 1 win, covers the pre-hydration window and pages without `SEOHead`).
 
 ### A5. Structured data (JSON-LD)

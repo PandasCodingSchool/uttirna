@@ -1,6 +1,6 @@
 # Monorepo Branching & Commit Strategy
 
-This document outlines the standard Git branching and commit message conventions for the Exam Planner monorepo. Because multiple applications and packages reside in the same repository, strict naming conventions are necessary to maintain a clear history and trigger correct CI/CD pipelines.
+This document outlines the standard Git branching and commit message conventions for the Uttirna monorepo. Because multiple applications and packages reside in the same repository, strict naming conventions are necessary to maintain a clear history and trigger correct CI/CD pipelines.
 
 ## 1. Branching Strategy (GitHub Flow)
 

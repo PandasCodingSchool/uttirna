@@ -1,7 +1,7 @@
 # Business Requirements Document (BRD)
 ## Feature: Super Admin — Premium Plan, Discount & Manual Subscription Management
 
-**Project:** ExamPlanner
+**Project:** Uttirna
 **Document Version:** 1.0
 **Status:** Draft for Engineering Handoff
 **Owner:** Product / Platform Team
@@ -63,7 +63,7 @@ This document defines the business requirements for building that capability. **
 ### End User
 - As a user, I want to see current active plans and pricing on the pricing page.
 - As a user, I want to enter a discount code at checkout and see the discounted price before paying.
-- As a user, I want to know why I have Premium access if I never paid (e.g., "Upgraded by ExamPlanner Support on 12 Oct 2026 — Beta Tester Program").
+- As a user, I want to know why I have Premium access if I never paid (e.g., "Upgraded by Uttirna Support on 12 Oct 2026 — Beta Tester Program").
 - As a user, I want a clear notification (email + in-app) when my access is upgraded, downgraded, or revoked by an admin, distinct from the normal payment confirmation email.
 
 ---
@@ -274,7 +274,7 @@ GET    /users/me/subscription     (extend existing response to include source, g
 - **User-Facing**
   - Pricing page: reads from `/plans`, unchanged in structure, just live-sourced now instead of hardcoded/seeded-only.
   - Checkout: add a discount code input, calling `/discounts/validate` on blur/submit, showing original vs. discounted price before redirecting to Razorpay.
-  - Account/Billing page: if `source == ADMIN_GRANT`, show a badge/line: "Access granted by ExamPlanner team — {reason}" instead of an invoice.
+  - Account/Billing page: if `source == ADMIN_GRANT`, show a badge/line: "Access granted by Uttirna team — {reason}" instead of an invoice.
 
 ## F. Acceptance Criteria (sample, expand per ticket)
 

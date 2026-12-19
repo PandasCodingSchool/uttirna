@@ -128,9 +128,9 @@ After=network.target redis.service
 Type=forking
 User=examuser
 Group=examuser
-WorkingDirectory=/opt/exam-planner/apps/backend
-ExecStart=/opt/exam-planner/.venv/bin/celery -A app.tasks.celery_app worker --loglevel=info --concurrency=8 --detach
-ExecStop=/opt/exam-planner/.venv/bin/celery -A app.tasks.celery_app control shutdown
+WorkingDirectory=/opt/uttirna/apps/backend
+ExecStart=/opt/uttirna/.venv/bin/celery -A app.tasks.celery_app worker --loglevel=info --concurrency=8 --detach
+ExecStop=/opt/uttirna/.venv/bin/celery -A app.tasks.celery_app control shutdown
 Restart=always
 
 [Install]

@@ -16,7 +16,7 @@ resolution-markers = [
 [manifest]
 members = [
     "backend",
-    "exam-planner",
+    "uttirna",
 ]
 overrides = [{ name = "opencv-python", marker = "sys_platform == 'never'" }]
 
@@ -1165,7 +1165,7 @@ wheels = [
 ]
 
 [[package]]
-name = "exam-planner"
+name = "uttirna"
 version = "0.1.0"
 source = { virtual = "." }
 

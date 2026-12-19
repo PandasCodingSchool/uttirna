@@ -1,5 +1,5 @@
 # UI/UX Specification: Admin Question Editor & Review Studio (V2.0)
-**ExamPlanner Platform • Admin Suite Design System**  
+**Uttirna Platform • Admin Suite Design System**  
 *Document Version: 2.0 • Status: Ready for Figma Design & Prototyping*
 
 ---
@@ -7,7 +7,7 @@
 ## 1. Executive Summary & Design Vision
 
 ### 1.1 The Challenge
-In the current ExamPlanner admin interface, editing a question takes place inside a **single tall vertical modal** (`QuestionReviewView.tsx` / `QuestionBankManager.tsx`). 
+In the current Uttirna admin interface, editing a question takes place inside a **single tall vertical modal** (`QuestionReviewView.tsx` / `QuestionBankManager.tsx`). 
 
 While feature-rich, this modal suffers from severe UX limitations:
 - **Reviewer Fatigue**: An exam contains 100 deep UPSC/State PSC questions. Scrolling through a 3,000px-tall modal for each question, closing it, finding the next row in a table, and reopening another modal creates extreme cognitive and physical friction.
@@ -21,7 +21,7 @@ Transform the Question Editor into a **world-class "Editorial Studio Workbench"*
 The new interface must deliver:
 1. **Zero-Friction Navigation**: Continuous review workflow where admins can cycle through Question 1 to 100 without leaving the screen.
 2. **Side-by-Side Dual Pane**: Simultaneous visibility of **Editor Inputs**, **Original PDF Source**, and **Live Student Preview**.
-3. **Cognitive Clarity for Reverse Logic**: Highlight ExamPlanner's core differentiator: rich psychological trap analysis ("Why Tempting" vs "What is True") with dedicated visual cards.
+3. **Cognitive Clarity for Reverse Logic**: Highlight Uttirna's core differentiator: rich psychological trap analysis ("Why Tempting" vs "What is True") with dedicated visual cards.
 4. **Instant Keyboard Productivity**: Fast keyboard shortcuts for power-user reviewers (`Cmd+S`, `Cmd+Enter`, `J/K` navigation).
 
 ---
@@ -119,7 +119,7 @@ We propose **three Figma layout explorations**, with **Option A (Studio Workbenc
 
 ### Component 3: The Option Matrix & Cognitive Reverse Logic (Core Differentiator)
 
-This is the most critical innovation of ExamPlanner. Every question has **4 choices (A, B, C, D)**, but each choice is treated as an active learning diagnostic.
+This is the most critical innovation of Uttirna. Every question has **4 choices (A, B, C, D)**, but each choice is treated as an active learning diagnostic.
 
 #### Option Card Structure
 Each option is represented as a structured card:
@@ -206,7 +206,7 @@ Organized inside the Right-Hand Inspector panel:
 
 ## 5. Visual Design System & Figma Tokens
 
-To ensure 100% alignment with ExamPlanner's design identity, apply the following design tokens:
+To ensure 100% alignment with Uttirna's design identity, apply the following design tokens:
 
 ### 5.1 Color Palette
 
@@ -283,7 +283,7 @@ To ensure 100% alignment with ExamPlanner's design identity, apply the following
 > **Copy and paste the following prompt into Figma AI, Galileo AI, v0.dev, or hand it directly to your UI/UX designer:**
 
 ```text
-Design a modern, high-density "Question Review & Editorial Studio" web interface for ExamPlanner, an ed-tech test preparation platform for UPSC & Civil Services examinations.
+Design a modern, high-density "Question Review & Editorial Studio" web interface for Uttirna, an ed-tech test preparation platform for UPSC & Civil Services examinations.
 
 Layout:
 A 3-column desktop layout (1440px wide viewport):
@@ -295,7 +295,7 @@ A 3-column desktop layout (1440px wide viewport):
 - Option Choices Matrix (A, B, C, D):
   - Each choice is an interactive card.
   - Option A is marked 'Correct Answer' with an emerald green border, mint background, and a dedicated 'Correct Answer Rationale' box.
-  - Options B, C, and D are marked incorrect. Each contains ExamPlanner's signature 'Reverse Logic' split container:
+  - Options B, C, and D are marked incorrect. Each contains Uttirna's signature 'Reverse Logic' split container:
     * Left Box (Amber/Yellow tint with thought bubble icon): 'Why Candidates Find It Tempting (Trap)' - explaining the psychological distractor.
     * Right Box (Sky Blue tint with lightbulb icon): 'What Is Actually True (Reality)' - providing the authoritative factual correction.
 - Comprehensive Solution Editor: Multi-paragraph explanation card with '+ Insert Bullet' quick action.

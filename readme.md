@@ -1,6 +1,6 @@
-# ExamPlanner
+# Uttirna
 
-ExamPlanner (examplanner.in) is a practice and analytics platform for competitive exams such as UPSC and MPSC. Students take previous-year papers and mock tests, see solutions, and get detailed performance reports. Staff upload exam PDFs, which an AI pipeline turns into reviewed questions and solutions.
+Uttirna (examplanner.in) is a practice and analytics platform for competitive exams such as UPSC and MPSC. Students take previous-year papers and mock tests, see solutions, and get detailed performance reports. Staff upload exam PDFs, which an AI pipeline turns into reviewed questions and solutions.
 
 ## Repository layout
 
