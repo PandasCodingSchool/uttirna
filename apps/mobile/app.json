@@ -41,6 +41,17 @@
       ],
       "expo-secure-store"
     ],
-    "scheme": "uttirna"
+    "scheme": "uttirna",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "32da45ef-970a-4d71-b15b-c8582fbe550c"
+      }
+    },
+    "owner": "pank1999"
   }
 }
