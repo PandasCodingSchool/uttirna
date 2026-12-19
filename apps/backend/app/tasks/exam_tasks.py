@@ -31,15 +31,30 @@ def process_exam_pdf_task(
     log.info(
         f"⚡ [CELERY WORKER DISPATCH] Processing PDF '{Path(pdf_path).name}' (Task ID: {t_id})"
     )
-    return asyncio.run(
-        async_process_exam_pdf(
-            exam_id_str,
-            pdf_path,
-            exam_title,
-            task_id=t_id,
-            execution_engine="Celery Worker",
-        )
-    )
+    async def _run_with_clean_pool():
+        from app.db import session as db_session
+        eng = getattr(db_session, "async_engine", None) or getattr(db_session, "engine", None)
+        if eng is not None:
+            try:
+                await eng.dispose()
+            except Exception:
+                pass
+        try:
+            return await async_process_exam_pdf(
+                exam_id_str,
+                pdf_path,
+                exam_title,
+                task_id=t_id,
+                execution_engine="Celery Worker",
+            )
+        finally:
+            if eng is not None:
+                try:
+                    await eng.dispose()
+                except Exception:
+                    pass
+
+    return asyncio.run(_run_with_clean_pool())
 
 
 async def async_process_exam_pdf(
