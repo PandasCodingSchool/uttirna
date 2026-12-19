@@ -4,7 +4,8 @@ import { secureDelete, secureGet, secureSet } from './storage';
 const REFRESH_KEY = 'uttirna.refresh_token';
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  /** `code` names a known refusal, such as the free plan's daily limit. */
+  constructor(public status: number, message: string, public code?: string) {
     super(message);
   }
 }
@@ -49,6 +50,8 @@ export const setSessionLostHandler = (fn: (() => void) | null) => {
 function messageFrom(body: unknown, fallback: string): string {
   const detail = (body as { detail?: unknown } | null)?.detail;
   if (typeof detail === 'string') return detail;
+  const message = (detail as { message?: unknown } | undefined)?.message;
+  if (typeof message === 'string') return message;
   if (Array.isArray(detail) && detail.length) {
     const first = detail[0] as { msg?: string; loc?: unknown[] };
     const field = Array.isArray(first.loc) ? String(first.loc[first.loc.length - 1]) : '';
@@ -124,7 +127,10 @@ export async function api<T>(path: string, init: RequestInit & { auth?: boolean 
   } catch {
     /* non-JSON error page */
   }
-  if (!res.ok) throw new ApiError(res.status, messageFrom(body, `Something went wrong (${res.status}).`));
+  if (!res.ok) {
+    const code = (body as { detail?: { code?: string } } | null)?.detail?.code;
+    throw new ApiError(res.status, messageFrom(body, `Something went wrong (${res.status}).`), code);
+  }
   return body as T;
 }
 

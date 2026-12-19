@@ -116,7 +116,7 @@ export default function GuestQuestionScreen() {
                       accessibilityState={{ selected: picked }}
                     >
                       <V style={s.s19}>
-                        <T style={right ? s.s28 : wrong ? s.s23 : s.s20}>{`(${o.option_label.toLowerCase()})`}</T>
+                        <T style={right ? s.s28 : wrong ? s.s23 : s.s20}>{`(\u200C${o.option_label.toLowerCase()}\u200C)`}</T>
                       </V>
                       <T style={right ? s.s29 : wrong ? s.s24 : [s.s21, s.s3]}>{inLanguage(lang, o.translations, o.option_text)}</T>
                       {right || wrong ? (
