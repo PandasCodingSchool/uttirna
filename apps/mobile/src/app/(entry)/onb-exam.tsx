@@ -5,7 +5,7 @@ import { useOnboarding } from '../../auth/onboarding';
 import { StepHeader } from '../../ui/StepHeader';
 import { makeStyles, useTheme } from '../../theme';
 import { Screen, Field, Press, T, V } from '../../ui/primitives';
-import { go } from '../../ui/nav';
+import { go, switchTab } from '../../ui/nav';
 import { Art_37d227, Art_5a9ba1 } from '../../ui/art';
 
 export default function OnbExamScreen() {
@@ -48,7 +48,8 @@ export default function OnbExamScreen() {
               <T style={s.s19}>{"Couldn’t load exams. Tap to retry."}</T>
             </Press>
           ) : null}
-          {exams && !shown.length ? <T style={[s.s20, { textAlign: 'center', marginTop: 16 }]}>{"No exam matches that search."}</T> : null}
+          {exams && exams.length && !shown.length ? <T style={[s.s20, { textAlign: 'center', marginTop: 16 }]}>{"No exam matches that search."}</T> : null}
+          {exams && !exams.length ? <T style={[s.s20, { textAlign: 'center', marginTop: 16 }]}>{"Exams haven’t been added yet. You can set yours up later."}</T> : null}
           {shown.map((e) => {
             const on = draft.exam === e.name;
             return (
@@ -63,9 +64,9 @@ export default function OnbExamScreen() {
           })}
         </ScrollView>
         <V style={s.s27}>
-          <Press style={[s.s25, !draft.exam && { opacity: 0.4 }]} disabled={!draft.exam} onPress={go('onb-year')}>
+          {exams && !exams.length ? (<Press style={s.s25} onPress={switchTab('home')}><T style={s.s26}>{"Skip for now"}</T></Press>) : (<Press style={[s.s25, !draft.exam && { opacity: 0.4 }]} disabled={!draft.exam} onPress={go('onb-year')}>
             <T style={s.s26}>{"Continue"}</T>
-          </Press>
+          </Press>)}
         </V>
       </V>
     </Screen>

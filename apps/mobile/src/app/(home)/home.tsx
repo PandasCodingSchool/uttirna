@@ -1,16 +1,192 @@
-import { ScrollView } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, ScrollView } from 'react-native';
+import { fetchHome, HomeData } from '../../api/home';
+import { useAuth } from '../../auth/AuthProvider';
 import { makeStyles, useTheme } from '../../theme';
 import { Screen, Press, T, V } from '../../ui/primitives';
 import { go } from '../../ui/nav';
 import { TabBar } from '../../ui/TabBar';
-import { Art_3c1371, Art_46ed66, Art_523ec1, Art_634a1c, Art_68e8b5, Art_9dec00, Art_a792db, Art_f524ca, Art_ff5d78 } from '../../ui/art';
+import { Art_3c1371, Art_46ed66, Art_634a1c, Art_68e8b5, Art_9dec00, Art_a792db, Art_f524ca, Art_ff5d78 } from '../../ui/art';
+
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+};
+const num = (n: number) => n.toLocaleString('en-IN');
 
 export default function HomeScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
+  const { user: session } = useAuth();
+  const [data, setData] = useState<HomeData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    setError(null);
+    return fetchHome().then(setData, (e) => setError(e instanceof Error ? e.message : 'Couldn’t load your home screen.'));
+  }, []);
+  // Reload whenever Home comes back into view, so the numbers follow what was just done.
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  // Never show one student's numbers to another after switching accounts.
+  const mine = data && data.user.id === session?.id ? data : null;
+  const user = mine?.user ?? session;
+  const name = user?.full_name?.trim().split(/\s+/)[0];
+  const exam = [user?.target_exam, user?.target_year].filter(Boolean).join(' ');
+  const tasks = mine?.tasks ?? [];
+  const done = tasks.filter((t) => t.done).length;
+  const solved = mine?.stats.totalQuestionsAttempted ?? 0;
+
   return (
     <Screen top="mist" bottom="nav">
-      <V style={s.s57}><V style={s.s22}><V style={s.s0}><Art_9dec00 /></V><V style={s.s6}><V style={s.s2}><Art_46ed66 /><T style={s.s1}>{"uttirna"}</T></V><V style={s.s5}><Press style={s.s3} onPress={go('search')} accessibilityLabel={"Search"}><Art_f524ca color={c.ink} /></Press><Press style={s.s3} onPress={go('notifications')} accessibilityLabel={"Notifications, 3 new"}><Art_ff5d78 color={c.ink} /><V style={s.s4} /></Press></V></V><V style={s.s7}><T style={s.s8}>{"Good evening, Aarti"}</T></V><V style={s.s9}><T style={s.s10}>{"UPSC CSE 2027 · Prelims · 24 weeks to go"}</T></V><V style={s.s16}><V style={s.s15}><V style={s.s13}><V><T style={s.s11}>{"1,284"}</T><T style={s.s12}>{"solved"}</T></V></V><V style={s.s13}><V><T style={s.s11}>{"68%"}</T><T style={s.s12}>{"accuracy"}</T></V></V><V style={s.s13}><V><T style={s.s11}>{"23"}</T><T style={s.s12}>{"tests done"}</T></V></V></V></V><Press style={s.s21} onPress={go('badges')}><V style={s.s18}><Art_634a1c /><T style={s.s17}>{"12-day streak"}</T></V><V style={s.s19}><T style={s.s20}>{"4,820 XP"}</T></V><V style={s.s19}><T style={s.s20}>{"State #1,204"}</T></V></Press></V><ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.s53} contentContainerStyle={s.s54}><Press style={s.s29} onPress={go('test-question')}><V style={s.s28}><V style={s.s26}><T style={s.s23}>{"Resume test"}</T><T style={s.s24}>{"Prelims 2022 · GS Paper I"}</T><T style={s.s25}>{"Q 46 of 100 · 38 min left"}</T></V><V style={s.s27}><Art_523ec1 /></V></V></Press><V><V style={s.s32}><T style={s.s30}>{"Today’s climb"}</T><T style={s.s31}>{"1 of 3 done"}</T></V><V style={s.s36}><V style={s.s13}><V style={s.s33} /></V><V style={s.s13}><V style={s.s34} /></V><V style={s.s13}><V style={s.s34} /></V></V><V style={s.s40}><V style={s.s37} accessibilityLabel={"Done"}><Art_a792db /></V><T style={s.s38}>{"Polity · Parliament — 25 PYQs"}</T><T style={s.s39}>{"Done"}</T></V><Press style={s.s40} onPress={go('practice-question')}><V style={s.s41} accessibilityLabel={"Not done"} /><T style={s.s42}>{"Economy · Inflation — 15 PYQs"}</T><T style={s.s39}>{"40 min"}</T></Press><Press style={s.s40} onPress={go('planner-today')}><V style={s.s41} accessibilityLabel={"Not done"} /><T style={s.s43}>{"CSAT 2021 · Comprehension"}</T><T style={s.s39}>{"30 min"}</T></Press></V><Press style={s.s47} onPress={go('srs-session')}><V style={s.s28}><T style={s.s44}>{"18"}</T><V style={s.s26}><T style={s.s45}>{"Questions due for revision"}</T><T style={s.s46}>{"From this week’s mistakes"}</T></V><Art_68e8b5 /></V></Press><V style={s.s52}><T style={s.s48}><T style={s.s49}>{"14 of 20"}</T>{" free questions left today"}</T><Press style={s.s50} onPress={go('plans')}><T style={s.s51}>{"Go Pro"}</T></Press></V></ScrollView><Press style={s.s56} onPress={go('home-log')}><Art_3c1371 /><T style={s.s55}>{"Log session"}</T></Press><TabBar active="home" /></V>
+      <V style={s.s57}>
+        <V style={s.s22}>
+          <V style={s.s0}>
+            <Art_9dec00 />
+          </V>
+          <V style={s.s6}>
+            <V style={s.s2}>
+              <Art_46ed66 />
+              <T style={s.s1}>uttirna</T>
+            </V>
+            <V style={s.s5}>
+              <Press style={s.s3} onPress={go('search')} accessibilityLabel="Search">
+                <Art_f524ca color={c.ink} />
+              </Press>
+              <Press style={s.s3} onPress={go('notifications')} accessibilityLabel={mine?.unread ? `Notifications, ${mine.unread} new` : 'Notifications'}>
+                <Art_ff5d78 color={c.ink} />
+                {mine?.unread ? <V style={s.s4} /> : null}
+              </Press>
+            </V>
+          </V>
+          <V style={s.s7}>
+            <T style={s.s8}>{name ? `${greeting()}, ${name}` : greeting()}</T>
+          </V>
+          {exam ? (
+            <V style={s.s9}>
+              <T style={s.s10}>{exam}</T>
+            </V>
+          ) : null}
+          {mine ? (
+            <>
+              <V style={s.s16}>
+                <V style={s.s15}>
+                  {[
+                    [num(solved), 'solved'],
+                    [solved ? `${Math.round(mine.stats.overallAccuracy)}%` : '–', 'accuracy'],
+                    [num(mine.stats.totalExams), 'tests done'],
+                  ].map(([value, label]) => (
+                    <V key={label} style={s.s13}>
+                      <V>
+                        <T style={s.s11}>{value}</T>
+                        <T style={s.s12}>{label}</T>
+                      </V>
+                    </V>
+                  ))}
+                </V>
+              </V>
+              <Press style={s.s21} onPress={go('badges')}>
+                <V style={s.s18}>
+                  <Art_634a1c />
+                  <T style={s.s17}>{`${user?.current_streak ?? 0}-day streak`}</T>
+                </V>
+                <V style={s.s19}>
+                  <T style={s.s20}>{`${num(user?.total_xp ?? 0)} XP`}</T>
+                </V>
+                {mine.rank ? (
+                  <V style={s.s19}>
+                    <T style={s.s20}>{`Rank #${num(mine.rank)}`}</T>
+                  </V>
+                ) : null}
+              </Press>
+            </>
+          ) : null}
+        </V>
+        <ScrollView showsVerticalScrollIndicator={false} style={s.s53} contentContainerStyle={s.s54}>
+          {!mine ? (
+            <V style={s.note}>
+              {error ? (
+                <>
+                  <T style={s.noteText}>{error}</T>
+                  <Press style={s.retry} onPress={load}>
+                    <T style={s.retryText}>Try again</T>
+                  </Press>
+                </>
+              ) : (
+                <ActivityIndicator size="large" color={c.pri} />
+              )}
+            </V>
+          ) : (
+            <>
+              {tasks.length ? (
+                <V>
+                  <V style={s.s32}>
+                    <T style={s.s30}>Today’s climb</T>
+                    <T style={s.s31}>{`${done} of ${tasks.length} done`}</T>
+                  </V>
+                  <V style={s.s36}>
+                    {tasks.map((t, i) => (
+                      <V key={t.id} style={s.s13}>
+                        <V style={i < done ? s.s33 : s.s34} />
+                      </V>
+                    ))}
+                  </V>
+                  {tasks.map((t) => (
+                    <Press key={t.id} style={s.s40} onPress={go('planner-today')}>
+                      {t.done ? (
+                        <V style={s.s37} accessibilityLabel="Done">
+                          <Art_a792db />
+                        </V>
+                      ) : (
+                        <V style={s.s41} accessibilityLabel="Not done" />
+                      )}
+                      <T style={t.done ? s.s38 : s.s43}>{t.title}</T>
+                      <T style={s.s39}>{t.done ? 'Done' : t.minutes ? `${t.minutes} min` : ''}</T>
+                    </Press>
+                  ))}
+                </V>
+              ) : (
+                <Press style={s.s47} onPress={go('practice')}>
+                  <T style={s.s45}>{solved ? 'Nothing planned for today' : 'Nothing here yet, and that’s fine'}</T>
+                  <T style={s.s46}>Solve a few questions and your accuracy, streak and rank will show up here.</T>
+                </Press>
+              )}
+              {mine.revisionDue ? (
+                <Press style={s.s47} onPress={go('srs-session')}>
+                  <V style={s.s28}>
+                    <T style={s.s44}>{mine.revisionDue}</T>
+                    <V style={s.s26}>
+                      <T style={s.s45}>{mine.revisionDue === 1 ? 'Question due for revision' : 'Questions due for revision'}</T>
+                      <T style={s.s46}>From your earlier mistakes</T>
+                    </V>
+                    <Art_68e8b5 />
+                  </V>
+                </Press>
+              ) : null}
+              {mine.usage?.limited ? (
+                <V style={s.s52}>
+                  <T style={s.s48}>
+                    <T style={s.s49}>{`${mine.usage.remaining} of ${mine.usage.limit}`}</T> free questions left today
+                  </T>
+                  <Press style={s.s50} onPress={go('plans')}>
+                    <T style={s.s51}>Go Pro</T>
+                  </Press>
+                </V>
+              ) : null}
+            </>
+          )}
+        </ScrollView>
+        <Press style={s.s56} onPress={go('home-log')}>
+          <Art_3c1371 />
+          <T style={s.s55}>Log session</T>
+        </Press>
+        <TabBar active="home" />
+      </V>
     </Screen>
   );
 }
@@ -74,4 +250,8 @@ const useStyles = makeStyles((c) => ({
   s55: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: c.onAmb },
   s56: { position: 'absolute', right: 16, bottom: 84, height: 50, paddingHorizontal: 18, borderRadius: 25, backgroundColor: c.amb, gap: 8, boxShadow: `0px 4px 14px ${c.shadow}`, flexDirection: 'row', alignItems: 'center' },
   s57: { backgroundColor: c.bg, flex: 1 },
+  note: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
+  noteText: { fontFamily: 'Manrope_400Regular', fontSize: 15, color: c.ink2, textAlign: 'center', lineHeight: 22 },
+  retry: { height: 48, paddingHorizontal: 28, borderRadius: 14, backgroundColor: c.pri, alignItems: 'center', justifyContent: 'center' },
+  retryText: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15, color: c.onPri },
 }));

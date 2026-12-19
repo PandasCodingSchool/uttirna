@@ -55,7 +55,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       user,
-      signIn: async (email, password) => adopt((await authApi.login(email, password)).user),
+      // Staff never onboard; for students only the profile says whether they have.
+      signIn: async (email, password) => {
+        await authApi.login(email, password);
+        return adopt(await authApi.fetchMe());
+      },
       // The register response reports onboarding as done, so read the real profile.
       signUp: async (name, email, password) => {
         await authApi.register(name, email, password);
