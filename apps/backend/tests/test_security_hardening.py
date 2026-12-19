@@ -264,6 +264,8 @@ async def test_clerk_token_for_another_origin_is_rejected(monkeypatch):
     with pytest.raises(HTTPException):
         await deps.verify_clerk_token(_token(ours, azp="https://evil.example"))
     assert (await deps.verify_clerk_token(_token(ours, azp="https://uttirna-app.vercel.app")))["sub"] == "user_x"
+    # The native app has no web origin, so its token carries no azp.
+    assert (await deps.verify_clerk_token(_token(ours)))["sub"] == "user_x"
 
 
 @pytest.mark.anyio

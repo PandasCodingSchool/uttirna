@@ -21,6 +21,10 @@ export const login = (email: string, password: string) =>
 export const register = (full_name: string, email: string, password: string) =>
   post<TokenResponse>('/auth/register', { full_name, email, password, role: 'STUDENT' }, false).then(session);
 
+/** Trades a Clerk session (Google sign-in) for our own tokens, exactly as the website does. */
+export const googleExchange = (clerk_token: string) =>
+  post<TokenResponse>('/auth/clerk-exchange', { clerk_token }, false).then(session);
+
 export const logout = () => post('/auth/logout').catch(() => undefined);
 export const forgotPassword = (email: string) => post('/auth/forgot-password', { email }, false);
 export const resetPassword = (token: string, new_password: string) =>

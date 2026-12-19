@@ -9,6 +9,7 @@ type AuthValue = {
   user: User | null;
   signIn: (email: string, password: string) => Promise<User | null>;
   signUp: (name: string, email: string, password: string) => Promise<User | null>;
+  signInWithClerk: (clerkToken: string) => Promise<User | null>;
   signOut: () => Promise<void>;
   completeOnboarding: (p: authApi.OnboardingPayload) => Promise<void>;
 };
@@ -58,6 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // The register response reports onboarding as done, so read the real profile.
       signUp: async (name, email, password) => {
         await authApi.register(name, email, password);
+        return adopt(await authApi.fetchMe());
+      },
+      // Like sign-up, the exchange response doesn't say whether onboarding is done.
+      signInWithClerk: async (clerkToken) => {
+        await authApi.googleExchange(clerkToken);
         return adopt(await authApi.fetchMe());
       },
       signOut: async () => {

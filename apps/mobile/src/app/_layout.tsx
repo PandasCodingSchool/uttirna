@@ -1,3 +1,5 @@
+import { ClerkProvider } from '@clerk/expo';
+import { tokenCache } from '@clerk/expo/token-cache';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -10,6 +12,9 @@ import { ThemeProvider, useTheme } from '../theme';
 import { fontAssets } from '../theme/fonts';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Public by design; used only for Google sign-in.
+const CLERK_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
 
 const TABS = ['home', 'practice', 'planner-today', 'analytics', 'more'];
 /** Screens drawn as a sheet over a scrim in the design. */
@@ -39,14 +44,16 @@ export default function RootLayout() {
 
   if (!loaded && !error) return null;
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <AuthProvider>
-          <OnboardingProvider>
-            <Navigator />
-          </OnboardingProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <ClerkProvider publishableKey={CLERK_KEY} tokenCache={tokenCache}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <OnboardingProvider>
+              <Navigator />
+            </OnboardingProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </ClerkProvider>
   );
 }

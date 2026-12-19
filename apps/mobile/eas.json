@@ -6,7 +6,11 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_cHJldHR5LXR1bmEtNDkzNi5jbGVyay5hY2NvdW50cy5kZXYk",
+        "EXPO_PUBLIC_API_URL": "https://api-production-1aaf5c23.up.railway.app"
+      }
     },
     "preview": {
       "distribution": "internal",
@@ -14,13 +18,15 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api-production-1aaf5c23.up.railway.app"
+        "EXPO_PUBLIC_API_URL": "https://api-production-1aaf5c23.up.railway.app",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_cHJldHR5LXR1bmEtNDkzNi5jbGVyay5hY2NvdW50cy5kZXYk"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api-production-1aaf5c23.up.railway.app"
+        "EXPO_PUBLIC_API_URL": "https://api-production-1aaf5c23.up.railway.app",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_cHJldHR5LXR1bmEtNDkzNi5jbGVyay5hY2NvdW50cy5kZXYk"
       }
     }
   },

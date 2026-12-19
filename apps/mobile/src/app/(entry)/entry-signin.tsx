@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { ApiError } from '../../api/client';
 import { homeFor, useAuth } from '../../auth/AuthProvider';
+import { useGoogleSignIn } from '../../auth/useGoogleSignIn';
 import { makeStyles, useTheme } from '../../theme';
 import { Screen, Field, Press, T, V } from '../../ui/primitives';
 import { back, go } from '../../ui/nav';
@@ -17,6 +18,7 @@ export default function EntrySigninScreen() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const google = useGoogleSignIn(setError);
 
   const submit = async () => {
     if (busy) return;
@@ -46,7 +48,10 @@ export default function EntrySigninScreen() {
           <T style={s.s3}>{"Pick up where you left off."}</T>
         </V>
         <V style={s.s9}>
-          <Press style={s.s8} onPress={() => setError('Google sign-in is coming soon. Use your email for now.')}>
+          <Press style={s.s8} onPress={() => {
+            setError(null);
+            google.signInWithGoogle();
+          }}>
             <V style={s.s5}>
               <T style={s.s6}>{"G"}</T>
             </V>

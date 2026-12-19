@@ -1,3 +1,5 @@
+import { Alert } from 'react-native';
+import { useGoogleSignIn } from '../../auth/useGoogleSignIn';
 import { makeStyles, useTheme } from '../../theme';
 import { Screen, Press, T, V } from '../../ui/primitives';
 import { back, go } from '../../ui/nav';
@@ -6,9 +8,10 @@ import { Art_34f6c7, Art_3adbe6, Art_4d5a2f, Art_a3b104, Art_e4181c } from '../.
 export default function EntryAuthScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
+  const google = useGoogleSignIn((message) => Alert.alert('Google sign-in', message));
   return (
     <Screen top="bg" bottom="bg">
-      <V style={s.s25}><V style={s.s1}><Press style={s.s0} onPress={back('entry-welcome')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press></V><V style={s.s4}><Art_3adbe6 /><T style={s.s2}>{"Create your account"}</T><T style={s.s3}>{"Free to start: 20 questions a day, test scores with solutions, and a 7-day study plan."}</T></V><V style={s.s11}><Press style={s.s8} onPress={go('onb-exam')}><V style={s.s5}><T style={s.s6}>{"G"}</T></V><T style={s.s7}>{"Continue with Google"}</T></Press><Press style={s.s10} onPress={go('entry-signup')}><Art_a3b104 color={c.onPri} /><T style={s.s9}>{"Sign up with email"}</T></Press></V><V style={s.s14}><V style={s.s12} /><T style={s.s13}>{"or"}</T><V style={s.s12} /></V><Press style={s.s19} onPress={go('guest-language')}><V style={s.s15}><Art_e4181c /></V><V style={s.s18}><T style={s.s16}>{"Try 5 PYQs first"}</T><T style={s.s17}>{"No account needed. English, हिंदी or मराठी."}</T></V><Art_4d5a2f /></Press><V style={s.s18} /><V style={s.s24}><T style={s.s20}>{"Already have an account? "}<T style={s.s21} onPress={go('entry-signin')}>{"Sign in"}</T></T><T style={s.s22}>{"By continuing you agree to the "}<T style={s.s23}>{"Terms"}</T>{" and "}<T style={s.s23}>{"Privacy Policy"}</T>{"."}</T></V></V>
+      <V style={s.s25}><V style={s.s1}><Press style={s.s0} onPress={back('entry-welcome')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press></V><V style={s.s4}><Art_3adbe6 /><T style={s.s2}>{"Create your account"}</T><T style={s.s3}>{"Free to start: 20 questions a day, test scores with solutions, and a 7-day study plan."}</T></V><V style={s.s11}><Press style={s.s8} onPress={google.signInWithGoogle}><V style={s.s5}><T style={s.s6}>{"G"}</T></V><T style={s.s7}>{"Continue with Google"}</T></Press><Press style={s.s10} onPress={go('entry-signup')}><Art_a3b104 color={c.onPri} /><T style={s.s9}>{"Sign up with email"}</T></Press></V><V style={s.s14}><V style={s.s12} /><T style={s.s13}>{"or"}</T><V style={s.s12} /></V><Press style={s.s19} onPress={go('guest-language')}><V style={s.s15}><Art_e4181c /></V><V style={s.s18}><T style={s.s16}>{"Try 5 PYQs first"}</T><T style={s.s17}>{"No account needed. English, हिंदी or मराठी."}</T></V><Art_4d5a2f /></Press><V style={s.s18} /><V style={s.s24}><T style={s.s20}>{"Already have an account? "}<T style={s.s21} onPress={go('entry-signin')}>{"Sign in"}</T></T><T style={s.s22}>{"By continuing you agree to the "}<T style={s.s23}>{"Terms"}</T>{" and "}<T style={s.s23}>{"Privacy Policy"}</T>{"."}</T></V></V>
     </Screen>
   );
 }

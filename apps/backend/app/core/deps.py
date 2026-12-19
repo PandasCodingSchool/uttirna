@@ -81,7 +81,10 @@ async def verify_clerk_token(token: str) -> dict:
         raise HTTPException(status_code=401, detail="Invalid Clerk token") from e
 
     allowed = _clerk_authorized_parties()
-    if allowed and str(payload.get("azp", "")).rstrip("/") not in allowed:
+    # `azp` is the web origin the token was issued to. Browsers always carry it; the native app has no
+    # origin, so (as in Clerk's own SDKs) a token without one is accepted and only a foreign origin is refused.
+    azp = str(payload.get("azp") or "").rstrip("/")
+    if allowed and azp and azp not in allowed:
         raise HTTPException(status_code=401, detail="Clerk token issued for another origin")
     return payload
 
@@ -253,7 +256,34 @@ async def get_or_create_user_from_clerk(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This account is no longer active. Please contact support to restore access.",
         )
+    await claim_unverified_account(session, user, clerk_email)
     return user
+
+
+async def claim_unverified_account(session: AsyncSession, user: User, verified_email: str | None) -> None:
+    """Hands an account to the person who has just proved they own its email address.
+
+    Self-registration does not check email ownership, so an unverified account's password may have been
+    set by someone else. Before a verified Google identity uses the account, that password and every
+    session opened with it are removed. The owner can set a new one with "Forgot password".
+    """
+    if user.is_verified or user.role != UserRole.STUDENT:
+        return
+    if not verified_email or (user.email or "").lower() != verified_email.strip().lower():
+        return
+
+    had_password = bool(user.password_hash)
+    user.password_hash = None
+    user.must_change_password = False
+    user.is_verified = True
+    session.add(user)
+    await session.commit()
+    if had_password:
+        await UserRepository(session).revoke_user_refresh_tokens(user.id)
+    await session.refresh(user)
+
+    from app.cache import invalidate_user_cache
+    await invalidate_user_cache(str(user.id), user.clerk_id)
 
 
 def _refuse_staff_email_linking(user: User) -> None:

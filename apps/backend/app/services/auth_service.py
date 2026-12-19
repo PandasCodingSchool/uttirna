@@ -374,6 +374,8 @@ class AuthService:
             if user:
                 user.password_hash = get_password_hash(new_password)
                 user.must_change_password = False
+                # The reset link was delivered to this address, which proves ownership.
+                user.is_verified = True
                 self.session.add(user)
                 await self.session.commit()
                 from app.cache import invalidate_user_cache

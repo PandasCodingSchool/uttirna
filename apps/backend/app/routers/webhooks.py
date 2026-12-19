@@ -13,6 +13,7 @@ from app.db.models.enums import UserRole, UserStatus
 import logging
 
 logger = logging.getLogger(__name__)
+from app.core.deps import claim_unverified_account
 
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
@@ -66,11 +67,15 @@ async def clerk_webhook(request: Request, db: AsyncSession = Depends(get_db)):
         
         clerk_id = data.get("id")
         image_url = data.get("image_url")
+        verified = (email_addresses[0].get("verification") or {}).get("status") == "verified"
         
         # Check if user already exists by clerk_id or email
         existing = await db.exec(select(User).where((User.clerk_id == clerk_id) | (User.email == email)))
         user = existing.first()
         
+        if user and not verified and user.clerk_id != clerk_id:
+            return {"status": "ignored", "reason": "Email not verified"}
+
         if not user:
             # Create new user
             user = User(
@@ -80,7 +85,7 @@ async def clerk_webhook(request: Request, db: AsyncSession = Depends(get_db)):
                 profile_image=image_url,
                 role=UserRole.STUDENT,
                 status=UserStatus.ACTIVE,
-                is_verified=True
+                is_verified=verified
             )
             db.add(user)
             await db.flush()
@@ -98,6 +103,8 @@ async def clerk_webhook(request: Request, db: AsyncSession = Depends(get_db)):
             if full_name and full_name != "Clerk User":
                 user.full_name = full_name
             await db.commit()
+            if verified:
+                await claim_unverified_account(db, user, email)
 
         if user.id:
             await invalidate_user_cache(user.id, user.clerk_id)
@@ -114,7 +121,7 @@ async def clerk_webhook(request: Request, db: AsyncSession = Depends(get_db)):
         existing = await db.exec(select(User).where((User.clerk_id == clerk_id) | (User.email == email)))
         user = existing.first()
         if user:
-            if email and user.email != email:
+            if email and user.email != email and (email_addresses[0].get("verification") or {}).get("status") == "verified":
                 user.email = email
             if full_name:
                 user.full_name = full_name
