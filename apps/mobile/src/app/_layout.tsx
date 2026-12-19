@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import screens from '../screens.json';
 import { AuthProvider } from '../auth/AuthProvider';
+import { GuestProvider } from '../auth/guest';
 import { OnboardingProvider } from '../auth/onboarding';
 import { ThemeProvider, useTheme } from '../theme';
 import { fontAssets } from '../theme/fonts';
@@ -49,7 +50,9 @@ export default function RootLayout() {
         <ThemeProvider>
           <AuthProvider>
             <OnboardingProvider>
-              <Navigator />
+              <GuestProvider>
+                <Navigator />
+              </GuestProvider>
             </OnboardingProvider>
           </AuthProvider>
         </ThemeProvider>
