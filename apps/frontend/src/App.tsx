@@ -41,6 +41,9 @@ const ProfilePage = lazy(() =>
 const GuestExamPage = lazy(() =>
   import('./pages/GuestExamPage').then((m) => ({ default: m.GuestExamPage })),
 );
+const MapsPage = lazy(() =>
+  import('./pages/MapsPage').then((m) => ({ default: m.MapsPage })),
+);
 const StudentPracticeExamPage = lazy(() =>
   import('./pages/StudentPracticeExamPage').then((m) => ({ default: m.StudentPracticeExamPage })),
 );
@@ -161,7 +164,7 @@ export default function App() {
       <Suspense fallback={<LoadingFallback />}>
         <Routes>
           {/* Public marketing pages are served by the Astro site (apps/marketing) */}
-          {['/', '/about', '/contact', '/pricing', '/exams/*', '/current-affairs/*', '/privacy', '/terms', '/refund-policy'].map(
+          {['/', '/about', '/contact', '/pricing', '/exams/*', '/current-affairs/*', '/maps', '/maps/*', '/hi/maps', '/hi/maps/*', '/privacy', '/terms', '/refund-policy'].map(
             (path) => <Route key={path} path={path} element={<MarketingRedirect />} />,
           )}
           <Route path="/signin" element={<AuthPage initialMode="login" />} />
@@ -173,6 +176,7 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="/guest-exam" element={<GuestExamRoute />} />
+          <Route path="/app/maps" element={<MapsPage />} />
           <Route path="/sso-callback" element={<AuthenticateWithRedirectCallback />} />
 
           {/* Student Practice Exam - Protected Route */}

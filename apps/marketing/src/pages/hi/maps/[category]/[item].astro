@@ -1,0 +1,37 @@
+---
+import AtlasPageView from '../../../../components/maps/AtlasPageView.astro';
+import {
+  ATLAS_SEO_BY_SLUG,
+  findItemIndexBySlug,
+  getEnrichedCategoryItems,
+  readCategoryItemsSync,
+} from '../../../../lib/atlasSeo';
+
+export const prerender = false;
+
+const { category = '', item = '' } = Astro.params;
+const categoryMeta = ATLAS_SEO_BY_SLUG[category];
+
+if (!categoryMeta) {
+  return new Response('Not found', { status: 404 });
+}
+
+if (!categoryMeta.hasHindiPage) {
+  return Astro.redirect(`/maps/${categoryMeta.slug}/${encodeURIComponent(item)}`, 302);
+}
+
+if (category !== categoryMeta.slug) {
+  return Astro.redirect(`/hi/maps/${categoryMeta.slug}/${encodeURIComponent(item)}`, 301);
+}
+
+const rawItems = readCategoryItemsSync(categoryMeta.id);
+const idx = findItemIndexBySlug(rawItems, item);
+if (idx === -1) {
+  return new Response('Not found', { status: 404 });
+}
+
+const enriched = getEnrichedCategoryItems(categoryMeta.id, 'hi');
+const itemEntry = enriched[idx];
+---
+
+<AtlasPageView lang="hi" mode="item" categoryMeta={categoryMeta} itemEntry={itemEntry} />

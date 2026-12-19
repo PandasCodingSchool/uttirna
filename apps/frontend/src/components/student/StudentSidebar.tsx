@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, List, Calendar, TrendingUp, Repeat, Trophy, Newspaper, Settings, Star, X } from 'lucide-react';
+import { Home, List, Calendar, TrendingUp, Repeat, Trophy, Newspaper, Map as MapIcon, Settings, Star, X } from 'lucide-react';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { prefetchRoute } from '../../utils/routePrefetch';
 import { useDailyUsage } from '../../hooks/useDailyUsage';
@@ -16,6 +16,7 @@ interface Section {
 const SECTIONS: Section[] = [
   { icon: Home, label: 'Home', to: '/dashboard' },
   { icon: List, label: 'Practice', to: '/practice', also: ['/pyq', '/mocks'] },
+  { icon: MapIcon, label: 'Maps', to: '/maps' },
   { icon: Calendar, label: 'Planner', to: '/study-planner' },
   {
     icon: TrendingUp, label: 'Progress', to: '/analytics',

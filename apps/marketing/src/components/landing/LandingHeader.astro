@@ -1,9 +1,10 @@
 ---
 const links = [
-  { label: 'Features', href: '#features' },
-  { label: 'Languages', href: '#languages' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'Features', href: '/#features' },
+  { label: 'Maps', href: '/maps' },
+  { label: 'Languages', href: '/#languages' },
+  { label: 'Pricing', href: '/#pricing' },
+  { label: 'FAQ', href: '/#faq' },
 ];
 ---
 
@@ -33,6 +34,27 @@ const links = [
       <a href="/signup" class="ut-btn-start ut-guest">Start free</a>
       <a href="/dashboard" class="ut-btn-start ut-member">Dashboard</a>
     </div>
+
+    <button
+      type="button"
+      class="ut-menu-btn"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="ut-mobile-drawer"
+    >
+      ☰
+    </button>
+  </div>
+
+  <div id="ut-mobile-drawer" class="ut-mobile-drawer" hidden>
+    <nav aria-label="Mobile navigation" class="ut-mobile-nav">
+      {links.map((l) => <a href={l.href} class="ut-mobile-link">{l.label}</a>)}
+      <div class="ut-mobile-actions ut-actions" data-auth="guest">
+        <a href="/signin" class="ut-btn-signin ut-guest">Sign in</a>
+        <a href="/signup" class="ut-btn-start ut-guest">Start free</a>
+        <a href="/dashboard" class="ut-btn-start ut-member">Dashboard</a>
+      </div>
+    </nav>
   </div>
 </header>
 
@@ -43,6 +65,24 @@ const links = [
   } catch {}
   if (signedIn) {
     document.querySelectorAll('.ut-actions[data-auth]').forEach((el) => el.setAttribute('data-auth', 'member'));
+  }
+
+  const menuBtn = document.querySelector<HTMLButtonElement>('.ut-menu-btn');
+  const drawer = document.getElementById('ut-mobile-drawer');
+  if (menuBtn && drawer) {
+    const setOpen = (open: boolean) => {
+      drawer.hidden = !open;
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menuBtn.textContent = open ? '✕' : '☰';
+    };
+    menuBtn.addEventListener('click', () => setOpen(drawer.hidden));
+    drawer.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawer.hidden) setOpen(false);
+    });
   }
 </script>
 
@@ -158,10 +198,56 @@ const links = [
     background: #18665F;
     color: #FFFFFF;
   }
+  .ut-menu-btn {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid #DCE5EA;
+    background: #FFFFFF;
+    color: #10222C;
+    font-size: 18px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .ut-mobile-drawer[hidden] {
+    display: none;
+  }
+  .ut-mobile-drawer {
+    border-top: 1px solid #DCE5EA;
+    background: #FFFFFF;
+    padding: 12px clamp(20px, 5vw, 48px) 18px;
+  }
+  .ut-mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ut-mobile-link {
+    font-size: 16px;
+    font-weight: 600;
+    color: #10222C;
+    text-decoration: none;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .ut-mobile-actions {
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #DCE5EA;
+    flex-direction: column;
+    align-items: stretch;
+  }
 
-  @media (max-width: 720px) {
-    .ut-nav {
+  @media (max-width: 760px) {
+    .ut-nav,
+    .ut-header-inner > .ut-actions {
       display: none;
+    }
+    .ut-menu-btn {
+      display: inline-flex;
     }
   }
 </style>

@@ -1,0 +1,19 @@
+---
+import AtlasPageView from '../../../components/maps/AtlasPageView.astro';
+import { ATLAS_SEO_CATEGORIES, type AtlasCategorySeoMeta } from '../../../lib/atlasSeo';
+
+export function getStaticPaths() {
+  return ATLAS_SEO_CATEGORIES.filter((meta) => meta.hasHindiPage).map((meta) => ({
+    params: { category: meta.slug },
+    props: { categoryMeta: meta },
+  }));
+}
+
+interface Props {
+  categoryMeta: AtlasCategorySeoMeta;
+}
+
+const { categoryMeta } = Astro.props;
+---
+
+<AtlasPageView lang="hi" mode="category" categoryMeta={categoryMeta} />
