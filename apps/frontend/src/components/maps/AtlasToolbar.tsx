@@ -1,4 +1,5 @@
-import { Compass, Eye, HelpCircle, Languages, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Compass, Eye, HelpCircle, Languages, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
 import { ATLAS_TEXT, type AtlasLang } from '../../types/atlas';
 
 interface AtlasToolbarProps {
@@ -27,6 +28,22 @@ export function AtlasToolbar({
   onToggleLang,
 }: AtlasToolbarProps) {
   const t = ATLAS_TEXT[lang];
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  const handleToggleFullscreen = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!document.fullscreenElement) {
+      const target = e.currentTarget.closest('.atlas-shell') || document.documentElement;
+      await target.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  };
 
   return (
     <div className="atlas-toolbar" role="toolbar" aria-label="Map controls">
@@ -62,6 +79,17 @@ export function AtlasToolbar({
           <button type="button" className="atlas-tool-btn" onClick={onResetView}>
             <RotateCcw size={15} aria-hidden="true" />
             <span className={lang === 'hi' ? 'is-deva' : undefined}>{t.reset}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`atlas-tool-btn${isFullscreen ? ' is-active' : ''}`}
+            onClick={handleToggleFullscreen}
+            aria-pressed={isFullscreen}
+            aria-label={isFullscreen ? 'Exit full screen' : 'View map in full screen'}
+          >
+            {isFullscreen ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
+            <span>{isFullscreen ? (lang === 'hi' ? 'छोटा करें' : 'Exit') : lang === 'hi' ? 'फुल स्क्रीन' : 'Full screen'}</span>
           </button>
         </>
       )}

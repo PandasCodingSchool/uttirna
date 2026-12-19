@@ -5,6 +5,7 @@ import {
   getCategoryAlternates,
   getHubAlternates,
 } from '../lib/atlasSeo';
+import { MARITIME_CHOKEPOINTS } from '../data/maps/maritime-chokepoints';
 
 const escapeXml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -39,6 +40,14 @@ export const GET: APIRoute = () => {
       path: `/hi/maps/${cat.slug}`,
       alternates: getCategoryAlternates(cat),
     });
+  }
+
+  // 5. India 3D Atlas & Maritime Chokepoints hub + quiz + individual chokepoint pages
+  entries.push({ path: '/maps/india' });
+  entries.push({ path: '/maps/maritime-chokepoints' });
+  entries.push({ path: '/maps/maritime-chokepoints/quiz' });
+  for (const cp of MARITIME_CHOKEPOINTS) {
+    entries.push({ path: `/maps/maritime-chokepoints/${cp.slug}` });
   }
 
   const urlNodes = entries

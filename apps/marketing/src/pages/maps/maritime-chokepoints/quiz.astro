@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ChokepointsQuiz from '../../../components/maps/chokepoints/ChokepointsQuiz';
+
+const title = 'Maritime Chokepoints Quiz: Straits & Canals for UPSC | Uttirna';
+const description =
+  'Test your UPSC Geography prep with 10 deterministic questions on Strait of Hormuz, Malacca, Bab-el-Mandeb, Bosporus, Gibraltar, Suez, Panama, and Bering Strait.';
+---
+
+<BaseLayout title={title} description={description} canonical="/maps/maritime-chokepoints/quiz">
+  <main
+    style="max-width: 780px; margin: 0 auto; padding: 88px 20px 64px; scroll-margin-top: 88px; font-family: 'Manrope', 'Mukta', sans-serif; color: #10222C;"
+  >
+    <nav aria-label="Breadcrumb" style="font-size: 12px; color: #5B6E7B; margin-bottom: 14px;">
+      <a href="/" style="color: #1F7F77; text-decoration: none;">Home</a>
+      <span> &rsaquo; </span>
+      <a href="/maps" style="color: #1F7F77; text-decoration: none;">Maps</a>
+      <span> &rsaquo; </span>
+      <a href="/maps/maritime-chokepoints" style="color: #1F7F77; text-decoration: none;">Maritime Chokepoints</a>
+      <span> &rsaquo; </span>
+      <span>Quiz</span>
+    </nav>
+
+    <header style="margin-bottom: 20px;">
+      <h1 style="margin: 0 0 8px; font-size: clamp(24px, 3vw, 30px); font-weight: 800;">
+        Maritime Chokepoints Quiz
+      </h1>
+      <p style="margin: 0; font-size: 14px; color: #5B6E7B; line-height: 1.55;">
+        10 quick UPSC Prelims-style questions on water bodies, bordering nations, and North–South / West–East ordering. No login needed.
+      </p>
+    </header>
+
+    <ChokepointsQuiz client:only="react" />
+
+    <div style="margin-top: 20px;">
+      <a
+        href="/maps/maritime-chokepoints"
+        style="color: #1F7F77; text-decoration: none; font-size: 13px; font-weight: 700;"
+      >
+        &larr; Back to Interactive World Map
+      </a>
+    </div>
+  </main>
+</BaseLayout>

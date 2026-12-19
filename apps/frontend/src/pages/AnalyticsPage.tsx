@@ -5,6 +5,8 @@ import { ReportPreparingLoader } from '../components/common/ReportPreparingLoade
 import { StudentLayout } from '../components/student/StudentLayout';
 import { TestReport } from '../components/report/TestReport';
 import { ProgressOverview } from '../components/report/ProgressOverview';
+import { PerformanceReportDashboard } from '../features/performance-report/PerformanceReportDashboard';
+import { adaptPsychometricReport } from '../features/performance-report/usePerformanceReport';
 import {
   getPsychometricReportJson,
   listCandidateAttempts,
@@ -354,9 +356,21 @@ export function AnalyticsPage() {
           />
         ))}
 
-      {!isCumulative && shown && !wrongKind && (
-        <TestReport key={selectedAttemptId} report={shown} attemptId={selectedAttemptId} onBack={() => setSearchParams({})} />
-      )}
+      {!isCumulative && shown && !wrongKind && (() => {
+        const adapted = adaptPsychometricReport(shown, 'single');
+        return adapted ? (
+          <PerformanceReportDashboard
+            key={selectedAttemptId}
+            data={adapted}
+            mode="single"
+            onModeChange={(m) => {
+              if (m === 'cumulative') setSearchParams({});
+            }}
+          />
+        ) : (
+          <TestReport key={selectedAttemptId} report={shown} attemptId={selectedAttemptId} onBack={() => setSearchParams({})} />
+        );
+      })()}
 
       {!isCumulative && !shown && !isLoading && !isEvaluating && !error && (
         <div className="u-card u-empty">

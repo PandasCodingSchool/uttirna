@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {
+  MARITIME_CHOKEPOINTS,
+  type MaritimeChokepoint,
+} from '../../../data/maps/maritime-chokepoints';
+
+export function getStaticPaths() {
+  return MARITIME_CHOKEPOINTS.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: MaritimeChokepoint;
+}
+
+const { item } = Astro.props;
+const title = item.seoTitle || `${item.name}: UPSC Notes, Map & Facts | Uttirna`;
+const description =
+  item.metaDescription ||
+  `${item.name} connects ${item.connects[0]} and ${item.connects[1]}, bordering ${item.borderingCountries.join(', ')}. UPSC Prelims & Mains notes.`;
+const intro =
+  item.intro ||
+  `The ${item.name} connects ${item.connects[0]} and ${item.connects[1]}, separating ${item.separates[0]} from ${item.separates[1]}.`;
+const lastVerified = item.lastVerified || '2026-12-19';
+
+// Pick up to 3 related entries (explicit relatedSlugs first, then same region)
+const related = [
+  ...MARITIME_CHOKEPOINTS.filter((c) => item.relatedSlugs.includes(c.slug)),
+  ...MARITIME_CHOKEPOINTS.filter(
+    (c) => c.slug !== item.slug && !item.relatedSlugs.includes(c.slug) && c.region === item.region
+  ),
+  ...MARITIME_CHOKEPOINTS.filter(
+    (c) => c.slug !== item.slug && !item.relatedSlugs.includes(c.slug) && c.region !== item.region
+  ),
+].slice(0, 3);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: item.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://uttirna.in/' },
+    { '@type': 'ListItem', position: 2, name: 'Maps', item: 'https://uttirna.in/maps' },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'Maritime Chokepoints',
+      item: 'https://uttirna.in/maps/maritime-chokepoints',
+    },
+    {
+      '@type': 'ListItem',
+      position: 4,
+      name: item.name,
+      item: `https://uttirna.in/maps/maritime-chokepoints/${item.slug}`,
+    },
+  ],
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${item.name}: UPSC Notes, Map and Facts`,
+  description,
+  dateModified: lastVerified,
+  author: { '@type': 'Organization', name: 'Uttirna' },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={`/maps/maritime-chokepoints/${item.slug}`}
+  jsonLd={[faqSchema, breadcrumbSchema, articleSchema]}
+>
+  <main
+    style="max-width: 900px; margin: 0 auto; padding: 88px 20px 64px; scroll-margin-top: 88px; font-family: 'Manrope', 'Mukta', sans-serif; color: #10222C;"
+  >
+    <nav aria-label="Breadcrumb" style="font-size: 12px; color: #5B6E7B; margin-bottom: 14px;">
+      <a href="/" style="color: #1F7F77; text-decoration: none;">Home</a>
+      <span> &rsaquo; </span>
+      <a href="/maps" style="color: #1F7F77; text-decoration: none;">Maps</a>
+      <span> &rsaquo; </span>
+      <a href="/maps/maritime-chokepoints" style="color: #1F7F77; text-decoration: none;">Maritime Chokepoints</a>
+      <span> &rsaquo; </span>
+      <span>{item.name}</span>
+    </nav>
+
+    <h1 style="margin: 0 0 12px; font-size: clamp(24px, 3vw, 32px); font-weight: 800; color: #10222C;">
+      {item.name}: UPSC Notes, Map and Facts
+    </h1>
+    <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #5B6E7B;">
+      {intro}
+    </p>
+
+    <!-- Fact Table -->
+    <section
+      style="background: #FFFFFF; border: 1px solid #DCE5EA; border-radius: 12px; overflow: hidden; margin-bottom: 24px;"
+    >
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <tbody>
+          <tr style="border-bottom: 1px solid #EEF3F5;">
+            <th style="text-align: left; padding: 12px 16px; width: 32%; color: #5B6E7B; font-weight: 600; background: #F6F9FA;">Connects</th>
+            <td style="padding: 12px 16px; font-weight: 600;">{item.connects[0]} ↔ {item.connects[1]}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #EEF3F5;">
+            <th style="text-align: left; padding: 12px 16px; color: #5B6E7B; font-weight: 600; background: #F6F9FA;">Separates</th>
+            <td style="padding: 12px 16px;">{item.separates[0]} | {item.separates[1]}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #EEF3F5;">
+            <th style="text-align: left; padding: 12px 16px; color: #5B6E7B; font-weight: 600; background: #F6F9FA;">Bordering Countries</th>
+            <td style="padding: 12px 16px;">{item.borderingCountries.join(', ')}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #EEF3F5;">
+            <th style="text-align: left; padding: 12px 16px; color: #5B6E7B; font-weight: 600; background: #F6F9FA;">Type</th>
+            <td style="padding: 12px 16px; text-transform: capitalize;">{item.type}</td>
+          </tr>
+          <tr>
+            <th style="text-align: left; padding: 12px 16px; color: #5B6E7B; font-weight: 600; background: #F6F9FA;">Region</th>
+            <td style="padding: 12px 16px;">{item.regionLabel}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Why It Matters -->
+    <section
+      style="background: #FFFFFF; border: 1px solid #DCE5EA; border-radius: 12px; padding: 20px; margin-bottom: 20px;"
+    >
+      <h2 style="margin: 0 0 10px; font-size: 18px; font-weight: 700;">Why It Matters for UPSC</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #10222C;">{item.whyItMatters}</p>
+      {item.whyItMattersBullets && item.whyItMattersBullets.length > 0 && (
+        <ul style="margin: 10px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #10222C;">
+          {item.whyItMattersBullets.map((b) => (
+            <li>{b}</li>
+          ))}
+        </ul>
+      )}
+      {item.mnemonic && (
+        <div
+          style="margin-top: 14px; background: #FEF7E8; color: #9A6700; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;"
+        >
+          Mnemonic: {item.mnemonic}
+        </div>
+      )}
+      <div style="margin-top: 12px; font-size: 12px; color: #5B6E7B;">
+        Source: {item.sources ? item.sources.join('; ') : item.source} &middot; Last verified: {lastVerified}
+      </div>
+      {item.pyqIds && item.pyqIds.length > 0 && (
+        <div style="margin-top: 14px;">
+          <a
+            href={`http://localhost:3000/practice?q=${item.pyqIds.join(',')}`}
+            style="display: inline-block; background: #FEF7E8; color: #9A6700; border-radius: 9999px; padding: 6px 14px; font-size: 12px; font-weight: 700; text-decoration: none;"
+          >
+            Asked in UPSC: {item.pyqIds.length} {item.pyqIds.length === 1 ? 'time' : 'times'}
+            {item.pyqYears && item.pyqYears.length > 0
+              ? ` (${[...new Set(item.pyqYears)].sort().join(', ')})`
+              : ''}
+          </a>
+        </div>
+      )}
+    </section>
+
+    <!-- FAQ Block -->
+    <section style="margin-top: 28px;">
+      <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 12px;">Frequently Asked Questions</h2>
+      <div style="display: grid; gap: 12px;">
+        {item.faqs.map((f) => (
+          <div style="background: #FFFFFF; border: 1px solid #DCE5EA; border-radius: 10px; padding: 14px 16px;">
+            <h3 style="margin: 0 0 6px; font-size: 14px; font-weight: 700;">{f.q}</h3>
+            <p style="margin: 0; font-size: 13px; color: #5B6E7B; line-height: 1.55;">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Straits & Canals -->
+    <section style="margin-top: 28px;">
+      <h2 style="font-size: 16px; font-weight: 700; margin: 0 0 10px;">Related Straits &amp; Canals</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        {related.map((r) => (
+          <a
+            href={`/maps/maritime-chokepoints/${r.slug}`}
+            style="padding: 8px 14px; background: #E6F3F2; color: #1F7F77; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600;"
+          >
+            {r.name} &rarr;
+          </a>
+        ))}
+        <a
+          href="/maps/maritime-chokepoints"
+          style="padding: 8px 14px; background: #FFFFFF; border: 1px solid #DCE5EA; color: #10222C; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600;"
+        >
+          &larr; Interactive World Map
+        </a>
+      </div>
+    </section>
+
+    <!-- Practice CTA -->
+    <section
+      style="margin-top: 32px; background: #E6F3F2; border: 1px solid rgba(31, 127, 119, 0.25); border-radius: 12px; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;"
+    >
+      <div>
+        <div style="font-size: 15px; font-weight: 800; color: #10222C;">Test your Geography prep</div>
+        <div style="font-size: 13px; color: #5B6E7B; margin-top: 2px;">
+          Practice real UPSC &amp; State PSC Geography PYQs with explanations.
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <a
+          href="/maps/maritime-chokepoints/quiz"
+          style="padding: 10px 16px; background: #FFFFFF; border: 1px solid #1F7F77; color: #1F7F77; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700;"
+        >
+          Test yourself (Quiz)
+        </a>
+        <a
+          href="http://localhost:3000/practice"
+          style="padding: 10px 18px; background: #1F7F77; color: #FFFFFF; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700;"
+        >
+          Practice PYQs on Geography &rarr;
+        </a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
