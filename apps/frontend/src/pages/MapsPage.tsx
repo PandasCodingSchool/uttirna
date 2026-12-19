@@ -226,7 +226,7 @@ export function MapsPage() {
         ? 'http://localhost:4321/maps/maritime-chokepoints'
         : '/maps/maritime-chokepoints';
     return (
-      <StudentLayout>
+      <StudentLayout pageTitle="Maps">
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '24px 16px' }}>
           <h1 style={{ margin: '0 0 8px', fontSize: 24, fontWeight: 800, color: '#10222C' }}>
             Interactive UPSC Maps
