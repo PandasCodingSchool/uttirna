@@ -32,6 +32,17 @@ class CurrentAffairRead(BaseModel):
     updated_at: datetime
     is_published: bool
 
+@router.post("/ingest-rss")
+async def trigger_current_affairs_rss_ingestion(
+    publish: bool = Query(True),
+    limit_per_feed: int = Query(10, ge=1, le=50),
+    current_user: User = Depends(require_admin_section("admin.current_affairs")),
+):
+    from app.services.current_affairs_ingestion_service import ingest_current_affairs_from_rss
+
+    return await ingest_current_affairs_from_rss(publish=publish, limit_per_feed=limit_per_feed)
+
+
 @router.post("/", response_model=CurrentAffairRead)
 async def create_current_affair(
     data: CurrentAffairCreate,

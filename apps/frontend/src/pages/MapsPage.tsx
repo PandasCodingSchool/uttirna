@@ -158,6 +158,8 @@ export function MapsPage() {
     canvasRef.current?.resetView(true);
   }, []);
 
+  const [activeView, setActiveView] = useState<'hub' | 'india'>('hub');
+
   const handleResetView = useCallback(() => {
     canvasRef.current?.resetView(false);
   }, []);
@@ -218,6 +220,83 @@ export function MapsPage() {
     };
   }, [activeCatConfig, items, lang, quiz, selection.index, t]);
 
+  if (activeView === 'hub') {
+    const worldHref =
+      typeof window !== 'undefined' && window.location.port === '3000'
+        ? 'http://localhost:4321/maps/maritime-chokepoints'
+        : '/maps/maritime-chokepoints';
+    return (
+      <StudentLayout>
+        <div style={{ maxWidth: 960, margin: '0 auto', padding: '24px 16px' }}>
+          <h1 style={{ margin: '0 0 8px', fontSize: 24, fontWeight: 800, color: '#10222C' }}>
+            Interactive UPSC Maps
+          </h1>
+          <p style={{ margin: '0 0 24px', fontSize: 14, color: '#5B6E7B' }}>
+            Choose an interactive map module to study geography, rivers, parks, and strategic maritime chokepoints.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
+            <button
+              type="button"
+              onClick={() => setActiveView('india')}
+              style={{
+                textAlign: 'left',
+                background: '#FFFFFF',
+                border: '1px solid #DCE5EA',
+                borderRadius: 12,
+                padding: 24,
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+                boxShadow: '0 1px 2px rgba(16,34,44,0.04)',
+              }}
+            >
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#1F7F77', textTransform: 'uppercase' }}>
+                3D Interactive Atlas
+              </span>
+              <span style={{ fontSize: 18, fontWeight: 700, color: '#10222C' }}>India 3D Atlas</span>
+              <span style={{ fontSize: 13, color: '#5B6E7B', lineHeight: 1.5 }}>
+                Rivers, lakes, national parks, wildlife sanctuaries, mountain passes, peaks, dams, Ramsar sites, and tiger reserves.
+              </span>
+              <span style={{ marginTop: 4, fontSize: 13, fontWeight: 700, color: '#1F7F77' }}>
+                Open India 3D Atlas →
+              </span>
+            </button>
+
+            <a
+              href={worldHref}
+              style={{
+                textAlign: 'left',
+                background: '#FFFFFF',
+                border: '1px solid #DCE5EA',
+                borderRadius: 12,
+                padding: 24,
+                textDecoration: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+                boxShadow: '0 1px 2px rgba(16,34,44,0.04)',
+              }}
+            >
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#1F7F77', textTransform: 'uppercase' }}>
+                World Geography • UPSC Prelims
+              </span>
+              <span style={{ fontSize: 18, fontWeight: 700, color: '#10222C' }}>
+                Maritime Chokepoints, Straits &amp; Canals
+              </span>
+              <span style={{ fontSize: 13, color: '#5B6E7B', lineHeight: 1.5 }}>
+                Strait of Hormuz, Malacca, Bab-el-Mandeb, Bosporus, Gibraltar, Suez Canal, Panama Canal, and Bering Strait.
+              </span>
+              <span style={{ marginTop: 4, fontSize: 13, fontWeight: 700, color: '#1F7F77' }}>
+                Open World Chokepoints →
+              </span>
+            </a>
+          </div>
+        </div>
+      </StudentLayout>
+    );
+  }
+
   const content = webglAvailable ? (
     <div className="atlas-shell">
       <AtlasCanvas
@@ -236,6 +315,25 @@ export function MapsPage() {
       <section className="atlas-side-panel" aria-label={t.title}>
         <div className="atlas-side-head">
           <h1 className={`atlas-side-title${lang === 'hi' ? ' is-deva' : ''}`}>{t.title}</h1>
+          <a
+            href={
+              typeof window !== 'undefined' && window.location.port === '3000'
+                ? 'http://localhost:4321/maps/maritime-chokepoints'
+                : '/maps/maritime-chokepoints'
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'inline-block',
+              marginTop: 6,
+              fontSize: 12,
+              fontWeight: 700,
+              color: '#1F7F77',
+              textDecoration: 'none',
+            }}
+          >
+            World: Maritime Chokepoints →
+          </a>
           <p className={`atlas-side-sub${lang === 'hi' ? ' is-deva' : ''}`}>{t.subtitle}</p>
         </div>
 

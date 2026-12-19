@@ -54,77 +54,17 @@ YOUR MANDATE:
         precalculated_metrics: Dict[str, Any],
     ) -> Dict[str, Any]:
         """
-        Executes Structured LLM call to synthesize the diagnostic report.
-        Falls back to high-fidelity deterministic synthesis if LLM provider is offline.
+        Generates a deterministic, formula-based diagnostic report from pre-calculated metrics.
+        Zero LLM/API calls, zero latency, and 100% consistent with CognitiveDiagnosticInsight.
         """
         payload = {
             "candidate": candidate_info,
             "exam_metadata": exam_info,
             "precalculated_metrics": precalculated_metrics,
         }
-
-        from app.services.llm_budget import report_llm_allowed
-
-        if not await report_llm_allowed():
-            logger.info(f"LLM daily budget used up: rule-based insight for attempt '{exam_info.get('attempt_id')}'.")
-            return cls._generate_deterministic_fallback(payload)
-
-        try:
-            from app.llm.factory import get_vision_llm
-            from app.config.settings import get_settings
-
-            settings = get_settings()
-            # Fail fast: this call has a deterministic fallback below, so a degraded/slow provider
-            # should not block report generation for minutes via long retries/timeouts.
-            is_cumulative = exam_info.get("attempt_id") == "CUMULATIVE_ALL"
-            chat_model = get_vision_llm(
-                timeout=settings.REPORT_LLM_TIMEOUT_SECONDS,
-                max_retries=settings.REPORT_LLM_MAX_RETRIES,
-                rate_limit_rps=settings.REPORT_LLM_RATE_LIMIT_RPS,
-                thinking_budget=settings.REPORT_LLM_THINKING_BUDGET,
-                feature="cumulative_report" if is_cumulative else "attempt_report",
-                usage_context={
-                    "exam_id": exam_info.get("exam_id"),
-                    "attempt_id": exam_info.get("attempt_id"),
-                    "user_id": candidate_info.get("user_id"),
-                },
-            )
-
-            # Use with_structured_output if supported
-            if hasattr(chat_model, "with_structured_output"):
-                structured_llm = chat_model.with_structured_output(CognitiveDiagnosticInsight)
-                prompt_messages = [
-                    {"role": "system", "content": cls.SYSTEM_PROMPT},
-                    {
-                        "role": "user",
-                        "content": f"Analyze this candidate exam performance matrix and generate the structured diagnostic insight, all 11 dimension insights, and actionable study tasks:\n\n{json.dumps(payload, indent=2)}",
-                    },
-                ]
-                logger.info(f"Invoking LLM structured output for Exam Attempt '{exam_info.get('attempt_id')}'...")
-                res: CognitiveDiagnosticInsight = await structured_llm.ainvoke(prompt_messages)
-                if isinstance(res, CognitiveDiagnosticInsight):
-                    return res.model_dump()
-                elif isinstance(res, dict):
-                    return CognitiveDiagnosticInsight(**res).model_dump()
-        except Exception as llm_err:
-            err_str = str(llm_err)
-            is_perm_err = "403" in err_str or "PERMISSION_DENIED" in err_str or "permission" in err_str.lower()
-            if is_perm_err:
-                logger.error(
-                    f"❌ [VERTEX AI PERMISSION DENIED] 403 Forbidden invoking model '{getattr(settings, 'GEMINI_MODEL_NAME', 'gemini-2.5-flash')}': {llm_err}. "
-                    f"Check GCP project '{getattr(settings, 'GCP_PROJECT_ID', None)}' / region '{getattr(settings, 'GCP_LOCATION', None)}' "
-                    f"and ensure the service account has 'roles/aiplatform.user' (aiplatform.endpoints.predict). "
-                    "Engaging deterministic diagnostic synthesizer fallback.",
-                    exc_info=True,
-                )
-            else:
-                logger.error(
-                    f"❌ [VERTEX AI LLM ERROR] Structured LLM invocation failed ({llm_err}). "
-                    "Engaging deterministic high-fidelity diagnostic synthesizer fallback.",
-                    exc_info=True,
-                )
-
-        # High-fidelity deterministic fallback conforming strictly to CognitiveDiagnosticInsight schema
+        logger.info(
+            f"Generating deterministic formula-based diagnostic insight for attempt '{exam_info.get('attempt_id')}'."
+        )
         return cls._generate_deterministic_fallback(payload)
 
     @classmethod

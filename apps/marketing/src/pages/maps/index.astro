@@ -1,5 +1,70 @@
 ---
-import AtlasPageView from '../../components/maps/AtlasPageView.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = 'Interactive UPSC Maps: India & World Atlas | Uttirna';
+const description =
+  'Choose an interactive UPSC Geography map: India 3D Study Atlas (rivers, parks, passes, dams, reserves) or World Maritime Chokepoints, Straits & Canals.';
 ---
 
-<AtlasPageView lang="en" mode="hub" />
+<BaseLayout title={title} description={description} canonical="/maps">
+  <main
+    style="max-width: 1000px; margin: 0 auto; padding: 40px 20px 80px; font-family: 'Manrope', 'Mukta', sans-serif; color: #10222C;"
+  >
+    <nav aria-label="Breadcrumb" style="font-size: 12px; color: #5B6E7B; margin-bottom: 14px;">
+      <a href="/" style="color: #1F7F77; text-decoration: none;">Home</a>
+      <span> / </span>
+      <span>Maps</span>
+    </nav>
+
+    <header style="margin-bottom: 28px;">
+      <h1 style="margin: 0; font-size: clamp(26px, 3vw, 34px); font-weight: 800; color: #10222C;">
+        Interactive UPSC Maps
+      </h1>
+      <p style="margin: 8px 0 0; font-size: 15px; color: #5B6E7B; max-width: 640px; line-height: 1.6;">
+        Select a map module below to explore locations, facts, and exam-relevant geography notes.
+      </p>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px;">
+      <a
+        href="/maps/india"
+        style="display: flex; flex-direction: column; gap: 10px; padding: 26px; background: #FFFFFF; border: 1px solid #DCE5EA; border-radius: 14px; color: #10222C; text-decoration: none; box-shadow: 0 1px 2px rgba(16, 34, 44, 0.04);"
+      >
+        <span
+          style="align-self: flex-start; font-size: 11px; font-weight: 700; color: #1F7F77; background: #E6F3F2; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.04em;"
+        >
+          India • 3D Atlas
+        </span>
+        <span style="font-size: 20px; font-weight: 800; color: #10222C;">
+          India 3D Study Atlas
+        </span>
+        <span style="font-size: 13px; color: #5B6E7B; line-height: 1.55;">
+          10 categories and 939 locations: rivers, lakes, national parks, wildlife sanctuaries, mountain passes, peaks, dams, Ramsar sites, biosphere &amp; tiger reserves.
+        </span>
+        <span style="margin-top: 6px; font-size: 13px; font-weight: 700; color: #1F7F77;">
+          Open India 3D Atlas &rarr;
+        </span>
+      </a>
+
+      <a
+        href="/maps/maritime-chokepoints"
+        style="display: flex; flex-direction: column; gap: 10px; padding: 26px; background: #FFFFFF; border: 1px solid #DCE5EA; border-radius: 14px; color: #10222C; text-decoration: none; box-shadow: 0 1px 2px rgba(16, 34, 44, 0.04);"
+      >
+        <span
+          style="align-self: flex-start; font-size: 11px; font-weight: 700; color: #1F7F77; background: #E6F3F2; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.04em;"
+        >
+          World • UPSC Prelims
+        </span>
+        <span style="font-size: 20px; font-weight: 800; color: #10222C;">
+          Maritime Chokepoints, Straits &amp; Canals
+        </span>
+        <span style="font-size: 13px; color: #5B6E7B; line-height: 1.55;">
+          Interactive world map covering Strait of Hormuz, Malacca, Bab-el-Mandeb, Bosporus &amp; Dardanelles, Gibraltar, Suez Canal, Panama Canal, and Bering Strait.
+        </span>
+        <span style="margin-top: 6px; font-size: 13px; font-weight: 700; color: #1F7F77;">
+          Open World Chokepoints &rarr;
+        </span>
+      </a>
+    </div>
+  </main>
+</BaseLayout>

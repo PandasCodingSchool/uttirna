@@ -13,7 +13,6 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from app.config.logger import setup_logger, TaskLoggerAdapter
 from app.config.settings import get_settings
 from app.db.session import managed_async_session, with_db_retry
-from app.llm.usage import llm_usage_scope
 from app.db.models import (
     Exam,
     Question,
@@ -30,7 +29,7 @@ from app.core.languages import (
     normalize_language,
     SUPPORTED_LANGUAGES_LIST,
 )
-from app.services.google_translation_service import GoogleTranslationService
+from app.services.open_source_translation_service import OpenSourceTranslationService
 from app.cache import invalidate_exam_cache, invalidate_pipeline_status_cache
 
 logger = setup_logger("TranslationPipeline")
@@ -46,11 +45,8 @@ class QuestionTranslationService:
         self.settings = get_settings()
         if translation_service:
             self.translator = translation_service
-        elif getattr(self.settings, "TRANSLATION_ENGINE", "open_source") == "open_source":
-            from app.services.open_source_translation_service import OpenSourceTranslationService
-            self.translator = OpenSourceTranslationService()
         else:
-            self.translator = GoogleTranslationService()
+            self.translator = OpenSourceTranslationService()
 
     async def _get_or_create_pipeline_run(
         self, sess: AsyncSession, exam_id: int
@@ -368,12 +364,11 @@ class QuestionTranslationService:
             }
 
         try:
-            with llm_usage_scope(exam_id=exam_id):
-                if self.session is not None:
-                    return await _execute(self.session)
-                else:
-                    async with managed_async_session() as sess:
-                        return await _execute(sess)
+            if self.session is not None:
+                return await _execute(self.session)
+            else:
+                async with managed_async_session() as sess:
+                    return await _execute(sess)
         except Exception as e:
             log.error(f"❌ [TRANSLATION PIPELINE FAILED] Exam #{exam_id}: {e}", exc_info=True)
             try:

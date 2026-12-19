@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChokepointsExplorer from '../../components/maps/chokepoints/ChokepointsExplorer';
+import { MARITIME_CHOKEPOINTS } from '../../data/maps/maritime-chokepoints';
+
+const title = 'Maritime Chokepoints, Straits & Canals: UPSC Map & Notes | Uttirna';
+const description =
+  'Interactive UPSC world map of strategic maritime chokepoints, straits, and canals: Strait of Hormuz, Malacca, Bab-el-Mandeb, Bosporus, Gibraltar, Suez, Panama, and Bering.';
+---
+
+<BaseLayout title={title} description={description} canonical="/maps/maritime-chokepoints">
+  <main style="max-width: 1320px; margin: 0 auto; padding: 88px clamp(16px, 4vw, 40px) 64px; scroll-margin-top: 88px; font-family: 'Manrope', 'Mukta', sans-serif; color: #10222C;">
+    <nav aria-label="Breadcrumb" style="font-size: 12px; color: #5B6E7B; margin-bottom: 12px;">
+      <a href="/" style="color: #1F7F77; text-decoration: none;">Home</a>
+      <span> / </span>
+      <a href="/maps" style="color: #1F7F77; text-decoration: none;">Maps</a>
+      <span> / </span>
+      <span>Maritime Chokepoints, Straits &amp; Canals</span>
+    </nav>
+
+    <header style="margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px;">
+      <div>
+        <h1 style="margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 800; color: #10222C;">
+          Maritime Chokepoints, Straits &amp; Canals
+        </h1>
+        <p style="margin: 6px 0 0; font-size: 14px; color: #5B6E7B; max-width: 720px; line-height: 1.6;">
+          8 strategic locations &middot; Click any pin on the map or pick a name from the left panel to revise connected water bodies, separated landmasses, bordering countries, and UPSC facts.
+        </p>
+      </div>
+      <a
+        href="/maps/maritime-chokepoints/quiz"
+        style="min-height: 44px; display: inline-flex; align-items: center; padding: 10px 18px; background: #1F7F77; color: #FFFFFF; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700;"
+      >
+        Take Quiz (10 Qs) &rarr;
+      </a>
+    </header>
+
+    <ChokepointsExplorer client:only="react" />
+
+    <!-- Static SEO index links for crawlers -->
+    <section style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #DCE5EA;">
+      <h2 style="font-size: 16px; font-weight: 700; margin: 0 0 12px;">All Covered Straits &amp; Canals</h2>
+      <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px;">
+        {MARITIME_CHOKEPOINTS.map((item) => (
+          <li>
+            <a
+              href={`/maps/maritime-chokepoints/${item.slug}`}
+              style="display: block; padding: 10px 14px; background: #FFFFFF; border: 1px solid #DCE5EA; border-radius: 8px; color: #10222C; text-decoration: none; font-size: 13px; font-weight: 600;"
+            >
+              {item.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</BaseLayout>
