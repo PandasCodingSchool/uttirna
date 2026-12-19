@@ -28,7 +28,11 @@ import sys
 import os
 from sqlalchemy.pool import NullPool, QueuePool
 
-IS_CELERY_WORKER = "celery" in sys.argv[0].lower() or os.getenv("CELERY_WORKER", "false").lower() == "true"
+IS_CELERY_WORKER = (
+    "celery" in sys.argv[0].lower()
+    or "worker" in sys.argv[0].lower()
+    or os.getenv("CELERY_WORKER", "false").lower() == "true"
+)
 
 if db_url.startswith("sqlite"):
     engine_kwargs = {"echo": False}
@@ -60,14 +64,18 @@ else:
     # 'SELECT 1' roundtrip on every connection checkout from the idle pool, adding
     # 50-150ms of blocking latency to every query path. Instead, connection freshness
     # is maintained via pool_recycle=1800 (30 minutes) and startup pool warming.
-    engine_kwargs = {
-        "echo": False,
-        "pool_size": pool_size,
-        "max_overflow": max_overflow,
-        "pool_timeout": 60,
-        "pool_recycle": 1800,
-        "pool_pre_ping": False,
-    }
+    if IS_CELERY_WORKER:
+        logger.info("Initializing Celery Worker Database Engine with NullPool (safe for asyncio.run per task)...")
+        engine_kwargs = {"echo": False, "poolclass": NullPool}
+    else:
+        engine_kwargs = {
+            "echo": False,
+            "pool_size": pool_size,
+            "max_overflow": max_overflow,
+            "pool_timeout": 60,
+            "pool_recycle": 1800,
+            "pool_pre_ping": False,
+        }
     engine = create_async_engine(db_url, **engine_kwargs)
 
 async_session_factory = async_sessionmaker(
