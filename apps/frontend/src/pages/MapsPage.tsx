@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '@clerk/react';
 import { Navbar } from '../components/common/Navbar';
 import { StudentLayout } from '../components/student/StudentLayout';
 import { StudentLayoutContext } from '../components/student/PersistentStudentLayout';

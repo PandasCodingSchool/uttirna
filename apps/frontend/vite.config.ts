@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
       ? undefined
       : {
           alias: {
-            '@clerk/clerk-react': path.resolve(frontendDir, 'src/utils/clerkFallback.tsx'),
+            '@clerk/react': path.resolve(frontendDir, 'src/utils/clerkFallback.tsx'),
           },
         },
     plugins: [

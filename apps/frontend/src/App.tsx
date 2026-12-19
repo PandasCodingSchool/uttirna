@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AuthenticateWithRedirectCallback, useAuth } from '@clerk/clerk-react';
+import { AuthenticateWithRedirectCallback, useAuth } from '@clerk/react';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { UserRole } from './types/auth';
 

@@ -8,7 +8,7 @@ import './styles/index.css';
 import './styles/themes.css';
 import './styles/uttirna.css';
 
-import { ClerkProvider } from '@clerk/clerk-react';
+import { ClerkProvider } from '@clerk/react';
 import { initMonitoring } from './utils/monitoring';
 import { CrashScreen } from './components/common/CrashScreen';
 

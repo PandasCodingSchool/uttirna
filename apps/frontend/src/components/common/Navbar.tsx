@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '@clerk/react';
 import { Logo } from './Logo';
 import { Ico } from './Icons';
 import { useBreakpoint } from '../../hooks/useBreakpoint';

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useUser } from '@clerk/clerk-react';
+import { useUser } from '@clerk/react';
 import { StudentLayout } from '../components/student/StudentLayout';
 import { AdminTopNav } from '../components/admin/AdminTopNav';
 import { AdminSidebar } from '../components/admin/AdminSidebar';

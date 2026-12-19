@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useUser } from '@clerk/clerk-react';
+import { useUser } from '@clerk/react';
 
 export function getUserInitials(name?: string): string {
   if (!name || typeof name !== 'string') return 'SA';

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Ico } from '../common/Icons';
 import { UserRole } from '../../types/auth';
 import { loginUser, registerUser } from '../../services/authService';
-import { useClerk, useSignIn } from '@clerk/clerk-react';
+import { useClerk, useSignIn } from '@clerk/react';
 import { SUPPORTED_LANGUAGES } from '../../constants/languages';
 import { CLERK_AUTH_ERROR_KEY } from '../common/ClerkExchangeBridge';
 
@@ -663,11 +663,12 @@ export function AuthModal({
                   // Goes straight to Google's consent screen instead of opening
                   // Clerk's own hosted sign-in modal (which would show a second,
                   // redundant "Continue with Google" button).
-                  await signIn?.authenticateWithRedirect({
+                  const { error } = await signIn.sso({
                     strategy: 'oauth_google',
-                    redirectUrl: `${window.location.origin}/sso-callback`,
-                    redirectUrlComplete: redirectTarget,
+                    redirectCallbackUrl: `${window.location.origin}/sso-callback`,
+                    redirectUrl: redirectTarget,
                   });
+                  if (error) throw error;
                 } catch (err) {
                   console.error('Failed to start Google sign-in:', err);
                   onClose();

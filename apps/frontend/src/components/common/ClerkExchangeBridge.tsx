@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useAuth, useUser } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/react';
 import { ClerkExchangeError, exchangeClerkToken } from '../../services/authService';
 
 /** Read (and cleared) by AuthModal so a rejected Google sign-in explains itself instead of spinning.

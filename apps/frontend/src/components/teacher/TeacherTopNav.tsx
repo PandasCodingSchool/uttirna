@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useClerk } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/react';
 import { logoutUser } from '../../services/authService';
 import { ChevronRight, User, LogOut } from 'lucide-react';
 import { useBreakpoint } from '../../hooks/useBreakpoint';

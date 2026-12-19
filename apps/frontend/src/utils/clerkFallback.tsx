@@ -41,8 +41,10 @@ export function useClerk() {
 
 export function useSignIn() {
   return {
-    isLoaded: true,
-    signIn: null as any,
-    setActive: async (_opts?: any) => {},
+    signIn: {
+      sso: async (_opts?: any): Promise<{ error: Error | null }> => ({
+        error: new Error('Clerk is not configured'),
+      }),
+    },
   };
 }

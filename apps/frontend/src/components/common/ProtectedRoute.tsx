@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { User, UserRole } from '../../types/auth';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '@clerk/react';
 import { refreshAccessToken } from '../../services/authService';
 import { Spinner } from './Spinner';
 
