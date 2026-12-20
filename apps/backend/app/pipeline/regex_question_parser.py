@@ -464,6 +464,30 @@ def parse_question_block(
         if current_opt_label:
             options[current_opt_label] = " ".join(current_opt_text).strip()
 
+    # Fallback for inline options embedded at the end of the stem:
+    # "... correct ? (A) 1 only (B) 2 only (C) Both 1 and 2 (D) Neither 1 nor 2"
+    # Only runs when normal line-by-line extraction did not yield all 4 options,
+    # so existing PDFs with one-option-per-line formatting are completely unaffected.
+    if len(options) < 4 and stem:
+        inline_opt_matches = list(
+            re.finditer(
+                r"\(\s*A\s*\)\s*(.+?)\s*\(\s*B\s*\)\s*(.+?)\s*\(\s*C\s*\)\s*(.+?)\s*\(\s*D\s*\)\s*(.+)$",
+                stem,
+                re.DOTALL,
+            )
+        )
+        if inline_opt_matches:
+            im = inline_opt_matches[-1]
+            cand = {
+                "A": re.sub(r"\s+", " ", im.group(1)).strip(),
+                "B": re.sub(r"\s+", " ", im.group(2)).strip(),
+                "C": re.sub(r"\s+", " ", im.group(3)).strip(),
+                "D": re.sub(r"\s+", " ", im.group(4)).strip(),
+            }
+            if all(cand.values()):
+                options = cand
+                stem = stem[: im.start()].rstrip()
+
     # Validate options presence
     for req_opt in ("A", "B", "C", "D"):
         if req_opt not in options or not options[req_opt]:
