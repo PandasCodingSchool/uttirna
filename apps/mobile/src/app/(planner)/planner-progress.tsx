@@ -62,7 +62,7 @@ export default function PlannerProgressScreen() {
           {data.subjects.length ? <Heading>Subjects</Heading> : null}
           {data.subjects.map((x) => <Bar key={x.name} label={x.name} done={x.done} total={x.total} />)}
           <Heading>Tips</Heading>
-          {data.tips.map((t) => <Note key={t}>{t}</Note>)}
+          {data.tips.map((t) => <Note key={t}>{t.replaceAll('**', '')}</Note>)}
         </>
       )}
     </PlannerShell>

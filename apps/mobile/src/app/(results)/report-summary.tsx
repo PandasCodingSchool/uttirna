@@ -2,7 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { attemptResult, Result } from '../../api/attempts';
+import { examReport } from '../../api/reports';
 import { makeStyles } from '../../theme';
+import { Heading, Note, Row } from '../../ui/form';
+import { Card, useLoad } from '../../ui/planner';
+import { Pending } from '../../ui/report';
 import { Screen, Press, T, V } from '../../ui/primitives';
 import { Notice } from '../../ui/state';
 
@@ -18,6 +22,10 @@ export default function ReportSummaryScreen() {
   }, [attempt]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a fetch on mount; state is set after the request starts
   useEffect(load, [load]);
+  const loadReport = useCallback(() => examReport(attempt), [attempt]);
+  const report = useLoad(loadReport);
+  const insight = report.data?.matrices_summary.llm_insight;
+  const open = (pathname: '/report-topics' | '/report-behaviour' | '/report-plan') => () => router.push({ pathname, params: { attempt } });
 
   return (
     <Screen top="bg" bottom="bg">
@@ -41,6 +49,32 @@ export default function ReportSummaryScreen() {
                   <T style={s.sub}>{label}</T>
                 </V>
               ))}
+            </V>
+            <V style={s.analysis}>
+              {!report.data ? (
+                <Pending error={report.error} reload={report.reload} what="Detailed analysis" />
+              ) : (
+                <>
+                  {(
+                    [
+                      ['What went well', insight?.strengths],
+                      ['What to work on', insight?.weaknesses],
+                    ] as const
+                  ).map(([title, lines]) =>
+                    lines?.length ? (
+                      <Card key={title}>
+                        <Heading>{title}</Heading>
+                        {lines.map((line) => (
+                          <Note key={line}>{line}</Note>
+                        ))}
+                      </Card>
+                    ) : null,
+                  )}
+                  <Row title="Subjects and topics" onPress={open('/report-topics')} />
+                  <Row title="Time and answer changes" onPress={open('/report-behaviour')} />
+                  <Row title="Study plan from this test" onPress={open('/report-plan')} />
+                </>
+              )}
             </V>
           </ScrollView>
         )}
@@ -73,6 +107,7 @@ const useStyles = makeStyles((c) => ({
   stat: { flex: 1, alignItems: 'center', backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 14, paddingVertical: 12 },
   value: { fontFamily: 'Manrope_800ExtraBold', fontSize: 20, color: c.ink },
   sub: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
+  analysis: { alignSelf: 'stretch', gap: 10, marginTop: 16 },
   footer: { padding: 16, gap: 8 },
   again: { height: 48, borderRadius: 14, borderWidth: 1, borderColor: c.ln2, backgroundColor: c.sf, alignItems: 'center', justifyContent: 'center' },
   againText: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: c.ink },
