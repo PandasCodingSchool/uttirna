@@ -21,6 +21,10 @@ export type User = {
   target_year?: string | null;
   weekly_hours?: string | null;
   preferred_language: string;
+  username?: string | null;
+  state?: string | null;
+  leaderboard_display?: 'USERNAME' | 'NAME' | null;
+  subject_proficiency?: Record<string, number> | null;
   onboarding_completed: boolean;
   must_change_password: boolean;
   mfa_setup_required: boolean;
@@ -66,7 +70,8 @@ async function send(path: string, init: RequestInit & { auth?: boolean } = {}): 
     return await fetch(`${API_BASE}${path}`, {
       ...rest,
       headers: {
-        'Content-Type': 'application/json',
+        // A form upload sets its own content type, with the part boundary.
+        ...(rest.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
         // Tells the server to return the refresh token in the body: the app has no cookie jar.
         'X-Client-Platform': 'mobile',
         ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),

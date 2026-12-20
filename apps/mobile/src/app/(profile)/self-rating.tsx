@@ -1,45 +1,52 @@
-import { useState } from 'react';
-import { ScrollView } from 'react-native';
-import { makeStyles, useTheme } from '../../theme';
-import { Screen, Press, T, V } from '../../ui/primitives';
-import { back, go } from '../../ui/nav';
-import { Art_34f6c7 } from '../../ui/art';
+import { useEffect, useState } from 'react';
+import { subjectNames, updateProfile } from '../../api/account';
+import { useAuth } from '../../auth/AuthProvider';
+import { Button, Chips, Note, Page } from '../../ui/form';
+import { back } from '../../ui/nav';
+
+const SCALE = [1, 2, 3, 4, 5].map((n) => [n, String(n)] as const);
 
 export default function SelfRatingScreen() {
-  const s = useStyles();
-  const { colors: c } = useTheme();
-  const [g0, set_g0] = useState(3);
-  const [g1, set_g1] = useState(3);
-  const [g2, set_g2] = useState(2);
-  const [g3, set_g3] = useState(1);
-  const [g4, set_g4] = useState(2);
-  const [g5, set_g5] = useState(1);
+  const { user, refreshUser } = useAuth();
+  const [subjects, setSubjects] = useState<string[] | null>(null);
+  const [ratings, setRatings] = useState<Record<string, number>>(user?.subject_proficiency ?? {});
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    subjectNames().then(setSubjects, (e) => setError(e instanceof Error ? e.message : 'Couldn’t load subjects.'));
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      // The server replaces the whole set, so send every rating.
+      await updateProfile({ subject_proficiency: ratings });
+      await refreshUser();
+      back('profile-edit')();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Couldn’t save your ratings.');
+      setSaving(false);
+    }
+  };
+
   return (
-    <Screen top="bg" bottom="sf">
-      <V style={s.s19}><V style={s.s4}><Press style={s.s0} onPress={back('profile-edit')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press><V style={s.s3}><T style={s.s1} numberOfLines={1}>{"Rate yourself"}</T><T style={s.s2} numberOfLines={1}>{"1 = just starting · 5 = confident"}</T></V></V><ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.s14} contentContainerStyle={s.s15}><V style={s.s13}><T style={s.s5}>{"Polity"}</T><V style={s.s12}><V style={s.s10}>{g0 === 0 ? (<Press onPress={() => set_g0(0)} style={s.s6} accessibilityLabel={"Polity 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"1"}</T></Press>) : (<Press onPress={() => set_g0(0)} style={s.s8} accessibilityLabel={"Polity 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"1"}</T></Press>)}</V><V style={s.s10}>{g0 === 1 ? (<Press onPress={() => set_g0(1)} style={s.s6} accessibilityLabel={"Polity 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"2"}</T></Press>) : (<Press onPress={() => set_g0(1)} style={s.s8} accessibilityLabel={"Polity 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"2"}</T></Press>)}</V><V style={s.s10}>{g0 === 2 ? (<Press onPress={() => set_g0(2)} style={s.s6} accessibilityLabel={"Polity 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"3"}</T></Press>) : (<Press onPress={() => set_g0(2)} style={s.s8} accessibilityLabel={"Polity 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"3"}</T></Press>)}</V><V style={s.s10}>{g0 === 3 ? (<Press onPress={() => set_g0(3)} style={s.s6} accessibilityLabel={"Polity 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"4"}</T></Press>) : (<Press onPress={() => set_g0(3)} style={s.s8} accessibilityLabel={"Polity 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"4"}</T></Press>)}</V><V style={s.s10}>{g0 === 4 ? (<Press onPress={() => set_g0(4)} style={s.s6} accessibilityLabel={"Polity 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"5"}</T></Press>) : (<Press onPress={() => set_g0(4)} style={s.s8} accessibilityLabel={"Polity 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"5"}</T></Press>)}</V></V></V><V style={s.s13}><T style={s.s5}>{"History"}</T><V style={s.s12}><V style={s.s10}>{g1 === 0 ? (<Press onPress={() => set_g1(0)} style={s.s6} accessibilityLabel={"History 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"1"}</T></Press>) : (<Press onPress={() => set_g1(0)} style={s.s8} accessibilityLabel={"History 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"1"}</T></Press>)}</V><V style={s.s10}>{g1 === 1 ? (<Press onPress={() => set_g1(1)} style={s.s6} accessibilityLabel={"History 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"2"}</T></Press>) : (<Press onPress={() => set_g1(1)} style={s.s8} accessibilityLabel={"History 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"2"}</T></Press>)}</V><V style={s.s10}>{g1 === 2 ? (<Press onPress={() => set_g1(2)} style={s.s6} accessibilityLabel={"History 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"3"}</T></Press>) : (<Press onPress={() => set_g1(2)} style={s.s8} accessibilityLabel={"History 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"3"}</T></Press>)}</V><V style={s.s10}>{g1 === 3 ? (<Press onPress={() => set_g1(3)} style={s.s6} accessibilityLabel={"History 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"4"}</T></Press>) : (<Press onPress={() => set_g1(3)} style={s.s8} accessibilityLabel={"History 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"4"}</T></Press>)}</V><V style={s.s10}>{g1 === 4 ? (<Press onPress={() => set_g1(4)} style={s.s6} accessibilityLabel={"History 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"5"}</T></Press>) : (<Press onPress={() => set_g1(4)} style={s.s8} accessibilityLabel={"History 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"5"}</T></Press>)}</V></V></V><V style={s.s13}><T style={s.s5}>{"Geography"}</T><V style={s.s12}><V style={s.s10}>{g2 === 0 ? (<Press onPress={() => set_g2(0)} style={s.s6} accessibilityLabel={"Geography 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"1"}</T></Press>) : (<Press onPress={() => set_g2(0)} style={s.s8} accessibilityLabel={"Geography 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"1"}</T></Press>)}</V><V style={s.s10}>{g2 === 1 ? (<Press onPress={() => set_g2(1)} style={s.s6} accessibilityLabel={"Geography 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"2"}</T></Press>) : (<Press onPress={() => set_g2(1)} style={s.s8} accessibilityLabel={"Geography 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"2"}</T></Press>)}</V><V style={s.s10}>{g2 === 2 ? (<Press onPress={() => set_g2(2)} style={s.s6} accessibilityLabel={"Geography 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"3"}</T></Press>) : (<Press onPress={() => set_g2(2)} style={s.s8} accessibilityLabel={"Geography 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"3"}</T></Press>)}</V><V style={s.s10}>{g2 === 3 ? (<Press onPress={() => set_g2(3)} style={s.s6} accessibilityLabel={"Geography 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"4"}</T></Press>) : (<Press onPress={() => set_g2(3)} style={s.s8} accessibilityLabel={"Geography 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"4"}</T></Press>)}</V><V style={s.s10}>{g2 === 4 ? (<Press onPress={() => set_g2(4)} style={s.s6} accessibilityLabel={"Geography 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"5"}</T></Press>) : (<Press onPress={() => set_g2(4)} style={s.s8} accessibilityLabel={"Geography 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"5"}</T></Press>)}</V></V></V><V style={s.s13}><T style={s.s5}>{"Economy"}</T><V style={s.s12}><V style={s.s10}>{g3 === 0 ? (<Press onPress={() => set_g3(0)} style={s.s6} accessibilityLabel={"Economy 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"1"}</T></Press>) : (<Press onPress={() => set_g3(0)} style={s.s8} accessibilityLabel={"Economy 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"1"}</T></Press>)}</V><V style={s.s10}>{g3 === 1 ? (<Press onPress={() => set_g3(1)} style={s.s6} accessibilityLabel={"Economy 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"2"}</T></Press>) : (<Press onPress={() => set_g3(1)} style={s.s8} accessibilityLabel={"Economy 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"2"}</T></Press>)}</V><V style={s.s10}>{g3 === 2 ? (<Press onPress={() => set_g3(2)} style={s.s6} accessibilityLabel={"Economy 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"3"}</T></Press>) : (<Press onPress={() => set_g3(2)} style={s.s8} accessibilityLabel={"Economy 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"3"}</T></Press>)}</V><V style={s.s10}>{g3 === 3 ? (<Press onPress={() => set_g3(3)} style={s.s6} accessibilityLabel={"Economy 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"4"}</T></Press>) : (<Press onPress={() => set_g3(3)} style={s.s8} accessibilityLabel={"Economy 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"4"}</T></Press>)}</V><V style={s.s10}>{g3 === 4 ? (<Press onPress={() => set_g3(4)} style={s.s6} accessibilityLabel={"Economy 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"5"}</T></Press>) : (<Press onPress={() => set_g3(4)} style={s.s8} accessibilityLabel={"Economy 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"5"}</T></Press>)}</V></V></V><V style={s.s13}><T style={s.s5}>{"Environment"}</T><V style={s.s12}><V style={s.s10}>{g4 === 0 ? (<Press onPress={() => set_g4(0)} style={s.s6} accessibilityLabel={"Environment 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"1"}</T></Press>) : (<Press onPress={() => set_g4(0)} style={s.s8} accessibilityLabel={"Environment 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"1"}</T></Press>)}</V><V style={s.s10}>{g4 === 1 ? (<Press onPress={() => set_g4(1)} style={s.s6} accessibilityLabel={"Environment 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"2"}</T></Press>) : (<Press onPress={() => set_g4(1)} style={s.s8} accessibilityLabel={"Environment 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"2"}</T></Press>)}</V><V style={s.s10}>{g4 === 2 ? (<Press onPress={() => set_g4(2)} style={s.s6} accessibilityLabel={"Environment 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"3"}</T></Press>) : (<Press onPress={() => set_g4(2)} style={s.s8} accessibilityLabel={"Environment 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"3"}</T></Press>)}</V><V style={s.s10}>{g4 === 3 ? (<Press onPress={() => set_g4(3)} style={s.s6} accessibilityLabel={"Environment 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"4"}</T></Press>) : (<Press onPress={() => set_g4(3)} style={s.s8} accessibilityLabel={"Environment 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"4"}</T></Press>)}</V><V style={s.s10}>{g4 === 4 ? (<Press onPress={() => set_g4(4)} style={s.s6} accessibilityLabel={"Environment 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"5"}</T></Press>) : (<Press onPress={() => set_g4(4)} style={s.s8} accessibilityLabel={"Environment 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"5"}</T></Press>)}</V></V></V><V style={s.s13}><T style={s.s5}>{"Science & Tech"}</T><V style={s.s12}><V style={s.s10}>{g5 === 0 ? (<Press onPress={() => set_g5(0)} style={s.s6} accessibilityLabel={"Science & Tech 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"1"}</T></Press>) : (<Press onPress={() => set_g5(0)} style={s.s8} accessibilityLabel={"Science & Tech 1 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"1"}</T></Press>)}</V><V style={s.s10}>{g5 === 1 ? (<Press onPress={() => set_g5(1)} style={s.s6} accessibilityLabel={"Science & Tech 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"2"}</T></Press>) : (<Press onPress={() => set_g5(1)} style={s.s8} accessibilityLabel={"Science & Tech 2 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"2"}</T></Press>)}</V><V style={s.s10}>{g5 === 2 ? (<Press onPress={() => set_g5(2)} style={s.s6} accessibilityLabel={"Science & Tech 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"3"}</T></Press>) : (<Press onPress={() => set_g5(2)} style={s.s8} accessibilityLabel={"Science & Tech 3 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"3"}</T></Press>)}</V><V style={s.s10}>{g5 === 3 ? (<Press onPress={() => set_g5(3)} style={s.s6} accessibilityLabel={"Science & Tech 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"4"}</T></Press>) : (<Press onPress={() => set_g5(3)} style={s.s8} accessibilityLabel={"Science & Tech 4 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"4"}</T></Press>)}</V><V style={s.s10}>{g5 === 4 ? (<Press onPress={() => set_g5(4)} style={s.s6} accessibilityLabel={"Science & Tech 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s7}>{"5"}</T></Press>) : (<Press onPress={() => set_g5(4)} style={s.s8} accessibilityLabel={"Science & Tech 5 of 5"} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s9}>{"5"}</T></Press>)}</V></V></V></ScrollView><V style={s.s18}><Press style={s.s16} onPress={go('profile-edit')}><T style={s.s17}>{"Save ratings"}</T></Press></V></V>
-    </Screen>
+    <Page
+      title="Rate yourself"
+      from="profile-edit"
+      footer={
+        <>
+          {error ? <Note tone="bad">{error}</Note> : null}
+          <Button label={saving ? 'Saving…' : 'Save ratings'} disabled={saving || !subjects?.length} onPress={save} />
+        </>
+      }
+    >
+      <Note>1 = just starting · 5 = confident</Note>
+      {subjects && !subjects.length ? <Note>No subjects have been added yet.</Note> : null}
+      {subjects?.map((name) => (
+        <Chips key={name} label={name} options={SCALE} value={ratings[name]} onChange={(n) => setRatings((r) => ({ ...r, [name]: n }))} />
+      ))}
+    </Page>
   );
 }
-
-const useStyles = makeStyles((c) => ({
-  s0: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s1: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.ink },
-  s2: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
-  s3: { flex: 1, minWidth: 0, flexShrink: 1 },
-  s4: { gap: 4, paddingTop: 10, paddingRight: 8, paddingBottom: 6, paddingLeft: 8, backgroundColor: c.bg, flexShrink: 0, flexDirection: 'row', alignItems: 'center' },
-  s5: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: c.ink },
-  s6: { height: 44, borderRadius: 12, backgroundColor: c.pri, alignItems: 'center', justifyContent: 'center' },
-  s7: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15, color: c.onPri, textAlign: 'center' },
-  s8: { height: 44, borderRadius: 12, backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln2, alignItems: 'center', justifyContent: 'center' },
-  s9: { fontFamily: 'Manrope_400Regular', fontSize: 15, color: c.ink2, textAlign: 'center' },
-  s10: { flex: 1, minWidth: 0 },
-  s11: { flexDirection: 'row', gap: 6 },
-  s12: { gap: 6, flexDirection: 'row' },
-  s13: { gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.ln },
-  s14: { flex: 1, minHeight: 0 },
-  s15: { paddingVertical: 4, paddingHorizontal: 20, gap: 0, flexGrow: 1 },
-  s16: { flex: 1, height: 52, paddingHorizontal: 16, borderRadius: 14, backgroundColor: c.pri, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  s17: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.onPri },
-  s18: { flexShrink: 0, gap: 8, paddingTop: 10, paddingRight: 16, paddingBottom: 16, paddingLeft: 16, backgroundColor: c.sf, borderTopWidth: 1, borderTopColor: c.ln, flexDirection: 'row', alignItems: 'center' },
-  s19: { backgroundColor: c.bg, flex: 1 },
-}));

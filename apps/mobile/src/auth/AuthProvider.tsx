@@ -11,6 +11,8 @@ type AuthValue = {
   signUp: (name: string, email: string, password: string) => Promise<User | null>;
   signInWithClerk: (clerkToken: string) => Promise<User | null>;
   signOut: () => Promise<void>;
+  /** Re-reads the profile after it has been edited. */
+  refreshUser: () => Promise<void>;
   completeOnboarding: (p: authApi.OnboardingPayload) => Promise<void>;
 };
 
@@ -74,6 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await authApi.logout();
         await clearSession();
         adopt(null);
+      },
+      refreshUser: async () => {
+        adopt(await authApi.fetchMe());
       },
       completeOnboarding: async (p) => {
         adopt(await authApi.submitOnboarding(p));
