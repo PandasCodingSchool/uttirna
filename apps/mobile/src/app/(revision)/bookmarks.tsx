@@ -1,40 +1,85 @@
-import { useState } from 'react';
-import { ScrollView } from 'react-native';
-import { makeStyles, useTheme } from '../../theme';
-import { Screen, Press, T, V } from '../../ui/primitives';
-import { back, go } from '../../ui/nav';
-import { Art_34f6c7, Art_68e8b5, Art_acaa8e } from '../../ui/art';
+import { router } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Difficulty, listBookmarks, removeBookmark } from '../../api/library';
+import { solutionFor } from '../../api/practice';
+import { makeStyles } from '../../theme';
+import { Button, Chips, Input, Note, Page } from '../../ui/form';
+import { useLoad } from '../../ui/planner';
+import { Press, T, V } from '../../ui/primitives';
+import { Notice } from '../../ui/state';
+
+const LEVELS = [['ALL', 'All'], ['EASY', 'Easy'], ['MEDIUM', 'Medium'], ['HARD', 'Hard']] as const;
 
 export default function BookmarksScreen() {
   const s = useStyles();
-  const { colors: c } = useTheme();
-  const [g0, set_g0] = useState(0);
+  const [q, setQ] = useState('');
+  const [level, setLevel] = useState<Difficulty | 'ALL'>('ALL');
+  const [limit, setLimit] = useState(20);
+  const load = useCallback(() => listBookmarks({ limit, q: q.trim(), difficulty: level === 'ALL' ? null : level }), [limit, q, level]);
+  const { data, error, reload } = useLoad(load);
+  const [open, setOpen] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const show = (id: string) => {
+    setOpen(open === id ? null : id);
+    if (answers[id]) return;
+    solutionFor(id, 'en').then(
+      ({ explanation }) => setAnswers((a) => ({ ...a, [id]: explanation?.detailed_solution?.replace(/\*/g, '') || 'No explanation yet.' })),
+      () => setFailed('Couldn’t load the explanation.'),
+    );
+  };
+  const remove = async (id: string) => {
+    setFailed(null);
+    try {
+      await removeBookmark(id);
+      await reload();
+    } catch (e) {
+      setFailed(e instanceof Error ? e.message : 'Couldn’t remove the bookmark.');
+    }
+  };
+
+  const filtered = !!q.trim() || level !== 'ALL';
   return (
-    <Screen top="bg" bottom="sf">
-      <V style={s.s19}><V style={s.s4}><Press style={s.s0} onPress={back('more')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press><V style={s.s3}><T style={s.s1} numberOfLines={1}>{"Bookmarks"}</T><T style={s.s2} numberOfLines={1}>{"32 questions"}</T></V></V><ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.s9} contentContainerStyle={s.s10}>{g0 === 0 ? (<Press onPress={() => set_g0(0)} style={s.s5} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s6}>{"All"}</T></Press>) : (<Press onPress={() => set_g0(0)} style={s.s7} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s8}>{"All"}</T></Press>)}{g0 === 1 ? (<Press onPress={() => set_g0(1)} style={s.s5} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s6}>{"Polity"}</T></Press>) : (<Press onPress={() => set_g0(1)} style={s.s7} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s8}>{"Polity"}</T></Press>)}{g0 === 2 ? (<Press onPress={() => set_g0(2)} style={s.s5} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s6}>{"Economy"}</T></Press>) : (<Press onPress={() => set_g0(2)} style={s.s7} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s8}>{"Economy"}</T></Press>)}{g0 === 3 ? (<Press onPress={() => set_g0(3)} style={s.s5} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s6}>{"History"}</T></Press>) : (<Press onPress={() => set_g0(3)} style={s.s7} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s8}>{"History"}</T></Press>)}{g0 === 4 ? (<Press onPress={() => set_g0(4)} style={s.s5} accessibilityRole="button" accessibilityState={{ selected: true }}><T style={s.s6}>{"Environment"}</T></Press>) : (<Press onPress={() => set_g0(4)} style={s.s7} accessibilityRole="button" accessibilityState={{ selected: false }}><T style={s.s8}>{"Environment"}</T></Press>)}</ScrollView><ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.s14} contentContainerStyle={s.s15}><Press style={s.s13} onPress={go('practice-solution')}><Art_acaa8e /><V style={s.s3}><T style={s.s11}>{"Finance Commission — statements"}</T><T style={s.s12}>{"Polity · 2023 · answered right"}</T></V><Art_68e8b5 /></Press><Press style={s.s13} onPress={go('practice-solution')}><Art_acaa8e /><V style={s.s3}><T style={s.s11}>{"Ports and states — pairs"}</T><T style={s.s12}>{"Geography · 2023 · answered right"}</T></V><Art_68e8b5 /></Press><Press style={s.s13} onPress={go('practice-solution')}><Art_acaa8e /><V style={s.s3}><T style={s.s11}>{"Marginal Standing Facility"}</T><T style={s.s12}>{"Economy · 2021 · answered wrong"}</T></V><Art_68e8b5 /></Press><Press style={s.s13} onPress={go('practice-solution')}><Art_acaa8e /><V style={s.s3}><T style={s.s11}>{"Harappan town planning"}</T><T style={s.s12}>{"History · 2019 · not tried"}</T></V><Art_68e8b5 /></Press><Press style={s.s13} onPress={go('practice-solution')}><Art_acaa8e /><V style={s.s3}><T style={s.s11}>{"Ozone-depleting substances"}</T><T style={s.s12}>{"Environment · 2020 · answered right"}</T></V><Art_68e8b5 /></Press></ScrollView><V style={s.s18}><Press style={s.s16} onPress={go('practice-question')}><T style={s.s17}>{"Practise all 32"}</T></Press></V></V>
-    </Screen>
+    <Page
+      title={data && !filtered ? `Bookmarks · ${data.total}` : 'Bookmarks'}
+      from="more"
+      footer={data?.total && !filtered ? <Button label="Practise my bookmarks" onPress={() => router.push({ pathname: '/practice-question', params: { source: 'bookmarks' } })} /> : null}>
+      <Input label="Search" value={q} onChangeText={setQ} placeholder="Words in the question" />
+      <Chips options={LEVELS} value={level} onChange={setLevel} />
+      {!data ? (
+        <Notice message={error?.message} action="Try again" onPress={reload} />
+      ) : (
+        <>
+          {failed ? <Note tone="bad">{failed}</Note> : null}
+          {!data.items.length ? (
+            <Note>{filtered ? 'No bookmarks match.' : 'Nothing saved yet. Tap the bookmark icon on a question to keep it here.'}</Note>
+          ) : null}
+          {data.items.map((b) => (
+            <V key={b.question_id} style={s.card}>
+              <Press onPress={() => show(b.question_id)} accessibilityState={{ expanded: open === b.question_id }}>
+                <T style={s.text} numberOfLines={open === b.question_id ? undefined : 3}>{b.question_text}</T>
+              </Press>
+              <Note>{[b.exam_name, b.source_year, b.difficulty.toLowerCase()].filter(Boolean).join(' · ')}</Note>
+              {open === b.question_id ? <T style={s.answer}>{answers[b.question_id] ?? 'Loading…'}</T> : null}
+              <V style={s.actions}>
+                <Press style={s.action} onPress={() => show(b.question_id)}><T style={s.link}>{open === b.question_id ? 'Hide' : 'Explanation'}</T></Press>
+                <Press style={s.action} onPress={() => remove(b.question_id)}><T style={s.link}>Remove</T></Press>
+              </V>
+            </V>
+          ))}
+          {data.items.length < data.total && limit < 100 ? <Button label="Show more" quiet onPress={() => setLimit(limit + 20)} /> : null}
+        </>
+      )}
+    </Page>
   );
 }
 
 const useStyles = makeStyles((c) => ({
-  s0: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s1: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.ink },
-  s2: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
-  s3: { flex: 1, minWidth: 0, flexShrink: 1 },
-  s4: { gap: 4, paddingTop: 10, paddingRight: 8, paddingBottom: 6, paddingLeft: 8, backgroundColor: c.bg, flexShrink: 0, flexDirection: 'row', alignItems: 'center' },
-  s5: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: c.ink, borderWidth: 1, borderColor: c.ink, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s6: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: c.onPri, textAlign: 'center' },
-  s7: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln2, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s8: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: c.ink2, textAlign: 'center' },
-  s9: { flexShrink: 0, flexGrow: 0 },
-  s10: { paddingVertical: 6, paddingHorizontal: 20, gap: 8, flexDirection: 'row' },
-  s11: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: c.ink },
-  s12: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: c.mut, marginTop: 1 },
-  s13: { minHeight: 52, gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.ln, flexDirection: 'row', alignItems: 'center' },
-  s14: { flex: 1, minHeight: 0 },
-  s15: { paddingHorizontal: 20, gap: 0, flexGrow: 1 },
-  s16: { flex: 1, height: 52, paddingHorizontal: 16, borderRadius: 14, backgroundColor: c.pri, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  s17: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.onPri },
-  s18: { flexShrink: 0, gap: 8, paddingTop: 10, paddingRight: 16, paddingBottom: 16, paddingLeft: 16, backgroundColor: c.sf, borderTopWidth: 1, borderTopColor: c.ln, flexDirection: 'row', alignItems: 'center' },
-  s19: { backgroundColor: c.bg, flex: 1 },
+  card: { backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 16, padding: 14, gap: 6 },
+  text: { fontFamily: 'Mukta_400Regular', fontSize: 16, color: c.ink, lineHeight: 24 },
+  answer: { fontFamily: 'Mukta_400Regular', fontSize: 15, color: c.ink2, lineHeight: 24, borderTopWidth: 1, borderTopColor: c.ln, paddingTop: 8 },
+  actions: { flexDirection: 'row', justifyContent: 'space-between' },
+  action: { minHeight: 36, justifyContent: 'center' },
+  link: { fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: c.priInk },
 }));

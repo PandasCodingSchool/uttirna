@@ -8,6 +8,7 @@ import { makeStyles, useTheme } from '../../theme';
 import { Art_34f6c7 } from '../../ui/art';
 import { back } from '../../ui/nav';
 import { Screen, Press, T, V } from '../../ui/primitives';
+import { BookmarkButton } from '../../ui/bookmark';
 import { LanguageToggle, Options, QuestionBody } from '../../ui/question';
 import { Notice } from '../../ui/state';
 
@@ -84,6 +85,7 @@ export default function ReportQuestionsScreen() {
             <T style={s.title}>{q ? `Question ${index + 1} of ${test.questions.length}` : 'Review'}</T>
             <T style={[s.sub, verdict === 'Right' && s.right, verdict === 'Wrong' && s.wrong]}>{verdict}</T>
           </V>
+          {q ? <BookmarkButton questionId={String(q.question_id)} /> : null}
           <LanguageToggle second={second} value={lang} onChange={setShown} />
         </V>
         {!q || error ? (

@@ -2,21 +2,22 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { ApiError } from '../../api/client';
-import { recordAnswer, reviewQuestions, solutionFor, subjectQuestions } from '../../api/practice';
+import { recordAnswer, reviewQuestions, solutionFor, subjectQuestions, ReviewSource } from '../../api/practice';
 import type { Language, Question, Solution } from '../../api/questions';
 import { useAuth } from '../../auth/AuthProvider';
 import { makeStyles, useTheme } from '../../theme';
 import { Art_e02685 } from '../../ui/art';
 import { back, go } from '../../ui/nav';
 import { Screen, Press, T, V } from '../../ui/primitives';
+import { BookmarkButton } from '../../ui/bookmark';
 import { LanguageToggle, Options, QuestionBody } from '../../ui/question';
 import { Notice } from '../../ui/state';
 
 export default function PracticeQuestionScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
-  const { subject = '', topic, source } = useLocalSearchParams<{ subject?: string; topic?: string; source?: 'mistakes' | 'revision' }>();
-  const title = source === 'mistakes' ? 'Your mistakes' : source === 'revision' ? 'Due for revision' : subject;
+  const { subject = '', topic, source } = useLocalSearchParams<{ subject?: string; topic?: string; source?: ReviewSource }>();
+  const title = source === 'mistakes' ? 'Your mistakes' : source === 'revision' ? 'Due for revision' : source === 'bookmarks' ? 'Your bookmarks' : subject;
   const { user } = useAuth();
   const second = (['hi', 'mr'].includes(user?.preferred_language ?? '') ? user!.preferred_language : 'en') as Language;
 
@@ -104,6 +105,7 @@ export default function PracticeQuestionScreen() {
               </T>
             ) : null}
           </V>
+          {q ? <BookmarkButton questionId={q.question_id} /> : null}
           <LanguageToggle second={second} value={lang} onChange={setLang} />
         </V>
 

@@ -52,9 +52,12 @@ export type Mistake = {
 export const listMistakes = (view: 'all' | 'frequent') =>
   api<{ items: Mistake[]; total: number; counts: { open: number; frequent: number } }>(`/users/me/mistakes?limit=100&view=${view}`);
 
-/** Questions to work through again: open mistakes (Pro), or what is due for revision today. */
-export const reviewQuestions = (source: 'mistakes' | 'revision') =>
-  api<{ items: Question[] }>(source === 'mistakes' ? '/users/me/mistakes/practice' : '/users/me/revision/practice').then((r) => ({
+/** Questions to work through again: open mistakes (Pro), what is due for revision today, or bookmarks. */
+const REVIEW = { mistakes: '/users/me/mistakes/practice', revision: '/users/me/revision/practice', bookmarks: '/users/me/bookmarks/practice' };
+export type ReviewSource = keyof typeof REVIEW;
+
+export const reviewQuestions = (source: ReviewSource) =>
+  api<{ items: Question[] }>(REVIEW[source]).then((r) => ({
     items: r.items,
     pages: 1,
     total: r.items.length,

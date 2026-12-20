@@ -1,38 +1,117 @@
-import { ScrollView } from 'react-native';
-import { makeStyles, useTheme } from '../../theme';
-import { Screen, Press, T, V } from '../../ui/primitives';
-import { back, go } from '../../ui/nav';
-import { Art_0b39b4, Art_34f6c7, Art_860b79, Art_9661b4, Art_c9c838, Art_d1ec23 } from '../../ui/art';
+import { Href, router } from 'expo-router';
+import { useState } from 'react';
+import { Linking } from 'react-native';
+import { markAllRead, markRead, notificationFeed } from '../../api/library';
+import { makeStyles } from '../../theme';
+import { Button, Heading, Note, Page } from '../../ui/form';
+import { go } from '../../ui/nav';
+import { useLoad } from '../../ui/planner';
+import { Press, T, V } from '../../ui/primitives';
+import { Notice } from '../../ui/state';
+
+/** The app screen for a notification's web address; null when the app has nothing to show for it. */
+function screenFor(url: string | null): Href | null {
+  if (!url) return null;
+  const [path, query = ''] = url.split('?');
+  const params = new URLSearchParams(query);
+  if (path === '/study-planner') return '/planner-today';
+  if (path === '/dashboard') return '/home';
+  if (path === '/practice-exam') {
+    if (params.get('source') === 'revision') return { pathname: '/practice-question', params: { source: 'revision' } };
+    const subject = params.get('subject');
+    return subject ? { pathname: '/practice-question', params: { subject, topic: params.get('topic') ?? '' } } : '/practice';
+  }
+  const exam = path.match(/^\/exam\/(\d+)$/);
+  return exam ? { pathname: '/test-intro', params: { exam: exam[1] } } : null;
+}
+
+const when = (iso: string | null) => {
+  if (!iso) return '';
+  // The server's times are UTC, with or without saying so
+  const d = new Date(/[zZ]|\+\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+};
+
+type Item = { key: string; title: string; message: string; date: string | null; unread: boolean; screen: Href | null; link: string | null };
 
 export default function NotificationsScreen() {
   const s = useStyles();
-  const { colors: c } = useTheme();
+  const { data, error, reload } = useLoad(notificationFeed);
+  const [open, setOpen] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const announcements = new Map(data?.items.map((a) => [a.id, a]));
+  const unread: Item[] = (data?.notifications ?? []).map((n) => {
+    const a = n.broadcast_id ? announcements.get(n.broadcast_id) : undefined;
+    return { key: n.id, title: n.title, message: n.message, date: n.created_at, unread: true, screen: a ? null : screenFor(n.action_url), link: a?.link ?? null };
+  });
+  const isUnread = new Set(unread.map((n) => n.key));
+  const earlier: Item[] = (data?.items ?? [])
+    .filter((a) => !isUnread.has(`broadcast_${a.id}`))
+    .map((a) => ({ key: `broadcast_${a.id}`, title: a.title, message: a.description ?? '', date: a.publishedAt, unread: false, screen: null, link: a.link }));
+
+  const act = async (fn: () => Promise<unknown>) => {
+    setFailed(null);
+    try {
+      await fn();
+      await reload();
+    } catch (e) {
+      setFailed(e instanceof Error ? e.message : 'Couldn’t update your notifications.');
+    }
+  };
+  const press = (n: Item) => {
+    setOpen(open === n.key ? null : n.key);
+    if (n.unread) act(() => markRead(n.key));
+    if (n.screen) router.push(n.screen);
+  };
+
+  const row = (n: Item) => (
+    <V key={n.key} style={[s.card, n.unread && s.unread]}>
+      <Press onPress={() => press(n)} accessibilityLabel={n.title} style={s.body}>
+        <V style={s.head}>
+          <T style={s.title}>{n.title}</T>
+          {n.unread ? <V style={s.dot} accessibilityLabel="Unread" /> : null}
+        </V>
+        <T style={s.message} numberOfLines={open === n.key ? undefined : 2}>{n.message}</T>
+        <Note>{when(n.date)}</Note>
+      </Press>
+      {open === n.key && n.link?.startsWith('http') ? (
+        <Press style={s.action} onPress={() => Linking.openURL(n.link!)}><T style={s.link}>Open link</T></Press>
+      ) : null}
+    </V>
+  );
+
   return (
-    <Screen top="bg" bottom="bg">
-      <V style={s.s19}><V style={s.s5}><Press style={s.s0} onPress={back('home')} accessibilityLabel={"Back"}><Art_34f6c7 color={c.ink} /></Press><V style={s.s2}><T style={s.s1} numberOfLines={1}>{"Notifications"}</T></V><V style={s.s3}><T style={s.s4}>{"Mark all read"}</T></V></V><ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.s17} contentContainerStyle={s.s18}><V style={s.s6}><T style={s.s7}>{"Today"}</T></V><Press style={s.s13} onPress={go('report-weekly')}><V style={s.s8}><Art_0b39b4 /></V><V style={s.s11}><T style={s.s9}>{"Your weekly report is ready: 11 h 40 min and +3 accuracy."}</T><T style={s.s10}>{"9:00 am"}</T></V><V style={s.s12} accessibilityLabel={"Unread"} /></Press><Press style={s.s13} onPress={go('challenge-result')}><V style={s.s14}><Art_9661b4 /></V><V style={s.s11}><T style={s.s9}>{"Rohan beat your score in "}<T style={s.s9}>{"Polity sprint"}</T>{". You’re now 3rd."}</T><T style={s.s10}>{"8:12 am"}</T></V><V style={s.s12} accessibilityLabel={"Unread"} /></Press><Press style={s.s13} onPress={go('srs-session')}><V style={s.s8}><Art_d1ec23 /></V><V style={s.s11}><T style={s.s9}>{"18 questions are due for revision."}</T><T style={s.s10}>{"7:30 am"}</T></V><V style={s.s12} accessibilityLabel={"Unread"} /></Press><V style={s.s15}><T style={s.s7}>{"Earlier"}</T></V><Press style={s.s13} onPress={go('current-affairs')}><V style={s.s8}><Art_c9c838 /></V><V style={s.s11}><T style={s.s16}>{"3 new current affairs explainers, with linked PYQs."}</T><T style={s.s10}>{"Yesterday"}</T></V></Press><Press style={s.s13} onPress={go('home')}><V style={s.s14}><Art_860b79 /></V><V style={s.s11}><T style={s.s16}>{"10 minutes tonight keeps your 12-day streak going."}</T><T style={s.s10}>{"Yesterday"}</T></V></Press></ScrollView></V>
-    </Screen>
+    <Page title="Notifications" from="home" footer={unread.length ? <Button label="Mark all read" quiet onPress={() => act(markAllRead)} /> : null}>
+      {!data ? (
+        <Notice message={error?.message} action="Try again" onPress={reload} />
+      ) : (
+        <>
+          {failed ? <Note tone="bad">{failed}</Note> : null}
+          {unread.length ? <Heading>New</Heading> : null}
+          {unread.map(row)}
+          {earlier.length ? <Heading>Announcements</Heading> : null}
+          {earlier.map(row)}
+          {!unread.length && !earlier.length ? (
+            <>
+              <Note>You’re all caught up.</Note>
+              <Button label="Notification settings" quiet onPress={go('notif-settings')} />
+            </>
+          ) : null}
+        </>
+      )}
+    </Page>
   );
 }
 
 const useStyles = makeStyles((c) => ({
-  s0: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s1: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.ink },
-  s2: { flex: 1, minWidth: 0, flexShrink: 1 },
-  s3: { marginRight: 12, minHeight: 44, flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
-  s4: { fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: c.priInk },
-  s5: { gap: 4, paddingTop: 10, paddingRight: 8, paddingBottom: 6, paddingLeft: 8, backgroundColor: c.bg, flexShrink: 0, flexDirection: 'row', alignItems: 'center' },
-  s6: { paddingTop: 4 },
-  s7: { fontFamily: 'Manrope_800ExtraBold', fontSize: 12, color: c.mut, letterSpacing: 0.72, textTransform: 'uppercase' },
-  s8: { width: 40, height: 40, borderRadius: 12, backgroundColor: c.mist, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s9: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink, lineHeight: 20 },
-  s10: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut, marginTop: 2 },
-  s11: { flex: 1 },
-  s12: { width: 8, height: 8, borderRadius: 999, backgroundColor: c.amb, flexShrink: 0 },
-  s13: { gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.ln, flexDirection: 'row', alignItems: 'flex-start' },
-  s14: { width: 40, height: 40, borderRadius: 12, backgroundColor: c.ambT, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s15: { paddingTop: 12 },
-  s16: { fontFamily: 'Manrope_500Medium', fontSize: 14, color: c.ink, lineHeight: 20 },
-  s17: { flex: 1, minHeight: 0 },
-  s18: { paddingHorizontal: 20, gap: 0, flexGrow: 1 },
-  s19: { backgroundColor: c.bg, flex: 1 },
+  card: { backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
+  unread: { borderColor: c.pri },
+  body: { gap: 4 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  title: { flex: 1, fontFamily: 'Manrope_700Bold', fontSize: 15, color: c.ink },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.amb },
+  message: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: c.ink2, lineHeight: 20 },
+  action: { minHeight: 36, justifyContent: 'center' },
+  link: { fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: c.priInk },
 }));
