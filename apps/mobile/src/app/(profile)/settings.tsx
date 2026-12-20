@@ -17,7 +17,7 @@ export default function SettingsScreen() {
       <Heading>Account</Heading>
       <Row title="Reminders" onPress={go('notif-settings')} />
       <Row title="Security and password" detail={user?.email} onPress={go('security')} />
-      <Row title="Plan and billing" detail={user?.subscription_tier === 'PREMIUM' ? 'Pro' : 'Free'} onPress={go('plans')} />
+      <Row title="Plan and billing" detail={user?.subscription_tier === 'PREMIUM' ? 'Pro' : 'Free'} onPress={go('subscription')} />
       <Heading>Support</Heading>
       <Row title="Send feedback" onPress={go('feedback')} />
       <Button quiet label="Sign out" onPress={() => signOut().finally(() => router.replace('/entry-welcome'))} />

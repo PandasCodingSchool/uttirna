@@ -17,6 +17,8 @@ export type User = {
   role: string;
   status: string;
   subscription_tier: string;
+  subscription_ends_at?: string | null;
+  subscription_days_remaining?: number | null;
   target_exam?: string | null;
   target_year?: string | null;
   weekly_hours?: string | null;
