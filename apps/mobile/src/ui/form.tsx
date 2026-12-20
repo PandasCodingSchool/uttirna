@@ -71,6 +71,31 @@ export function Chips<V_ extends string | number>({ label, options, value, onCha
   );
 }
 
+/** Chips where any number can be on. */
+export function MultiChips<V_ extends string | number>({ label, options, chosen, onToggle }: {
+  label: string;
+  options: V_[];
+  chosen: V_[];
+  onToggle: (v: V_) => void;
+}) {
+  const s = useStyles();
+  return (
+    <V style={s.group}>
+      <T style={s.label}>{label}</T>
+      <V style={s.chips}>
+        {options.map((v) => {
+          const on = chosen.includes(v);
+          return (
+            <Press key={v} style={[s.chip, on && s.chipOn]} onPress={() => onToggle(v)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
+              <T style={on ? s.chipTextOn : s.chipText}>{String(v)}</T>
+            </Press>
+          );
+        })}
+      </V>
+    </V>
+  );
+}
+
 export function Row({ title, detail, right, onPress }: { title: string; detail?: string | null; right?: ReactNode; onPress?: () => void }) {
   const s = useStyles();
   return (

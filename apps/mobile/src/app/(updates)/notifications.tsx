@@ -21,6 +21,10 @@ function screenFor(url: string | null): Href | null {
     const subject = params.get('subject');
     return subject ? { pathname: '/practice-question', params: { subject, topic: params.get('topic') ?? '' } } : '/practice';
   }
+  const challenge = path.match(/^\/challenges\/(\d+)$/);
+  if (challenge) return { pathname: '/challenge-landing', params: { id: challenge[1] } };
+  const article = path.match(/^\/learn\/current-affairs(?:\/(\d+))?$/);
+  if (article) return article[1] ? { pathname: '/ca-article', params: { id: article[1] } } : '/current-affairs';
   const exam = path.match(/^\/exam\/(\d+)$/);
   return exam ? { pathname: '/test-intro', params: { exam: exam[1] } } : null;
 }
