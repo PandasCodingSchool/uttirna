@@ -30,7 +30,7 @@ export async function listSubjects(): Promise<{ name: string; count: number }[]>
 
 export const subjectQuestions = (subject: string, page: number, topic?: string) =>
   api<{ items: Question[]; pages: number; total: number }>(
-    `/questions?page=${page}&limit=20&subject_name=${encodeURIComponent(subject)}${topic ? `&topic_name=${encodeURIComponent(topic)}` : ''}`,
+    `/questions?page=${page}&limit=20${subject ? `&subject_name=${encodeURIComponent(subject)}` : ''}${topic ? `&topic_name=${encodeURIComponent(topic)}` : ''}`,
   );
 
 /** Counts toward the free plan's daily limit; fails with code DAILY_QUESTION_LIMIT-style errors once it is used up. */
@@ -52,12 +52,12 @@ export type Mistake = {
 export const listMistakes = (view: 'all' | 'frequent') =>
   api<{ items: Mistake[]; total: number; counts: { open: number; frequent: number } }>(`/users/me/mistakes?limit=100&view=${view}`);
 
-/** Questions to work through again: open mistakes (Pro), what is due for revision today, or bookmarks. */
-const REVIEW = { mistakes: '/users/me/mistakes/practice', revision: '/users/me/revision/practice', bookmarks: '/users/me/bookmarks/practice' };
+/** Questions to work through again: open mistakes (Pro), what is due for revision today, bookmarks, or search matches. */
+const REVIEW = { mistakes: '/users/me/mistakes/practice', revision: '/users/me/revision/practice', bookmarks: '/users/me/bookmarks/practice', search: '/search/questions/practice' };
 export type ReviewSource = keyof typeof REVIEW;
 
-export const reviewQuestions = (source: ReviewSource) =>
-  api<{ items: Question[] }>(REVIEW[source]).then((r) => ({
+export const reviewQuestions = (source: ReviewSource, query = '') =>
+  api<{ items: Question[] }>(REVIEW[source] + query).then((r) => ({
     items: r.items,
     pages: 1,
     total: r.items.length,

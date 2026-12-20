@@ -1,4 +1,5 @@
 import { api, post } from './client';
+import { listExams } from './practice';
 
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
@@ -39,3 +40,38 @@ export type Unread = {
 export const notificationFeed = () => api<{ items: Announcement[]; notifications: Unread[] }>('/notifications?limit=50');
 export const markRead = (id: string) => post(`/notifications/${id}/read`, {});
 export const markAllRead = () => post('/notifications/mark-all-read', {});
+
+export type SearchHit = { id: string; title: string; type: string };
+export type SearchResults = { questions: SearchHit[]; pyqs: SearchHit[]; mocks: SearchHit[]; topics: SearchHit[] };
+
+/** The server also matches papers that are switched off, so those are dropped here. */
+export async function search(q: string): Promise<SearchResults> {
+  const [found, open] = await Promise.all([api<SearchResults>(`/search?q=${encodeURIComponent(q)}`), listExams()]);
+  const ids = new Set(open.map((e) => String(e.id)));
+  return { ...found, pyqs: found.pyqs.filter((p) => ids.has(p.id)), mocks: found.mocks.filter((m) => ids.has(m.id)) };
+}
+
+export type Rank = {
+  rank: number;
+  name: string;
+  state: string | null;
+  xp: number;
+  correct_answers: number;
+  /** Places gained since yesterday; null when there is no earlier standing. */
+  rank_change: number | null;
+  is_me: boolean;
+};
+
+export type Leaderboard = {
+  snapshot_date: string | null;
+  exam: string | null;
+  state: string | null;
+  exams: string[];
+  total: number;
+  rows: Rank[];
+  me: Rank | null;
+  profile_incomplete: { state: boolean; username: boolean };
+};
+
+export const leaderboard = (scope: 'national' | 'state', exam: string | null, size: number) =>
+  api<Leaderboard>(`/leaderboard?scope=${scope}&page_size=${size}${exam ? `&exam=${encodeURIComponent(exam)}` : ''}`);

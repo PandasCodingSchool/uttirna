@@ -16,8 +16,8 @@ import { Notice } from '../../ui/state';
 export default function PracticeQuestionScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
-  const { subject = '', topic, source } = useLocalSearchParams<{ subject?: string; topic?: string; source?: ReviewSource }>();
-  const title = source === 'mistakes' ? 'Your mistakes' : source === 'revision' ? 'Due for revision' : source === 'bookmarks' ? 'Your bookmarks' : subject;
+  const { subject = '', topic, source, q: query = '', start = '' } = useLocalSearchParams<{ subject?: string; topic?: string; source?: ReviewSource; q?: string; start?: string }>();
+  const title = source === 'mistakes' ? 'Your mistakes' : source === 'revision' ? 'Due for revision' : source === 'bookmarks' ? 'Your bookmarks' : source === 'search' ? `Results for “${query}”` : subject || topic;
   const { user } = useAuth();
   const second = (['hi', 'mr'].includes(user?.preferred_language ?? '') ? user!.preferred_language : 'en') as Language;
 
@@ -35,7 +35,7 @@ export default function PracticeQuestionScreen() {
     (page: number) => {
       setError(null);
       setSet(null);
-      (source ? reviewQuestions(source) : subjectQuestions(subject, page, topic)).then(
+      (source ? reviewQuestions(source, source === 'search' ? `?q=${encodeURIComponent(query)}&start=${start}` : '') : subjectQuestions(subject, page, topic)).then(
         (res) => {
           setSet({ items: res.items, page, pages: res.pages, total: res.total });
           setIndex(0);
@@ -45,7 +45,7 @@ export default function PracticeQuestionScreen() {
         (e) => setError(e instanceof Error ? e.message : 'Couldn’t load questions.'),
       );
     },
-    [subject, topic, source],
+    [subject, topic, source, query, start],
   );
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a fetch on mount; state is set after the request starts
   useEffect(() => load(1), [load]);
