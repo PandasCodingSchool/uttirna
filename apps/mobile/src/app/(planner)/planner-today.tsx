@@ -1,67 +1,139 @@
-import { ScrollView } from 'react-native';
-import { makeStyles, useTheme } from '../../theme';
-import { Screen, Press, T, V } from '../../ui/primitives';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import {
+  addDays, completeTask, dayLabel, planOverview, PlannerTask, reopenTask, skipTask, tasksBetween, todayKey, weekday,
+} from '../../api/planner';
+import { makeStyles } from '../../theme';
+import { Button, Note } from '../../ui/form';
 import { go } from '../../ui/nav';
-import { TabBar } from '../../ui/TabBar';
-import { Art_5cdc74, Art_a792db, Art_eb74dd, Art_f524ca, Art_ff5d78 } from '../../ui/art';
+import { Check, PlannerShell, useLoad } from '../../ui/planner';
+import { Press, T, V } from '../../ui/primitives';
+import { Notice } from '../../ui/state';
 
 export default function PlannerTodayScreen() {
   const s = useStyles();
-  const { colors: c } = useTheme();
+  const { date } = useLocalSearchParams<{ date?: string }>();
+  const today = todayKey();
+  const [picked, setPicked] = useState<string | null>(null);
+  const selected = picked ?? date ?? today;
+  const week = addDays(selected, -weekday(selected));
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    // The overview moves missed topics forward (auto catch-up), so it comes before the tasks
+    const overview = await planOverview();
+    return { overview, tasks: await tasksBetween(week, addDays(week, 6)) };
+  }, [week]);
+  const { data, error, reload } = useLoad(load);
+
+  const act = async (fn: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await fn();
+      await reload();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Couldn’t save.');
+    }
+  };
+
+  const tasks = data?.tasks.filter((t) => t.date === selected) ?? [];
+  const next = tasks.find((t) => !t.done);
+  const practise = (t: PlannerTask) => {
+    const { subject, topic } = t.practice!;
+    if (subject) router.push({ pathname: '/practice-question', params: { subject, topic: topic ?? '' } });
+    else router.push('/practice');
+  };
+
   return (
-    <Screen top="bg" bottom="nav">
-      <V style={s.s47}><V style={s.s3}><T style={s.s0}>{"Planner"}</T><Press style={s.s1} onPress={go('search')} accessibilityLabel={"Search"}><Art_f524ca color={c.ink} /></Press><Press style={s.s1} onPress={go('notifications')} accessibilityLabel={"Notifications, 3 new"}><Art_ff5d78 color={c.ink} /><V style={s.s2} /></Press></V><ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.s8} contentContainerStyle={s.s9}><Press style={s.s4} onPress={go('planner-today')}><T style={s.s5}>{"Today"}</T></Press><Press style={s.s6} onPress={go('planner-myplan')}><T style={s.s7}>{"My plan"}</T></Press><Press style={s.s6} onPress={go('planner-progress')}><T style={s.s7}>{"Progress"}</T></Press><Press style={s.s6} onPress={go('planner-syllabus')}><T style={s.s7}>{"Syllabus"}</T></Press><Press style={s.s6} onPress={go('planner-revision')}><T style={s.s7}>{"Revision"}</T></Press></ScrollView><ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.s41} contentContainerStyle={s.s42}><V style={s.s21}><V style={s.s19}><Press style={s.s13} accessibilityLabel={"M 7 Dec "}><T style={s.s10}>{"M"}</T><T style={s.s11}>{"7"}</T><V style={s.s12} /></Press></V><V style={s.s19}><Press style={s.s17} accessibilityLabel={"T 8 Dec today"}><T style={s.s14}>{"T"}</T><T style={s.s15}>{"8"}</T><V style={s.s16} /></Press></V><V style={s.s19}><Press style={s.s13} accessibilityLabel={"W 9 Dec "}><T style={s.s10}>{"W"}</T><T style={s.s11}>{"9"}</T><V style={s.s16} /></Press></V><V style={s.s19}><Press style={s.s13} accessibilityLabel={"T 10 Dec "}><T style={s.s10}>{"T"}</T><T style={s.s11}>{"10"}</T><V style={s.s16} /></Press></V><V style={s.s19}><Press style={s.s13} accessibilityLabel={"F 11 Dec "}><T style={s.s10}>{"F"}</T><T style={s.s11}>{"11"}</T><V style={s.s16} /></Press></V><V style={s.s19}><Press style={s.s13} accessibilityLabel={"S 12 Dec "}><T style={s.s10}>{"S"}</T><T style={s.s11}>{"12"}</T><V style={s.s16} /></Press></V><V style={s.s19}><Press style={s.s13} accessibilityLabel={"S 13 Dec "}><T style={s.s10}>{"S"}</T><T style={s.s11}>{"13"}</T><T style={s.s18}>{"rest"}</T></Press></V></V><V style={s.s26}><Art_eb74dd /><T style={s.s22}><T style={s.s23}>{"1 topic from Monday"}</T>{" slipped. Catch up in 20 min?"}</T><Press style={s.s24} onPress={go('planner-catchup')}><T style={s.s25}>{"Catch up"}</T></Press></V><V><V style={s.s29}><T style={s.s27}>{"Tuesday 8 Dec"}</T><T style={s.s28}>{"2 h 10 min planned"}</T></V><V style={s.s34}><V style={s.s30} accessibilityLabel={"Done"}><Art_a792db /></V><V style={s.s33}><T style={s.s31}>{"Polity · 30 min"}</T><T style={s.s32}>{"Parliament — 25 PYQs"}</T></V></V><V style={s.s34}><V style={s.s35} accessibilityLabel={"Not done"} /><V style={s.s33}><T style={s.s31}>{"Economy · 45 min"}</T><T style={s.s36}>{"Inflation & monetary policy — read + 15 PYQs"}</T></V><Press style={s.s37} onPress={go('practice-question')}><T style={s.s38}>{"Practise"}</T></Press></V><V style={s.s34}><V style={s.s35} accessibilityLabel={"Not done"} /><V style={s.s33}><T style={s.s31}>{"CSAT · 25 min"}</T><T style={s.s36}>{"Reading comprehension — 2 passages"}</T></V><Press style={s.s39} onPress={go('practice-question')}><T style={s.s40}>{"Practise"}</T></Press></V><V style={s.s34}><V style={s.s35} accessibilityLabel={"Not done"} /><V style={s.s33}><T style={s.s31}>{"Revision · 30 min"}</T><T style={s.s36}>{"18 questions due"}</T></V><Press style={s.s39} onPress={go('srs-session')}><T style={s.s40}>{"Practise"}</T></Press></V></V></ScrollView><V style={s.s46}><Press style={s.s43} onPress={go('planner-focus')}><Art_5cdc74 color={c.ink} /><T style={s.s36}>{"25-min focus"}</T></Press><V style={s.s44}><T style={s.s45}>{"Skip to tomorrow"}</T></V></V><TabBar active="planner" /></V>
-    </Screen>
+    <PlannerShell
+      tab="planner-today"
+      footer={
+        next ? (
+          <V style={s.grow}>
+            <Button label="25-min focus" quiet onPress={() => router.push({ pathname: '/planner-focus', params: { taskId: next.id, title: next.title, subject: next.subject ?? '' } })} />
+          </V>
+        ) : null
+      }>
+      {!data ? (
+        <Notice message={error?.message} action="Try again" onPress={reload} />
+      ) : (
+        <>
+          <V style={s.week}>
+            {Array.from({ length: 7 }, (_, i) => addDays(week, i)).map((d) => {
+              const on = d === selected;
+              const open = data.tasks.some((t) => t.date === d && !t.done);
+              return (
+                <Press key={d} style={[s.day, on && s.dayOn]} onPress={() => setPicked(d)} accessibilityLabel={dayLabel(d)} accessibilityState={{ selected: on }}>
+                  <T style={on ? s.dayTextOn : s.daySmall}>{'MTWTFSS'[weekday(d)]}</T>
+                  <T style={on ? s.dayNumOn : s.dayNum}>{String(new Date(d).getUTCDate())}</T>
+                  <V style={[s.dot, open && (on ? s.dotOn : s.dotOpen)]} />
+                </Press>
+              );
+            })}
+          </V>
+          <V style={s.arrows}>
+            <Press style={s.arrow} onPress={() => setPicked(addDays(selected, -7))}><T style={s.link}>‹ Last week</T></Press>
+            <Press style={s.arrow} onPress={() => setPicked(addDays(selected, 7))}><T style={s.link}>Next week ›</T></Press>
+          </V>
+          {data.overview.auto_catchup ? <Note>{data.overview.auto_catchup}</Note> : null}
+          {data.overview.missed ? (
+            <Press style={s.banner} onPress={go('planner-catchup')}>
+              <T style={s.bannerText}>{`${data.overview.missed} missed ${data.overview.missed === 1 ? 'topic' : 'topics'} to catch up`}</T>
+              <T style={s.link}>Catch up</T>
+            </Press>
+          ) : null}
+          <V style={s.head}>
+            <T style={s.heading}>{dayLabel(selected)}</T>
+            <Note>{`${tasks.reduce((n, t) => n + t.minutes, 0)} min planned`}</Note>
+          </V>
+          {actionError ? <Note tone="bad">{actionError}</Note> : null}
+          {tasks.map((t) => (
+            <V key={t.id} style={s.task}>
+              <Check on={t.done} label={t.title} onPress={() => act(() => (t.done ? reopenTask(t.id) : completeTask(t.id)))} />
+              <V style={s.grow}>
+                <T style={s.meta}>{[t.subject, `${t.minutes} min`].filter(Boolean).join(' · ')}</T>
+                <T style={[s.taskTitle, t.done && s.struck]}>{t.title}</T>
+                {!t.done ? (
+                  <Press style={s.skip} onPress={() => act(() => skipTask(t.id))}><T style={s.link}>Move to next day</T></Press>
+                ) : null}
+              </V>
+              {!t.done && t.practice ? (
+                <Press style={s.practise} onPress={() => practise(t)}><T style={s.practiseText}>Practise</T></Press>
+              ) : null}
+            </V>
+          ))}
+          {!tasks.length ? <Note>{data.overview.plan ? 'Nothing planned for this day.' : 'You don’t have a study plan yet.'}</Note> : null}
+          {!data.overview.plan ? <Button label="Create a plan" onPress={go('planner-create-1')} /> : null}
+        </>
+      )}
+    </PlannerShell>
   );
 }
 
 const useStyles = makeStyles((c) => ({
-  s0: { fontFamily: 'Manrope_800ExtraBold', fontSize: 24, color: c.ink, letterSpacing: -0.48, flex: 1 },
-  s1: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s2: { position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 999, backgroundColor: c.amb },
-  s3: { paddingTop: 12, paddingRight: 8, paddingBottom: 4, paddingLeft: 20, flexShrink: 0, flexDirection: 'row', alignItems: 'center' },
-  s4: { paddingTop: 12, paddingRight: 2, paddingBottom: 10, paddingLeft: 2, borderBottomWidth: 3, borderBottomColor: c.pri },
-  s5: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: c.ink },
-  s6: { paddingTop: 12, paddingRight: 2, paddingBottom: 10, paddingLeft: 2, borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  s7: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: c.mut },
-  s8: { flexShrink: 0, borderBottomWidth: 1, borderBottomColor: c.ln, flexGrow: 0 },
-  s9: { gap: 18, paddingHorizontal: 20, flexDirection: 'row' },
-  s10: { fontFamily: 'Manrope_400Regular', fontSize: 11, color: c.ink, textAlign: 'center', opacity: 0.8 },
-  s11: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.ink, textAlign: 'center' },
-  s12: { width: 6, height: 6, borderRadius: 999, backgroundColor: c.amb },
-  s13: { height: 66, borderRadius: 14, borderWidth: 1, borderColor: c.ln, backgroundColor: c.sf, gap: 2, alignItems: 'center', justifyContent: 'center' },
-  s14: { fontFamily: 'Manrope_400Regular', fontSize: 11, color: c.onPri, textAlign: 'center', opacity: 0.8 },
-  s15: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.onPri, textAlign: 'center' },
-  s16: { height: 12 },
-  s17: { height: 66, borderRadius: 14, backgroundColor: c.pri, gap: 2, alignItems: 'center', justifyContent: 'center' },
-  s18: { fontFamily: 'Manrope_700Bold', fontSize: 9, color: c.mut, textAlign: 'center' },
-  s19: { flex: 1, minWidth: 0 },
-  s20: { flexDirection: 'row', gap: 5 },
-  s21: { gap: 5, flexDirection: 'row' },
-  s22: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: c.ink, lineHeight: 20, flex: 1 },
-  s23: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink, lineHeight: 20 },
-  s24: { minHeight: 32, flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center' },
-  s25: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: c.priInk, lineHeight: 20 },
-  s26: { gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: c.ambT, flexShrink: 0, flexDirection: 'row', alignItems: 'center' },
-  s27: { fontFamily: 'Manrope_800ExtraBold', fontSize: 17, color: c.ink, flexShrink: 1 },
-  s28: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: c.mut },
-  s29: { gap: 12, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  s30: { width: 22, height: 22, borderRadius: 6, backgroundColor: c.pri, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  s31: { fontFamily: 'Manrope_700Bold', fontSize: 12, color: c.mut },
-  s32: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.mut, textDecorationLine: 'line-through' },
-  s33: { flex: 1, minWidth: 0, flexShrink: 1 },
-  s34: { gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.ln, flexDirection: 'row', alignItems: 'center' },
-  s35: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: c.faint, flexShrink: 0 },
-  s36: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink },
-  s37: { height: 40, paddingHorizontal: 12, borderRadius: 14, backgroundColor: c.pri, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  s38: { fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: c.onPri },
-  s39: { height: 40, paddingHorizontal: 12, borderRadius: 14, backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln2, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  s40: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: c.ink },
-  s41: { flex: 1, minHeight: 0 },
-  s42: { paddingVertical: 12, paddingHorizontal: 16, gap: 12, flexGrow: 1 },
-  s43: { flex: 1, height: 48, paddingHorizontal: 16, borderRadius: 14, backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln2, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  s44: { height: 48, paddingHorizontal: 16, borderRadius: 14, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  s45: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.priInk },
-  s46: { flexShrink: 0, gap: 8, paddingTop: 10, paddingRight: 16, paddingBottom: 16, paddingLeft: 16, backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.ln, flexDirection: 'row', alignItems: 'center' },
-  s47: { backgroundColor: c.bg, flex: 1 },
+  grow: { flex: 1 },
+  week: { flexDirection: 'row', gap: 5 },
+  day: { flex: 1, height: 66, borderRadius: 14, borderWidth: 1, borderColor: c.ln, backgroundColor: c.sf, gap: 2, alignItems: 'center', justifyContent: 'center' },
+  dayOn: { backgroundColor: c.pri, borderColor: c.pri },
+  daySmall: { fontFamily: 'Manrope_400Regular', fontSize: 11, color: c.mut },
+  dayNum: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.ink },
+  dayTextOn: { fontFamily: 'Manrope_400Regular', fontSize: 11, color: c.onPri },
+  dayNumOn: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: c.onPri },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  dotOpen: { backgroundColor: c.amb },
+  dotOn: { backgroundColor: c.onPri },
+  arrows: { flexDirection: 'row', justifyContent: 'space-between' },
+  arrow: { minHeight: 32, justifyContent: 'center' },
+  link: { fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: c.priInk },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: c.ambT },
+  bannerText: { flex: 1, fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink },
+  head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  heading: { fontFamily: 'Manrope_800ExtraBold', fontSize: 17, color: c.ink },
+  task: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.ln },
+  meta: { fontFamily: 'Manrope_700Bold', fontSize: 12, color: c.mut },
+  taskTitle: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink, lineHeight: 20 },
+  struck: { color: c.mut, textDecorationLine: 'line-through' },
+  skip: { alignSelf: 'flex-start', minHeight: 28, justifyContent: 'center' },
+  practise: { height: 40, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: c.ln2, backgroundColor: c.sf, alignItems: 'center', justifyContent: 'center' },
+  practiseText: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: c.ink },
 }));

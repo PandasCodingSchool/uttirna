@@ -28,8 +28,10 @@ export async function listSubjects(): Promise<{ name: string; count: number }[]>
   return counted.filter((s) => s.count > 0);
 }
 
-export const subjectQuestions = (subject: string, page: number) =>
-  api<{ items: Question[]; pages: number; total: number }>(`/questions?page=${page}&limit=20&subject_name=${encodeURIComponent(subject)}`);
+export const subjectQuestions = (subject: string, page: number, topic?: string) =>
+  api<{ items: Question[]; pages: number; total: number }>(
+    `/questions?page=${page}&limit=20&subject_name=${encodeURIComponent(subject)}${topic ? `&topic_name=${encodeURIComponent(topic)}` : ''}`,
+  );
 
 /** Counts toward the free plan's daily limit; fails with code DAILY_QUESTION_LIMIT-style errors once it is used up. */
 export const recordAnswer = (questionId: string, optionId: string) =>

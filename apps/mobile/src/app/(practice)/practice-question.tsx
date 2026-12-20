@@ -15,7 +15,7 @@ import { Notice } from '../../ui/state';
 export default function PracticeQuestionScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
-  const { subject = '', source } = useLocalSearchParams<{ subject?: string; source?: 'mistakes' | 'revision' }>();
+  const { subject = '', topic, source } = useLocalSearchParams<{ subject?: string; topic?: string; source?: 'mistakes' | 'revision' }>();
   const title = source === 'mistakes' ? 'Your mistakes' : source === 'revision' ? 'Due for revision' : subject;
   const { user } = useAuth();
   const second = (['hi', 'mr'].includes(user?.preferred_language ?? '') ? user!.preferred_language : 'en') as Language;
@@ -34,7 +34,7 @@ export default function PracticeQuestionScreen() {
     (page: number) => {
       setError(null);
       setSet(null);
-      (source ? reviewQuestions(source) : subjectQuestions(subject, page)).then(
+      (source ? reviewQuestions(source) : subjectQuestions(subject, page, topic)).then(
         (res) => {
           setSet({ items: res.items, page, pages: res.pages, total: res.total });
           setIndex(0);
@@ -44,7 +44,7 @@ export default function PracticeQuestionScreen() {
         (e) => setError(e instanceof Error ? e.message : 'Couldn’t load questions.'),
       );
     },
-    [subject, source],
+    [subject, topic, source],
   );
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a fetch on mount; state is set after the request starts
   useEffect(() => load(1), [load]);
