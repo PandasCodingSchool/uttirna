@@ -259,14 +259,11 @@ async def bulk_add_tasks_from_report(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_async_session)
 ):
-    now_utc = datetime.now(timezone.utc)
-    
     existing_stmt = select(StudyTask).where(StudyTask.user_id == current_user.id)
     existing_tasks = (await session.exec(existing_stmt)).all()
     existing_titles = {t.title for t in existing_tasks}
     
-    today = now_utc.date()
-    monday_date = today - timedelta(days=today.weekday())
+    today = _today_ist()
     
     # Limit diagnostic tasks to top 14 high-yield recommendations to avoid overwhelming the weekly plan
     top_tasks = req.tasks[:14] if len(req.tasks) > 14 else req.tasks
@@ -279,9 +276,8 @@ async def bulk_add_tasks_from_report(
         if full_title in existing_titles:
             continue
             
-        # Distribute tasks evenly across Monday through Sunday (0 to 6)
-        day_offset = idx % 7
-        task_date = monday_date + timedelta(days=day_offset)
+        # One task a day over the next 7 days, starting today (never in the past)
+        task_date = today + timedelta(days=idx % 7)
         assigned_activity = t_item.activity_type or activity_cycle[idx % len(activity_cycle)]
         
         checklist_str = "\n".join([f"• {c}" for c in (t_item.action_checklist or [])])

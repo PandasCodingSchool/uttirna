@@ -1,4 +1,6 @@
 """Logging a study session used to crash on a non-existent StudyActivityType member."""
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from httpx import AsyncClient, ASGITransport
 from sqlmodel import SQLModel
@@ -11,6 +13,7 @@ from app.cache import get_cache
 from app.db.session import get_async_session
 from app.db.models.user import User, UserRole, StudentProfile
 from app.core.security import create_access_token, get_password_hash
+from app.services.free_plan import IST
 
 test_engine = create_async_engine(
     "sqlite+aiosqlite:///:memory:",
@@ -181,3 +184,16 @@ async def test_weekly_schedule_shows_generated_and_deleted_tasks_immediately(cli
     assert done.status_code == 200, done.text
     mine = next(t for t in tasks((await schedule()).json()) if str(t["id"]) == str(new_id))
     assert mine["is_completed"] is True
+
+
+@pytest.mark.anyio
+async def test_tasks_added_from_a_report_start_today_not_in_the_past(client):
+    today = datetime.now(timezone.utc).astimezone(IST).date()
+    tasks = [{"title": f"Revise topic {n}", "subject": "Polity"} for n in range(8)]
+    resp = await client.post("/api/v1/study-plan/tasks/bulk-from-report", json={"attempt_id": 1, "tasks": tasks}, headers=_h())
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["scheduled_tasks_count"] == 8
+    saved = (await client.get("/api/v1/study-plan/tasks", headers=_h())).json()
+    days = sorted(t["scheduled_date"] for t in saved if "Revise topic" in t["title"])
+    # one a day for a week, then round again
+    assert days == sorted(str(today + timedelta(days=n % 7)) for n in range(8))
