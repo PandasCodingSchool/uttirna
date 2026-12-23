@@ -24,6 +24,12 @@ MIN_PICTURE_SIDE_PT = 40
 # Running header/footer: a first/last page line repeated on at least this share of pages
 FURNITURE_MIN_PAGE_SHARE = 0.5
 BARE_PAGE_NUMBER_PATTERN = re.compile(r"(?i)^\s*(?:page\s*)?\d{1,4}(?:\s*(?:/|of)\s*\d{1,4})?\s*$")
+# Explicit exam-paper running footer glued inside text ("UPSC Civil Services Examination (Prelims) 2026 — page 6")
+# or a trailing dash-page marker ("— page 25") at line end.
+RUNNING_EXAM_FOOTER_PATTERN = re.compile(
+    r"(?i)\s*UPSC\s+Civil\s+Services\s+Examination\s*\(\s*Prelims\s*\)\s*\d{4}\s*[—–-]\s*page\s+\d{1,4}\b"
+)
+TRAILING_DASH_PAGE_PATTERN = re.compile(r"(?i)\s+[—–-]\s*page\s+\d{1,4}\s*$", re.MULTILINE)
 
 
 # WinAnsiEncoding maps its unused codes to the bullet (PDF 1.7, Annex D) and ReportLab draws "•" as
@@ -159,6 +165,8 @@ def strip_furniture_from_text(text: str, segments: List[str], page_number_texts:
     for seg in sorted(set(segments), key=len, reverse=True):
         if len(seg) >= 8:
             text = text.replace(seg, "\n")
+    text = RUNNING_EXAM_FOOTER_PATTERN.sub("\n", text)
+    text = TRAILING_DASH_PAGE_PATTERN.sub("", text)
     out_lines = [l for l in text.split("\n") if l.strip() not in page_number_texts]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out_lines))
 

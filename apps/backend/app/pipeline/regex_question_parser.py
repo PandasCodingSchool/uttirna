@@ -368,6 +368,7 @@ def parse_question_block(
     header_block = [header_line]
     clean_stem_lines = []
     arrow_line_idx = set()  # indexes into clean_stem_lines of "➤" statement lines
+    tag_continuation_lines = 0
 
     for l in lines[1:stem_end]:
         l_str = l.strip()
@@ -380,16 +381,38 @@ def parse_question_block(
             if not l_str or ANSWER_OPTIONS_LABEL_PATTERN.match(l_str):
                 continue
             arrow_line_idx.add(len(clean_stem_lines))
-        # Check if line contains metadata tags (a table cell is always stem content)
-        has_tag = not TABLE_ROW_PATTERN.match(l_str) and any(
+        # Check if line is a metadata tag line (never a table cell or a prose sentence containing "type:")
+        is_tag_line_start = bool(
+            re.match(
+                r"(?i)^[\[\(\{<]?\s*(?:Subject|Topic|Micro[-\s]?theme|Sub[-\s]?topic|Nano[-\s]?theme|Difficulty|Question\s*Type|Question\s*Nature|Type)\s*:",
+                l_str,
+            )
+        )
+        has_tag = not TABLE_ROW_PATTERN.match(l_str) and is_tag_line_start and any(
             p.search(l_str)
             for p in (SUBJECT_TAG_PATTERN, TOPIC_TAG_PATTERN, SUBTOPIC_TAG_PATTERN, DIFFICULTY_TAG_PATTERN, TYPE_TAG_PATTERN)
         )
-        # A header wrapped inside a tag ("[Difficulty:" / "Moderate]") continues on this line
+        # A header wrapped inside a tag ("[Difficulty:" / "Moderate]") continues on this line,
+        # capped to avoid swallowing the entire stem when an OCR/PDF pass drops a closing "]".
         header_so_far = " ".join(header_block)
-        continues_open_tag = not clean_stem_lines and header_so_far.count("[") > header_so_far.count("]")
+        looks_like_stem_start = bool(
+            TABLE_ROW_PATTERN.match(l_str)
+            or STEM_LIST_ITEM_PATTERN.match(l_str)
+            or STEM_CLOSING_PROMPT_PATTERN.match(l_str)
+            or l_str.endswith("?")
+            or re.match(r"(?i)^(?:Consider|With\s+reference|In\s+the\s+context|Regarding|Arrange|Match)\b", l_str)
+            or len(l_str) > 140
+        )
+        continues_open_tag = (
+            not clean_stem_lines
+            and tag_continuation_lines < 2
+            and not looks_like_stem_start
+            and header_so_far.count("[") > header_so_far.count("]")
+        )
         if has_tag or continues_open_tag:
             header_block.append(l_str)
+            if continues_open_tag and not has_tag:
+                tag_continuation_lines += 1
         else:
             clean_stem_lines.append(l_str)
 
