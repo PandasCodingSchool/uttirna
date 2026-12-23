@@ -25,6 +25,13 @@ class OpenSourceTranslationService:
         "mr": "Helsinki-NLP/opus-mt-en-mr",
     }
 
+    # PyTorch 2.6+ defaults to weights_only=True, which rejects legacy non-zipfile
+    # pytorch_model.bin checkpoints on `main`. Use the verified safetensors PR revisions.
+    MODEL_SAFETENSORS_REVISION: Dict[str, str] = {
+        "hi": "refs/pr/3",
+        "mr": "refs/pr/2",
+    }
+
     _loaded_models: Dict[str, Any] = {}
     _loaded_tokenizers: Dict[str, Any] = {}
 
@@ -43,7 +50,15 @@ class OpenSourceTranslationService:
             model_name = self.MODEL_MAPPING[target_iso]
             logger.info(f"🧠 Loading open-source local translation model: {model_name} onto {self.device}...")
             tok = AutoTokenizer.from_pretrained(model_name)
-            mod = AutoModelForSeq2SeqLM.from_pretrained(model_name)
+            sf_rev = self.MODEL_SAFETENSORS_REVISION.get(target_iso)
+            if sf_rev:
+                mod = AutoModelForSeq2SeqLM.from_pretrained(
+                    model_name,
+                    revision=sf_rev,
+                    use_safetensors=True,
+                )
+            else:
+                mod = AutoModelForSeq2SeqLM.from_pretrained(model_name)
             mod.to(self.device)
             mod.eval()
             self._loaded_tokenizers[target_iso] = tok

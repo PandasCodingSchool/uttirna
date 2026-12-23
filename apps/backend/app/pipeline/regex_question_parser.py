@@ -211,6 +211,13 @@ def split_into_question_blocks(full_markdown: str) -> List[Dict[str, Any]]:
         table_ids = [int(m.group(1)) for m in TABLE_MARKER_PATTERN.finditer(raw_block)]
         # A page break is not a paragraph break: text wrapped across it must still join up
         clean_block = re.sub(rf"\s*{PAGE_BREAK_PATTERN.pattern}\s*", "\n", raw_block, flags=re.IGNORECASE)
+        # Strip leaked exam running footers even on pages extracted via table/picture/OCR paths
+        clean_block = re.sub(
+            r"(?i)\s*UPSC\s+Civil\s+Services\s+Examination\s*\(\s*Prelims\s*\)\s*\d{4}\s*[—–-]\s*page\s+\d{1,4}\b",
+            "\n",
+            clean_block,
+        )
+        clean_block = re.sub(r"(?i)\s+[—–-]\s*page\s+\d{1,4}\s*$", "", clean_block, flags=re.MULTILINE)
         clean_block = PICTURE_MARKER_PATTERN.sub("", clean_block)
         clean_block = TABLE_MARKER_PATTERN.sub("", clean_block)
         clean_block = SECTION_HEADING_PATTERN.sub("", clean_block).strip()
