@@ -372,7 +372,9 @@ def parse_question_block(
 
     # 1. Extract Tags from Header Line and any subsequent tag lines before stem
     stem_end = first_opt_idx if first_opt_idx is not None else (ans_idx if ans_idx is not None else len(lines))
-    header_block = [header_line]
+    # Use lines[0] (post-extract_knowledge_tags) so a wrapped [Concepts:/Entities:/Relationships:]
+    # tag removed from clean_text cannot leave an unmatched "[" in header_block.
+    header_block = [lines[0] if lines else header_line]
     clean_stem_lines = []
     arrow_line_idx = set()  # indexes into clean_stem_lines of "➤" statement lines
     tag_continuation_lines = 0
