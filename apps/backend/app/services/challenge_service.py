@@ -131,6 +131,9 @@ class ChallengeService:
             for et in active_exam_types:
                 if et.name and et.name.lower() in name_lower:
                     return et
+                et_code = (getattr(et, "type", None) or "").strip().lower()
+                if et_code and et_code in name_lower:
+                    return et
             return None
 
         rows = (

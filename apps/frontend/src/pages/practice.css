@@ -3,6 +3,10 @@
 @media (max-width: 1100px) {
   .pr-split, .pr-builder { grid-template-columns: minmax(0, 1fr); }
   .pr-split > .pr-filters { order: 2; }
+  .pr-table th, .pr-table td { padding: 10px 8px; }
+  .pr-paper { min-width: 150px; gap: 8px; }
+  .pr-actions { gap: 6px; }
+  .pr-actions .u-btn { padding: 0 10px; font-size: 13px; white-space: nowrap; }
 }
 .pr-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .pr-head h2, .pr-yourtest h2 { font-size: 17px; font-weight: 800; color: var(--ink-black); }
