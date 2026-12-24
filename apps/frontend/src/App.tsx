@@ -236,6 +236,8 @@ export default function App() {
             <Route path="/challenges/attempt/:idOrToken" element={<ChallengeAttemptPage />} />
             <Route path="/challenges/:id" element={<ChallengeDetailPage />} />
             <Route path="/study-planner" element={<StudyPlannerPage />} />
+            <Route path="/planner" element={<Navigate to="/study-planner" replace />} />
+            <Route path="/updates" element={<Navigate to="/learn/current-affairs" replace />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/reports/weekly" element={<WeeklyInsightsPage />} />
             <Route path="/reports/monthly" element={<MonthlyReportPage />} />

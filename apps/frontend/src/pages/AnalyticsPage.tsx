@@ -16,6 +16,7 @@ import {
   getUserCumulativeAggregateReport,
   type AttemptHistoryItem,
 } from '../services/examService';
+import { fetchDailyUsage } from '../services/freePlanService';
 import type { PsychometricReport } from '../types/exam';
 import { PerformanceAnalyticsSkeleton } from '../components/student/PerformanceAnalyticsSkeleton';
 import './report.css';
@@ -140,6 +141,13 @@ export function AnalyticsPage() {
       // Handle All Exams Cumulative Profile
       if (targetId === 'CUMULATIVE_ALL') {
         try {
+          const usage = await fetchDailyUsage();
+          if (isCancelled) return;
+          if (usage?.limited) {
+            setCumulativeLocked(true);
+            setReport(null);
+            return;
+          }
           const cumRep = await getUserCumulativeAggregateReport();
           if (isCancelled) return;
           setCumulativeLocked(Boolean(cumRep?.analysis_locked));

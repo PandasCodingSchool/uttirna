@@ -303,7 +303,7 @@ export function DashboardPage() {
           <section className="u-card">
             <div className="home-head">
               <h2 style={{ fontSize: 15 }}>{trend.length > 1 ? `Last ${trend.length} tests` : 'Your accuracy'}</h2>
-              <span className="u-muted">accuracy</span>
+              {trend.length > 1 && <span className="u-muted">accuracy</span>}
             </div>
             {trend.length > 1 ? (
               <AccuracyTrend values={trend.map((a) => a.accuracy)} />

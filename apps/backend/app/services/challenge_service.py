@@ -147,6 +147,30 @@ class ChallengeService:
                 continue
             exams[type_id].subject_years.setdefault(subject, []).append(int(year))
             overall.setdefault(subject, set()).add(int(year))
+
+        # Fallback: include raw subject tags for published questions not yet linked to a Subtopic
+        raw_subject_rows = (
+            await self.session.exec(
+                select(ExamType.id, Question.subject_raw, year_expr)
+                .select_from(Question)
+                .join(Exam, Exam.id == Question.exam_id)
+                .join(ExamType, ExamType.id == Exam.exam_type_id)
+                .where(
+                    Question.status == QuestionStatus.PUBLISHED,
+                    ExamType.is_active == True,  # noqa: E712
+                    Question.subtopic_id.is_(None),
+                    Question.subject_raw.is_not(None),
+                )
+                .group_by(ExamType.id, Question.subject_raw, year_expr)
+            )
+        ).all()
+        for type_id, raw_subject, year in raw_subject_rows:
+            subject = (raw_subject or "").strip()
+            if type_id not in exams or not subject or not year:
+                continue
+            exams[type_id].subject_years.setdefault(subject, []).append(int(year))
+            overall.setdefault(subject, set()).add(int(year))
+
         for opt in exams.values():
             opt.subject_years = {k: sorted(set(v), reverse=True) for k, v in sorted(opt.subject_years.items())}
         return ChallengeOptions(

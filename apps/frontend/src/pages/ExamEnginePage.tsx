@@ -1497,11 +1497,11 @@ export function ExamEnginePage({ isGuest = false }: { isGuest?: boolean }) {
       {/* Main Viewport Body */}
       <div
         style={{
-          marginTop: isTabletOrBelow ? 116 : 76,
+          marginTop: (isTabletOrBelow ? 116 : 76) + (dailyUsage?.limited ? 36 : 0),
           marginBottom: isTabletOrBelow ? (isSmallScreen ? 136 : 84) : 80,
           display: 'flex',
           flexDirection: isTabletOrBelow ? 'column' : 'row',
-          height: isTabletOrBelow ? 'auto' : 'calc(100vh - 156px)',
+          height: isTabletOrBelow ? 'auto' : `calc(100vh - ${156 + (dailyUsage?.limited ? 36 : 0)}px)`,
           minHeight: isTabletOrBelow ? 'calc(100vh - 192px)' : 0,
           boxSizing: 'border-box',
           overflow: isTabletOrBelow ? 'visible' : 'hidden',

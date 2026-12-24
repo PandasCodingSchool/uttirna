@@ -396,11 +396,11 @@ export function AuthModal({
                     onChange={(e) => setPreferredLanguage(e.target.value)}
                     style={{
                       width: '100%',
-                      height: 52,
+                      height: 44,
                       borderRadius: 'var(--radius)',
                       backgroundColor: 'var(--bg-subtle)',
                       border: '1px solid #DCE5EA',
-                      padding: '0 16px',
+                      padding: '0 12px',
                       fontSize: 14.5,
                       fontWeight: 400,
                       color: 'var(--deep-navy)',

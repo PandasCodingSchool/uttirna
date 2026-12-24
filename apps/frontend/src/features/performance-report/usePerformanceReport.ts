@@ -85,9 +85,14 @@ export function adaptPsychometricReport(
       ? num(summary.attempt_rate_pct)
       : Math.round((attempted / total_questions) * 1000) / 10;
 
+  const rawTimeSpent = num(
+    summary.time_spent_seconds ?? macro.time_spent_seconds ?? metaAttempt.time_spent_seconds ?? r.time_spent_seconds,
+    0
+  );
+  const computedAvgTime = attempted > 0 && rawTimeSpent > 0 ? Math.round(rawTimeSpent / attempted) : 0;
   const avg_time_per_question_sec = num(
     summary.avg_time_per_question_sec ?? macro.avg_time_per_question_sec,
-    58
+    computedAvgTime
   );
   const expected_time_seconds = num(summary.expected_time_seconds, 60);
 
@@ -176,9 +181,9 @@ export function adaptPsychometricReport(
     difficulty_mastery,
     subject_mastery,
     pacing_stats: {
-      strategic_skips: num(macro.strategic_skips, Math.round(unattempted_count * 0.6)),
-      hesitated_overtime: num(macro.hesitated_overtime, Math.round(unattempted_count * 0.25)),
-      time_starved: num(macro.time_starved, Math.max(0, unattempted_count - Math.round(unattempted_count * 0.85))),
+      strategic_skips: num(macro.strategic_skips, 0),
+      hesitated_overtime: num(macro.hesitated_overtime, 0),
+      time_starved: num(macro.time_starved, 0),
     },
     trap_stats: {
       fifty_fifty_accuracy_pct:

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Clock, ChevronRight, Focus, Minimize2, SlidersHorizontal, Lightbulb, Globe } from 'lucide-react';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { getLanguageOption } from '../../constants/languages';
+import { getLanguageOption, SUPPORTED_LANGUAGES } from '../../constants/languages';
 import { useExamText } from '../../i18n/examText';
 
 interface ExamHeaderProps {
@@ -290,6 +290,52 @@ export function ExamHeader({
               );
             })}
           </div>
+        ) : onLanguageChange ? (
+          <label
+            data-testid="exam-language"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid #C5D2DA',
+              borderRadius: 'var(--radius)',
+              padding: '0 8px',
+              ...controlBox,
+              color: 'var(--ink-black)',
+              flexShrink: 0,
+              fontSize: 'clamp(11px, 2vw, 12.5px)',
+              fontWeight: 600,
+              fontFamily: "'Manrope', 'Mukta', sans-serif",
+              cursor: 'pointer',
+            }}
+            title="Switch question language"
+          >
+            {!isMobile && <Globe size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />}
+            <select
+              data-testid="exam-language-select"
+              aria-label="Question language"
+              value={language}
+              onChange={(e) => onLanguageChange(e.target.value)}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--ink-black)',
+                fontSize: 'clamp(11px, 2vw, 12.5px)',
+                fontWeight: 600,
+                fontFamily: "'Manrope', 'Mukta', sans-serif",
+                cursor: 'pointer',
+                outline: 'none',
+                paddingRight: 2,
+              }}
+            >
+              {SUPPORTED_LANGUAGES.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {isMobile ? opt.nativeName : `${opt.nativeName} (${opt.name})`}
+                </option>
+              ))}
+            </select>
+          </label>
         ) : (
           <div
             data-testid="exam-language"
@@ -308,7 +354,7 @@ export function ExamHeader({
               fontWeight: 600,
               fontFamily: "'Manrope', 'Mukta', sans-serif",
             }}
-            title={onLanguageChange ? 'Set a secondary language in your Profile to switch languages here.' : 'Language for this session.'}
+            title="Language for this session."
           >
             {!isMobile && <Globe size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />}
             {/* Phones only have room for the short native name */}

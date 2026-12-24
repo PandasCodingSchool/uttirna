@@ -10,9 +10,10 @@
 .pl-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .pl-pro { margin-left: 4px; }
 
-.pl-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--border-color); margin-bottom: 22px; }
-.pl-top .u-tabs { margin: 0; border: 0; min-width: 0; }
-.pl-top .u-btn { margin-bottom: 8px; }
+.pl-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--border-color); margin-bottom: 22px; flex-wrap: nowrap; }
+.pl-top .u-tabs { margin: 0; border: 0; min-width: 0; flex: 1 1 auto; overflow-x: auto; flex-wrap: nowrap; }
+.pl-top .u-tabs button { white-space: nowrap; flex-shrink: 0; }
+.pl-top .u-btn { margin-bottom: 8px; flex-shrink: 0; white-space: nowrap; }
 
 /* Today */
 .pl-weeknav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

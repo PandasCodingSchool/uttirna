@@ -141,9 +141,9 @@ export function LeaderboardPage(): React.ReactElement {
         )}
 
         <section style={{ ...card, padding: 0, overflow: 'hidden', opacity: loading ? 0.6 : 1 }} aria-busy={loading}>
-          {!loading && data && data.rows.length === 0 ? (
+          {!loading && (!data || data.rows.length === 0) ? (
             <p style={{ padding: 24, margin: 0, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
-              {scope === 'state' && !data.state
+              {scope === 'state' && !data?.state
                 ? 'Add your state in your profile to see your state ranking.'
                 : 'No one is ranked here yet. Answer a question correctly to get on the board.'}
             </p>

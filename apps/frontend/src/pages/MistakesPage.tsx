@@ -5,6 +5,7 @@ import { RevisionTabs } from '../components/student/RevisionTabs';
 import { StudentLayout } from '../components/student/StudentLayout';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import { guardedFetch } from '../utils/apiGuard';
+import { fetchDailyUsage } from '../services/freePlanService';
 import { type QuestionSolutionData, QuestionSolutionMarkdownCard } from '../components/exam/QuestionSolutionMarkdownCard';
 import { QuestionAssetImages } from '../components/common/QuestionAssetImages';
 import { getOptionText, getQuestionText } from '../components/exam/ExamQuestionCard';
@@ -264,6 +265,11 @@ export function MistakesPage() {
     setLoading(true);
     setError(null);
     try {
+      const usage = await fetchDailyUsage();
+      if (usage?.limited) {
+        setLocked(true);
+        return;
+      }
       const page = await fetchPage(0);
       if (page) {
         setData(page);
