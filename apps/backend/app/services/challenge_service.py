@@ -74,16 +74,28 @@ class ChallengeService:
         query = select(Question).where(Question.status == QuestionStatus.PUBLISHED)
         if subject_names or legacy_subject:
             query = (
-                query.join(Subtopic, Subtopic.id == Question.subtopic_id)
-                .join(Topic, Topic.id == Subtopic.topic_id)
-                .join(Subject, Subject.id == Topic.subject_id)
+                query.outerjoin(Subtopic, Subtopic.id == Question.subtopic_id)
+                .outerjoin(Topic, Topic.id == Subtopic.topic_id)
+                .outerjoin(Subject, Subject.id == Topic.subject_id)
             )
             if subject_names:
                 # Names come from the subject list, so match them exactly (case-insensitive):
                 # "Polity" must not also pull in "Indian Polity & Governance".
-                query = query.where(func.lower(Subject.name).in_([n.strip().lower() for n in subject_names]))
+                lower_names = [n.strip().lower() for n in subject_names]
+                query = query.where(
+                    or_(
+                        func.lower(Subject.name).in_(lower_names),
+                        func.lower(func.trim(Question.subject_raw)).in_(lower_names),
+                    )
+                )
             else:
-                query = query.where(Subject.name.ilike(f"%{legacy_subject.strip()}%"))
+                pattern = f"%{legacy_subject.strip()}%"
+                query = query.where(
+                    or_(
+                        Subject.name.ilike(pattern),
+                        Question.subject_raw.ilike(pattern),
+                    )
+                )
         if exam_types or years:
             query = query.join(Exam, Exam.id == Question.exam_id)
         if exam_types:
@@ -106,70 +118,65 @@ class ChallengeService:
         """Exams and years that actually have published questions, so the create form
         only offers combinations that can produce a challenge."""
         year_expr = func.coalesce(Question.source_year, Exam.source_year)
+
+        active_exam_types = list(
+            (await self.session.exec(select(ExamType).where(ExamType.is_active == True))).all()  # noqa: E712
+        )
+        exam_type_by_id: Dict[int, ExamType] = {et.id: et for et in active_exam_types}
+
+        def match_exam_type(type_id: Optional[int], exam_name: Optional[str]) -> Optional[ExamType]:
+            if type_id and type_id in exam_type_by_id:
+                return exam_type_by_id[type_id]
+            name_lower = (exam_name or "").lower()
+            for et in active_exam_types:
+                if et.name and et.name.lower() in name_lower:
+                    return et
+            return None
+
         rows = (
             await self.session.exec(
-                select(ExamType.id, ExamType.name, year_expr)
+                select(Exam.exam_type_id, Exam.name, year_expr)
                 .select_from(Question)
                 .join(Exam, Exam.id == Question.exam_id)
-                .join(ExamType, ExamType.id == Exam.exam_type_id)
-                .where(Question.status == QuestionStatus.PUBLISHED, ExamType.is_active == True)  # noqa: E712
-                .group_by(ExamType.id, ExamType.name, year_expr)
+                .where(Question.status == QuestionStatus.PUBLISHED)
+                .group_by(Exam.exam_type_id, Exam.name, year_expr)
             )
         ).all()
         exams: Dict[int, ChallengeExamOption] = {}
         all_years = set()
-        for type_id, name, year in rows:
-            opt = exams.setdefault(type_id, ChallengeExamOption(id=type_id, name=name, years=[]))
+        for type_id, exam_name, year in rows:
             if year:
-                opt.years.append(int(year))
                 all_years.add(int(year))
+            et = match_exam_type(type_id, exam_name)
+            if et:
+                opt = exams.setdefault(et.id, ChallengeExamOption(id=et.id, name=et.name, years=[]))
+                if year and int(year) not in opt.years:
+                    opt.years.append(int(year))
         for opt in exams.values():
             opt.years.sort(reverse=True)
 
-        # Which subjects have published questions, per exam and year. Only questions that are
-        # filed under a subtopic belong to a subject, so exams without a syllabus simply have none.
+        # Which subjects have published questions, per exam and year (via Subtopic or raw tag).
         subject_rows = (
             await self.session.exec(
-                select(ExamType.id, Subject.name, year_expr)
+                select(Exam.exam_type_id, Exam.name, Subject.name, Question.subject_raw, year_expr)
                 .select_from(Question)
                 .join(Exam, Exam.id == Question.exam_id)
-                .join(ExamType, ExamType.id == Exam.exam_type_id)
-                .join(Subtopic, Subtopic.id == Question.subtopic_id)
-                .join(Topic, Topic.id == Subtopic.topic_id)
-                .join(Subject, Subject.id == Topic.subject_id)
-                .where(Question.status == QuestionStatus.PUBLISHED, ExamType.is_active == True)  # noqa: E712
-                .group_by(ExamType.id, Subject.name, year_expr)
+                .outerjoin(Subtopic, Subtopic.id == Question.subtopic_id)
+                .outerjoin(Topic, Topic.id == Subtopic.topic_id)
+                .outerjoin(Subject, Subject.id == Topic.subject_id)
+                .where(Question.status == QuestionStatus.PUBLISHED)
+                .group_by(Exam.exam_type_id, Exam.name, Subject.name, Question.subject_raw, year_expr)
             )
         ).all()
         overall: Dict[str, set] = {}
-        for type_id, subject, year in subject_rows:
-            if type_id not in exams or not subject or not year:
+        for type_id, exam_name, linked_subject, raw_subject, year in subject_rows:
+            subject = (linked_subject or raw_subject or "").strip()
+            if not subject or not year:
                 continue
-            exams[type_id].subject_years.setdefault(subject, []).append(int(year))
             overall.setdefault(subject, set()).add(int(year))
-
-        # Fallback: include raw subject tags for published questions not yet linked to a Subtopic
-        raw_subject_rows = (
-            await self.session.exec(
-                select(ExamType.id, Question.subject_raw, year_expr)
-                .select_from(Question)
-                .join(Exam, Exam.id == Question.exam_id)
-                .join(ExamType, ExamType.id == Exam.exam_type_id)
-                .where(
-                    Question.status == QuestionStatus.PUBLISHED,
-                    ExamType.is_active == True,  # noqa: E712
-                    Question.subtopic_id.is_(None),
-                    Question.subject_raw.is_not(None),
-                )
-                .group_by(ExamType.id, Question.subject_raw, year_expr)
-            )
-        ).all()
-        for type_id, raw_subject, year in raw_subject_rows:
-            subject = (raw_subject or "").strip()
-            if type_id not in exams or not subject or not year:
-                continue
-            exams[type_id].subject_years.setdefault(subject, []).append(int(year))
-            overall.setdefault(subject, set()).add(int(year))
+            et = match_exam_type(type_id, exam_name)
+            if et and et.id in exams:
+                exams[et.id].subject_years.setdefault(subject, []).append(int(year))
 
         for opt in exams.values():
             opt.subject_years = {k: sorted(set(v), reverse=True) for k, v in sorted(opt.subject_years.items())}
