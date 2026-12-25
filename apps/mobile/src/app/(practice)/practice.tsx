@@ -2,6 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { Exam, examStatuses, ExamStatuses, listExams, listSubjects } from '../../api/practice';
+import { useAuth } from '../../auth/AuthProvider';
 import { makeStyles } from '../../theme';
 import { Screen, Press, T, V } from '../../ui/primitives';
 import { Notice } from '../../ui/state';
@@ -14,6 +15,7 @@ const length = (minutes: number) => (minutes % 60 ? `${minutes} min` : `${minute
 
 export default function PracticeScreen() {
   const s = useStyles();
+  const { user } = useAuth();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(params.tab === 'subject' ? 'subject' : 'year');
   const [data, setData] = useState<Data | null>(null);
@@ -48,7 +50,7 @@ export default function PracticeScreen() {
                 <T style={s.name}>Mistake notebook</T>
                 <T style={s.sub}>Go back over what you got wrong</T>
               </V>
-              <T style={s.badge}>Pro</T>
+              {user?.subscription_tier === 'PREMIUM' ? null : <T style={s.badge}>Pro</T>}
             </Press>
             {tab === 'year' ? (
               data.exams.length ? (

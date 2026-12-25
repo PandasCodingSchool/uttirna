@@ -567,8 +567,8 @@ async def catch_up(session: AsyncSession, user_id: int) -> int:
     return len(missed)
 
 
-async def log_focus(session: AsyncSession, user_id: int, minutes: int, task_id: Optional[int]) -> None:
-    subject = None
+async def log_focus(session: AsyncSession, user_id: int, minutes: int, task_id: Optional[int],
+                    subject: Optional[str] = None) -> None:
     if task_id:
         t = await session.get(StudyTask, task_id)
         if t and t.user_id == user_id:
@@ -578,6 +578,9 @@ async def log_focus(session: AsyncSession, user_id: int, minutes: int, task_id: 
                               duration_minutes=max(1, min(240, minutes))))
     await session.commit()
     await drop_cache(user_id)
+    # The streak on Home counts study days too
+    from app.services.xp_service import forget_cached_stats
+    await forget_cached_stats(user_id)
 
 
 # ── My plan ──────────────────────────────────────────────────────────────────

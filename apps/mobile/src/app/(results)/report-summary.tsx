@@ -24,6 +24,8 @@ export default function ReportSummaryScreen() {
   useEffect(load, [load]);
   const loadReport = useCallback(() => examReport(attempt), [attempt]);
   const report = useLoad(loadReport);
+  // Of the questions answered, as on the Progress screens
+  const answered = result ? result.correct_count + result.incorrect_count : 0;
   const insight = report.data?.matrices_summary.llm_insight;
   const open = (pathname: '/report-topics' | '/report-behaviour' | '/report-plan') => () => router.push({ pathname, params: { attempt } });
 
@@ -42,7 +44,7 @@ export default function ReportSummaryScreen() {
                 [result.correct_count, 'right'],
                 [result.incorrect_count, 'wrong'],
                 [result.unattempted_count, 'blank'],
-                [`${Math.round(result.accuracy_percentage)}%`, 'accuracy'],
+                [answered ? `${Math.round((result.correct_count * 100) / answered)}%` : '–', 'accuracy'],
               ].map(([value, label]) => (
                 <V key={label} style={s.stat}>
                   <T style={s.value}>{value}</T>

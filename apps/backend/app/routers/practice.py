@@ -1,11 +1,13 @@
 """Practice-page answers by signed-in students and the free plan's daily question usage."""
+from datetime import timedelta, timezone
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlmodel import col, select
+from sqlmodel import case, col, func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from app.cache import build_cache_key, get_cache
 from app.core.deps import get_current_user
 from app.db.models.analytics import PracticeAnswer
 from app.db.models.enums import QuestionStatus
@@ -28,6 +30,39 @@ async def get_daily_usage(
     current_user: User = Depends(get_current_user),
 ) -> Dict[str, Any]:
     return await free_plan.daily_usage(session, current_user)
+
+
+@router.get("/practice/history", summary="The student's practice answers: totals and one row per day practised")
+async def get_practice_history(
+    days: int = Query(30, ge=1, le=90),
+    session: AsyncSession = Depends(get_async_session),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    mine = (PracticeAnswer.user_id == current_user.id, col(PracticeAnswer.selected_option_id).is_not(None))
+    answered, correct = (await session.exec(
+        select(
+            func.count(PracticeAnswer.id),
+            func.coalesce(func.sum(case((col(PracticeAnswer.is_correct).is_(True), 1), else_=0)), 0),
+        ).where(*mine)
+    )).one()
+
+    # Days are India's calendar days, today included
+    since = free_plan.ist_day_bounds()[0] - timedelta(days=days - 1)
+    rows = (await session.exec(
+        select(PracticeAnswer.answered_at, PracticeAnswer.is_correct).where(*mine, col(PracticeAnswer.answered_at) >= since)
+    )).all()
+    by_day: Dict[str, Dict[str, int]] = {}
+    for at, is_correct in rows:
+        at = at if at.tzinfo else at.replace(tzinfo=timezone.utc)
+        day = by_day.setdefault(at.astimezone(free_plan.IST).date().isoformat(), {"answered": 0, "correct": 0})
+        day["answered"] += 1
+        day["correct"] += int(is_correct)
+
+    return {
+        "answered": int(answered or 0),
+        "correct": int(correct or 0),
+        "days": [{"date": d, **by_day[d]} for d in sorted(by_day, reverse=True)],
+    }
 
 
 @router.post("/practice/answers", summary="Record a practice-page answer (counts toward the free plan's daily limit)")
@@ -86,6 +121,10 @@ async def record_practice_answer(
             await revision_service.record_answer(session, current_user.id, question, is_correct)
             await session.commit()
             await xp_service.forget_cached_stats(current_user.id)
+            # Accuracy and readiness include practice, so the next look at them must not be an old copy
+            for key in ("analytics:subj_perf", "analytics:rank", "analytics:monthly_benchmark",
+                        "analytics:student_dashboard_stats"):
+                await get_cache().delete(build_cache_key(key, str(current_user.id)))
 
             from app.services import milestone_service
             await milestone_service.check(session, current_user.id)

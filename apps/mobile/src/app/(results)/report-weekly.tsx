@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { tracker } from '../../api/planner';
+import { practiceHistory } from '../../api/practice';
 import { finishedTests, shortDate } from '../../api/reports';
 import { Heading, Note, Page, Row } from '../../ui/form';
 import { go } from '../../ui/nav';
@@ -8,9 +9,11 @@ import { Stats } from '../../ui/report';
 import { Notice } from '../../ui/state';
 
 const load = async () => {
-  const [week, tests] = await Promise.all([tracker('week'), finishedTests()]);
+  const [week, tests, practice] = await Promise.all([tracker('week'), finishedTests(), practiceHistory(7)]);
   const since = Date.now() - 7 * 864e5;
-  return { week, tests: tests.filter((t) => Date.parse(t.submitted_at!) >= since) };
+  const answered = practice.days.reduce((n, d) => n + d.answered, 0);
+  const correct = practice.days.reduce((n, d) => n + d.correct, 0);
+  return { week, answered, correct, tests: tests.filter((t) => Date.parse(t.submitted_at!) >= since) };
 };
 
 export default function ReportWeeklyScreen() {
@@ -24,7 +27,8 @@ export default function ReportWeeklyScreen() {
         <>
           <Stats
             items={[
-              [`${data.week.hours} h`, 'studied'],
+              [`${data.week.hours} h`, 'planned study'],
+              [data.week.focus_minutes, 'focus min'],
               [`${data.week.done}/${data.week.total}`, 'tasks done'],
               [data.week.streak, 'day streak'],
             ]}
@@ -42,6 +46,15 @@ export default function ReportWeeklyScreen() {
           {data.week.tips.map((tip) => (
             <Note key={tip}>{tip.replaceAll('**', '')}</Note>
           ))}
+          <Heading>Practice in the last 7 days</Heading>
+          {data.answered ? (
+            <Row
+              title={`${data.answered} answered · ${Math.round((data.correct * 100) / data.answered)}% right`}
+              onPress={go('analytics?tab=practice')}
+            />
+          ) : (
+            <Note>No practice this week.</Note>
+          )}
           <Heading>Tests in the last 7 days</Heading>
           {data.tests.length === 0 ? <Note>No tests this week.</Note> : null}
           {data.tests.map((t) => (

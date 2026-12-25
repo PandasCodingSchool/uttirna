@@ -8,7 +8,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.db.session import get_async_session, async_session_factory
 from app.db.models.user import User, UserRole, StudentProfile
-from app.db.models.analytics import ExamAttempt, ExamQuestionResponse, AttemptStatus
+from app.db.models.analytics import ExamAttempt, ExamQuestionResponse, AttemptStatus, PracticeAnswer
 from app.db.models.telemetry import UserTestAttempt, UserQuestionResponse
 from app.db.models.study_plan import StudyActivity
 from app.schemas.auth import (
@@ -40,7 +40,7 @@ from app.core.deps import (
 )
 from app.cache import get_cache, build_cache_key
 from app.core import rate_limit, totp
-from app.services import audit_service
+from app.services import audit_service, free_plan
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -57,9 +57,11 @@ async def _get_user_question_stats(session: AsyncSession, user_id: int | str) ->
     if cached_val is not None:
         return cached_val
 
-    now_utc = datetime.now(timezone.utc)
-    today_start = now_utc.replace(hour=0, minute=0, second=0, microsecond=0)
-    today_date = today_start.date()
+    # "Today" and the streak follow India's calendar days, like the daily limit and the milestones
+    from app.services.milestone_service import _ist_day
+
+    today_start, _ = free_plan.ist_day_bounds()
+    today_date = _ist_day(today_start)
 
     # 1. Aggregate totals + today count from completed exams
     res = (await session.exec(
@@ -72,8 +74,8 @@ async def _get_user_question_stats(session: AsyncSession, user_id: int | str) ->
     completed_q = int(getattr(res, "q_sum", 0) or 0)
     today_completed_q = int(getattr(res, "today_q_sum", 0) or 0)
 
-    exam_dates = {dt for dt in (await session.exec(
-        select(func.date(ExamAttempt.submitted_at))
+    exam_dates = {_ist_day(dt) for dt in (await session.exec(
+        select(ExamAttempt.submitted_at)
         .where(ExamAttempt.user_id == u_id, ExamAttempt.submitted_at.is_not(None)).distinct()
     )).all() if dt}
 
@@ -91,8 +93,8 @@ async def _get_user_question_stats(session: AsyncSession, user_id: int | str) ->
         .where(UserTestAttempt.user_id == u_id, UserQuestionResponse.selected_option_id.is_not(None))
     )).first() or 0)
 
-    telemetry_dates = {dt for dt in (await session.exec(
-        select(func.coalesce(func.date(UserTestAttempt.submitted_at), func.date(UserTestAttempt.started_at)))
+    telemetry_dates = {_ist_day(dt) for dt in (await session.exec(
+        select(func.coalesce(UserTestAttempt.submitted_at, UserTestAttempt.started_at))
         .where(UserTestAttempt.user_id == u_id).distinct()
     )).all() if dt}
 
@@ -110,9 +112,19 @@ async def _get_user_question_stats(session: AsyncSession, user_id: int | str) ->
         select(StudyActivity.date).where(StudyActivity.user_id == u_id).distinct()
     )).all() if dt}
 
-    all_activity_dates = exam_dates | telemetry_dates | activity_dates
-    total_q = completed_q + in_prog_sum + u_test_sum + act_sum
-    today_q = today_completed_q + today_act_sum
+    # 4. Practice-page answers
+    practice_sum, today_practice_sum = (await session.exec(
+        select(func.count(PracticeAnswer.id),
+               func.coalesce(func.sum(case((PracticeAnswer.answered_at >= today_start, 1), else_=0)), 0))
+        .where(PracticeAnswer.user_id == u_id, PracticeAnswer.selected_option_id.is_not(None))
+    )).one()
+    practice_dates = {_ist_day(dt) for dt in (await session.exec(
+        select(PracticeAnswer.answered_at).where(PracticeAnswer.user_id == u_id)
+    )).all() if dt}
+
+    all_activity_dates = exam_dates | telemetry_dates | activity_dates | practice_dates
+    total_q = completed_q + in_prog_sum + u_test_sum + act_sum + int(practice_sum or 0)
+    today_q = today_completed_q + today_act_sum + int(today_practice_sum or 0)
 
     # Streak calculation (pure Python — no extra DB call)
     current_streak = 0
@@ -498,7 +510,7 @@ async def _build_user_out_response(
         email=current_user.email,
         role=current_user.role,
         status=current_user.status,
-        subscription_tier=prep.get("subscription_tier") or current_user.subscription_tier,
+        subscription_tier=free_plan.shown_tier(current_user, prep.get("subscription_tier") or current_user.subscription_tier),
         profile_image=current_user.profile_image,
         phone=current_user.phone,
         subscription_ends_at=sub_info.get("subscription_ends_at"),

@@ -681,7 +681,10 @@ async def require_challenge_quota(
     session: AsyncSession = Depends(get_async_session),
 ) -> User:
     """Gates challenge creation: PREMIUM users are unlimited, FREE/GUEST users
-    are capped at FREE_CHALLENGE_LIMIT challenges created (lifetime)."""
+    are capped at FREE_CHALLENGE_LIMIT challenges created (lifetime), unless
+    the free plan's limits are switched off."""
+    if not settings.FREE_PLAN_LIMITS_ENABLED:
+        return current_user
     from app.services.user_service import get_subscription_tier
     if await get_subscription_tier(session, current_user.id) == SubscriptionTier.PREMIUM.value:
         return current_user

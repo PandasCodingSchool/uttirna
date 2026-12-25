@@ -112,7 +112,7 @@ export const completeTask = (id: number) => post(`/study-plan/tasks/${id}/comple
 export const reopenTask = (id: number) => post(`/planner/tasks/${id}/reopen`, {});
 export const skipTask = (id: number) => post(`/planner/tasks/${id}/skip`, {});
 export const catchUp = () => post<{ moved: number }>('/planner/catch-up', {});
-export const logFocus = (minutes: number, taskId?: number) => post('/planner/focus', { minutes, task_id: taskId });
+export const logFocus = (minutes: number, taskId?: number, subject?: string) => post('/planner/focus', { minutes, task_id: taskId, subject });
 export const tracker = (range: 'week' | 'month') => api<Tracker>(`/planner/tracker?range=${range}`);
 export const revisionPlan = () => api<RevisionPlan>('/planner/revision-plan');
 export const addRevisionPlan = () => post<{ added: number }>('/planner/revision-plan/add', {});

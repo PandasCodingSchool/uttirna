@@ -833,8 +833,8 @@ class CumulativeAnalyticsAggregator:
         exam_dict = {"attempt_id": "CUMULATIVE_ALL", "exam_id": "ALL_EXAMS", "exam_name": f"All {n_att} Completed Exams", "exam_code": "CUMULATIVE", "mode": "FULL_MOCK"}
 
         # Free plan: no AI analysis, so no LLM call for the all-exams summary either
-        from app.services.free_plan import is_limited
-        if await is_limited(session, user):
+        from app.services.free_plan import on_free_plan
+        if await on_free_plan(session, user):
             cum_insight = ReportAISynthesizer.rule_based_insight(
                 candidate_info=candidate_dict,
                 exam_info=exam_dict,

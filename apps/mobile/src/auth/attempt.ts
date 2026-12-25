@@ -118,8 +118,9 @@ export function useAttempt(examId: string, language: Language | undefined, onSub
       left.current = Math.max(0, left.current - 1);
       setRemaining(left.current);
       const id = current.current;
-      const a = all.current[id];
-      if (a) all.current[id] = { ...a, seconds: a.seconds + 1 };
+      // Reading counts too: time runs from when the question is shown, not from the first tap on an option
+      const a = all.current[id] ?? BLANK;
+      if (id) all.current = { ...all.current, [id]: { ...a, seconds: a.seconds + 1 } };
       if (++ticks % 15 === 0) {
         heartbeat(attempt.id, left.current).catch(() => {});
         save(attempt.id);

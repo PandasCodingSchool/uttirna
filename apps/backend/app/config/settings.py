@@ -189,6 +189,10 @@ class Settings(BaseSettings):
         default=0.0,
         description="Daily LLM spend (IST day) after which report insights use the rule-based text; 0 = no limit",
     )
+    FREE_PLAN_LIMITS_ENABLED: bool = Field(
+        default=False,
+        description="False = every student gets all Pro features; True = the free plan's limits apply again",
+    )
     GOOGLE_APPLICATION_CREDENTIALS: Optional[str] = Field(
         default="gcp-service-account.json"
     )

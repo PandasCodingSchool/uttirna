@@ -37,6 +37,11 @@ export const subjectQuestions = (subject: string, page: number, topic?: string) 
 export const recordAnswer = (questionId: string, optionId: string) =>
   post('/practice/answers', { question_id: Number(questionId), selected_option_id: Number(optionId) });
 
+export type PracticeHistory = { answered: number; correct: number; days: { date: string; answered: number; correct: number }[] };
+
+/** Totals for all practice so far, and one row per day practised in the last `days` days, newest first. */
+export const practiceHistory = (days: number) => api<PracticeHistory>(`/practice/history?days=${days}`);
+
 export const solutionFor = (questionId: string, lang: Language) => api<Solution>(`/questions/${questionId}/solution?language=${lang}`);
 
 export type Mistake = {
@@ -48,7 +53,7 @@ export type Mistake = {
   wrong_count: number;
 };
 
-/** Pro only: free accounts get a 403. */
+/** Free accounts get a 403 while the free plan's limits are on. */
 export const listMistakes = (view: 'all' | 'frequent') =>
   api<{ items: Mistake[]; total: number; counts: { open: number; frequent: number } }>(`/users/me/mistakes?limit=100&view=${view}`);
 

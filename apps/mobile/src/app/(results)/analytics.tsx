@@ -1,8 +1,9 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { tracker } from '../../api/planner';
-import { finishedTests, isLocked, shortDate, subjectAccuracy, trends } from '../../api/reports';
+import { practiceHistory } from '../../api/practice';
+import { finishedTests, isLocked, shortDate, SubjectAccuracy, subjectAccuracy, trends } from '../../api/reports';
 import { makeStyles, useTheme } from '../../theme';
 import { Art_f524ca, Art_ff5d78 } from '../../ui/art';
 import { Chips, Heading, Note, Row } from '../../ui/form';
@@ -15,6 +16,7 @@ import { TabBar } from '../../ui/TabBar';
 
 const TABS = [
   ['tests', 'Tests'],
+  ['practice', 'Practice'],
   ['study', 'Study'],
   ['reports', 'Reports'],
 ] as const;
@@ -31,10 +33,73 @@ const loadTests = async () => {
   return { tests, trend };
 };
 
+const loadPractice = async () => {
+  const [history, subjects] = await Promise.all([practiceHistory(30), subjectAccuracy()]);
+  return { history, subjects: subjects.filter((s) => s.total_attempted > 0) };
+};
+
 const loadStudy = async () => {
   const [month, subjects] = await Promise.all([tracker('month'), subjectAccuracy()]);
   return { month, subjects: subjects.filter((s) => s.total_attempted > 0) };
 };
+
+const percent = (correct: number, answered: number) => Math.round((correct * 100) / answered);
+
+function SubjectBars({ subjects }: { subjects: SubjectAccuracy[] }) {
+  return (
+    <>
+      <Heading>Accuracy by subject, all time</Heading>
+      <Card>
+        {subjects.length === 0 ? <Note>Answer some questions to see this.</Note> : null}
+        {subjects.map((s) => (
+          <Bar key={s.subject} label={s.subject} done={s.total_correct} total={s.total_attempted} value={`${s.accuracy}% of ${s.total_attempted}`} />
+        ))}
+      </Card>
+    </>
+  );
+}
+
+function Practice() {
+  const { data, error, reload } = useLoad(loadPractice);
+  if (!data) return <Notice message={error?.message ?? null} action="Try again" onPress={reload} />;
+  const { answered, correct, days } = data.history;
+  if (!answered) {
+    return (
+      <>
+        <Heading>Practice</Heading>
+        <Note>Your practice results appear here after your first question.</Note>
+        <Row title="Practise by subject" onPress={go('practice?tab=subject')} />
+      </>
+    );
+  }
+  const recent = days.slice(0, 7).reverse();
+  return (
+    <>
+      <Heading>Practice so far</Heading>
+      <Stats
+        items={[
+          [answered, 'answered'],
+          [correct, 'right'],
+          [answered - correct, 'wrong'],
+          [`${percent(correct, answered)}%`, 'accuracy'],
+        ]}
+      />
+      {recent.length > 1 ? (
+        <Card>
+          <Heading>Accuracy by day</Heading>
+          <Note>percent right, on days you practised</Note>
+          <Columns points={recent.map((d) => ({ label: shortDate(d.date), value: percent(d.correct, d.answered) }))} />
+        </Card>
+      ) : null}
+      <SubjectBars subjects={data.subjects} />
+      {days.length ? <Heading>Last 30 days</Heading> : null}
+      {days.map((d) => (
+        <Row key={d.date} title={shortDate(d.date)} detail={`${d.answered} answered · ${d.correct} right · ${percent(d.correct, d.answered)}%`} />
+      ))}
+      <Row title="Practise more" onPress={go('practice?tab=subject')} />
+    </>
+  );
+}
 
 function Tests() {
   const { data, error, reload } = useLoad(loadTests);
@@ -44,6 +109,7 @@ function Tests() {
       <>
         <Note>Your scores and trends appear here after your first test.</Note>
         <Row title="Take a test" onPress={go('practice')} />
+        <Practice />
       </>
     );
   }
@@ -88,18 +154,13 @@ function Study() {
       <Heading>This month</Heading>
       <Stats
         items={[
-          [`${month.hours} h`, 'studied'],
+          [`${month.hours} h`, 'planned study'],
+          [month.focus_minutes, 'focus min'],
           [`${month.done}/${month.total}`, 'tasks done'],
           [month.streak, 'day streak'],
         ]}
       />
-      <Heading>Accuracy by subject, all time</Heading>
-      <Card>
-        {subjects.length === 0 ? <Note>Answer some questions to see this.</Note> : null}
-        {subjects.map((s) => (
-          <Bar key={s.subject} label={s.subject} done={s.total_correct} total={s.total_attempted} value={`${s.accuracy}% of ${s.total_attempted}`} />
-        ))}
-      </Card>
+      <SubjectBars subjects={subjects} />
     </>
   );
 }
@@ -107,7 +168,8 @@ function Study() {
 export default function AnalyticsScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('tests');
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>(TABS.find(([key]) => key === params.tab)?.[0] ?? 'tests');
   return (
     <Screen top="bg" bottom="nav">
       <V style={s.screen}>
@@ -125,6 +187,7 @@ export default function AnalyticsScreen() {
         </V>
         <ScrollView style={s.screen} contentContainerStyle={s.body}>
           {tab === 'tests' ? <Tests /> : null}
+          {tab === 'practice' ? <Practice /> : null}
           {tab === 'study' ? <Study /> : null}
           {tab === 'reports' ? (
             <>

@@ -54,6 +54,7 @@ class CoverageIn(BaseModel):
 class FocusIn(BaseModel):
     minutes: int = PField(ge=1, le=240)
     task_id: Optional[int] = None
+    subject: Optional[str] = PField(default=None, max_length=120)
 
 
 def _fail(e: PlannerError) -> HTTPException:
@@ -188,7 +189,7 @@ async def catch_up(session: AsyncSession = Depends(get_async_session), user: Use
 
 @router.post("/focus")
 async def focus(body: FocusIn, session: AsyncSession = Depends(get_async_session), user: User = Depends(get_current_user)):
-    await svc.log_focus(session, user.id, body.minutes, body.task_id)
+    await svc.log_focus(session, user.id, body.minutes, body.task_id, body.subject)
     return {"ok": True}
 
 

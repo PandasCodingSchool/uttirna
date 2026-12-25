@@ -158,7 +158,7 @@ class ExamQuestionResponse(SQLModel, table=True):
     answer_revealed: bool = Field(default=False)
 
     is_correct: bool = Field(default=False, index=True)
-    time_taken_seconds: float = Field(default=60.0)
+    time_taken_seconds: float = Field(default=0.0)  # only ever raised, so it must start at nothing
     expected_time_seconds: float = Field(default=60.0)
     closeness_score_awarded: float = Field(default=0.0)
     final_score: float = Field(default=0.0)

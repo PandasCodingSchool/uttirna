@@ -255,8 +255,9 @@ async def run_post_submission_pipeline(
 
 
 async def _run_pipeline_core(session: AsyncSession, attempt_id: int, report_only: bool = False) -> None:
-    # 1. Fetch Attempt
-    attempt = await session.get(ExamAttempt, attempt_id)
+    # 1. Fetch Attempt. The row stays locked until Phase 1 commits, so a report opened meanwhile (by any
+    # server process) waits for this run instead of computing the same rows and failing on duplicates.
+    attempt = await session.get(ExamAttempt, attempt_id, with_for_update=True, populate_existing=True)
     if not attempt:
         logger.error(f"Attempt '{attempt_id}' not found for post-submission pipeline.")
         return
@@ -1280,10 +1281,10 @@ async def _run_pipeline_core(session: AsyncSession, attempt_id: int, report_only
     logger.info(f"⚡ [PHASE_1_DONE] Math results persisted for attempt '{attempt.id}'. Starting LLM synthesis...")
 
     # ─── Phase 2: AI synthesis (with rule-based fallback) ────────────────────
-    # The free plan has no AI analysis: skip the LLM call and keep the rule-based insight, so the
-    # report is complete if the student upgrades later.
-    from app.services.free_plan import is_limited
-    if user is not None and await is_limited(session, user):
+    # The free plan has no AI analysis, even while its limits are off: skip the LLM call and keep the
+    # rule-based insight, so the report is complete either way.
+    from app.services.free_plan import on_free_plan
+    if user is not None and await on_free_plan(session, user):
         logger.info(f"[PHASE_2] Free plan: rule-based insight only for attempt '{attempt.id}' (no LLM call).")
         mentorship_insight = _generate_rule_based_insight(
             part_3=report.get("part_3_aggregated_user_report", {}),

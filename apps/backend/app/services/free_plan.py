@@ -3,7 +3,7 @@
 A "day" is the calendar day in India (IST), resetting at midnight. Answers count from tests
 (ExamQuestionResponse.answered_at, set the first time a question is answered) and from the practice
 page (PracticeAnswer rows). Re-answering or changing an answer to a question already counted is free.
-Premium students and staff are never limited.
+Premium students and staff are never limited, and nobody is while FREE_PLAN_LIMITS_ENABLED is off.
 """
 from datetime import datetime, time, timedelta, timezone
 from typing import Any, Dict
@@ -12,6 +12,7 @@ from fastapi import HTTPException, status
 from sqlmodel import col, func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from app.config.settings import settings
 from app.db.models.user import SubscriptionTier, User, UserRole
 
 FREE_DAILY_QUESTION_LIMIT = 20
@@ -30,11 +31,24 @@ def ist_day_bounds(now: datetime | None = None) -> tuple[datetime, datetime]:
 
 async def is_limited(session: AsyncSession, user: User) -> bool:
     """True for students on the free plan; Premium students and staff have no limits."""
+    return settings.FREE_PLAN_LIMITS_ENABLED and await on_free_plan(session, user)
+
+
+async def on_free_plan(session: AsyncSession, user: User) -> bool:
+    """The student's stored plan, whether or not its limits are enforced. Each AI-written advice text is a
+    paid call, so these students get the rule-based text even while every feature is open to them."""
     if user.role != UserRole.STUDENT:
         return False
     from app.services.user_service import get_subscription_tier
 
     return await get_subscription_tier(session, user.id) != SubscriptionTier.PREMIUM.value
+
+
+def shown_tier(user: User, stored: Any) -> Any:
+    """The tier the apps are told: with the limits off, students are treated as Premium so no feature looks locked."""
+    if user.role == UserRole.STUDENT and not settings.FREE_PLAN_LIMITS_ENABLED:
+        return SubscriptionTier.PREMIUM
+    return stored
 
 
 async def answered_today(session: AsyncSession, user_id: int) -> int:

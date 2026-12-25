@@ -26,7 +26,7 @@ from app.core.exceptions import (
 )
 from app.config.settings import settings
 from app.services.email_service import email_service
-from app.services import audit_service
+from app.services import audit_service, free_plan
 from app.core import rate_limit, totp
 from app.core.session_policy import superadmin_app_allowed
 
@@ -116,7 +116,7 @@ class AuthService:
             email=user.email,
             role=user.role,
             status=user.status,
-            subscription_tier=user.subscription_tier,
+            subscription_tier=free_plan.shown_tier(user, user.subscription_tier),
             preferred_language=getattr(user, "preferred_language", "en") or "en",
             free_questions_attempted=user.free_questions_attempted,
             current_streak=user.current_streak,

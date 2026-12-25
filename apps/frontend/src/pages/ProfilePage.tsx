@@ -1139,7 +1139,7 @@ export function ProfilePage() {
                 <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
                   {isPro && user.subscription_ends_at 
                     ? `Renews automatically on ${new Date(user.subscription_ends_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}` 
-                    : 'Free plan: 20 questions a day'}
+                    : isPro ? 'No daily question limit' : 'Free plan: 20 questions a day'}
                 </div>
               </div>
 

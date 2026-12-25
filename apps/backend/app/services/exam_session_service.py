@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional, Dict, Any, List, Set, Tuple
 from fastapi import HTTPException, status, BackgroundTasks
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import defer
 from sqlmodel import select, col, desc, func
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -19,6 +20,7 @@ from app.db.models import (
     QuestionOptionReasoning,
     ExamAttempt,
     ExamQuestionResponse,
+    PracticeAnswer,
     Test,
     UserTestAttempt,
     UserQuestionResponse,
@@ -390,12 +392,16 @@ class ExamSessionService:
                 total_questions=total_q_count,
                 duration_minutes=exam.total_duration_minutes or 120,
             )
-            self.session.add(test_obj)
+            try:
+                async with self.session.begin_nested():
+                    self.session.add(test_obj)
+            except IntegrityError:
+                pass  # another student opened this paper for the first time at the same moment
 
         # Create UserTestAttempt
         user_test_attempt = UserTestAttempt(
             user_id=user_id,
-            test_id=test_obj.id,
+            test_id=exam.id,
             exam_attempt_id=attempt.id,
             status=attempt.status,
             mode=attempt.mode,
@@ -2474,6 +2480,16 @@ class ExamSessionService:
         total_correct = int(getattr(agg_res, "total_correct", 0) or 0)
         total_questions = int(getattr(agg_res, "total_questions", 0) or 0)
         total_time_seconds = int(getattr(agg_res, "total_time_seconds", 0) or 0)
+
+        # Practice-page answers count as solved questions too
+        practice_answered, practice_correct = (await self.session.exec(
+            select(
+                func.count(PracticeAnswer.id),
+                func.coalesce(func.sum(case((col(PracticeAnswer.is_correct).is_(True), 1), else_=0)), 0),
+            ).where(PracticeAnswer.user_id == user_id, col(PracticeAnswer.selected_option_id).is_not(None))
+        )).one()
+        total_questions_attempted += int(practice_answered or 0)
+        total_correct += int(practice_correct or 0)
 
         overall_accuracy = round((total_correct / total_questions_attempted) * 100, 1) if total_questions_attempted > 0 else 0.0
 

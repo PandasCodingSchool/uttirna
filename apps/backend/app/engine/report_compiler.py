@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from typing import Dict, Any, Optional
 from datetime import datetime, timezone
@@ -12,6 +13,10 @@ from app.db.models import (
 from app.config.logger import setup_logger
 
 logger = setup_logger("ReportCompiler")
+
+# How long opening a report waits for the background run that is already building it (20 s in all)
+REPORT_WAIT_STEPS = 80
+REPORT_WAIT_SECONDS = 0.25
 
 
 async def compile_comprehensive_psychometric_report(
@@ -50,20 +55,40 @@ async def compile_comprehensive_psychometric_report(
             return attempt.report_metadata_json
 
     # 2. Check ExamAttemptReport in DB
-    rep_stmt = select(ExamAttemptReport).where(ExamAttemptReport.attempt_id == attempt.id)
+    from app.engine.post_submission_pipeline import _IN_FLIGHT_PIPELINES, _run_pipeline_core
+
+    aid = attempt.id
+    rep_stmt = select(ExamAttemptReport).where(ExamAttemptReport.attempt_id == aid)
     rep_db = (await session.exec(rep_stmt)).first()
     if rep_db and rep_db.full_report_json is not None:
         return rep_db.full_report_json
 
+    # The report is usually opened right after submitting, while the background run is still building it.
+    # Wait for that run rather than doing the same work alongside it: both would insert the same rows.
+    for _ in range(REPORT_WAIT_STEPS):
+        attempt = await session.get(ExamAttempt, aid, with_for_update=True, populate_existing=True)
+        rep_db = (await session.exec(rep_stmt)).first()
+        if rep_db and rep_db.full_report_json is not None:
+            await session.commit()  # lets go of the row
+            return rep_db.full_report_json
+        if aid not in _IN_FLIGHT_PIPELINES:
+            break
+        await session.commit()
+        await asyncio.sleep(REPORT_WAIT_SECONDS)
+
     # 3. Synchronously execute post-submission pipeline core
-    from app.engine.post_submission_pipeline import _run_pipeline_core
     from app.db.models.enums import AttemptStatus
     logger.info(f"Report for Attempt '{attempt.id}' requested. Evaluating 12 psychometric matrices synchronously...")
+    started_here = aid not in _IN_FLIGHT_PIPELINES
+    _IN_FLIGHT_PIPELINES.add(aid)
     try:
-        await _run_pipeline_core(session, attempt.id)
+        await _run_pipeline_core(session, aid)
         await session.refresh(attempt)
     except Exception as pipe_err:
-        logger.error(f"Error during synchronous evaluation of attempt '{attempt.id}': {pipe_err}", exc_info=True)
+        logger.error(f"Error during synchronous evaluation of attempt '{aid}': {pipe_err}", exc_info=True)
+        # The failed transaction has to be dropped before the failure can be recorded
+        await session.rollback()
+        attempt = await session.get(ExamAttempt, aid, populate_existing=True)
         attempt.report_metadata_json = {
             "status": "FAILED",
             "is_ready": False,
@@ -73,7 +98,10 @@ async def compile_comprehensive_psychometric_report(
         }
         session.add(attempt)
         await session.commit()
-        raise ValueError(f"Evaluation failed for Attempt '{attempt.id}': {pipe_err}")
+        raise ValueError(f"Evaluation failed for Attempt '{aid}': {pipe_err}")
+    finally:
+        if started_here:
+            _IN_FLIGHT_PIPELINES.discard(aid)
 
     # 4. Check ExamAttemptReport in DB after pipeline execution
     rep_stmt = select(ExamAttemptReport).where(ExamAttemptReport.attempt_id == attempt.id)

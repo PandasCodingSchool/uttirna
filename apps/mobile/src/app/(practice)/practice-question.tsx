@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { ApiError } from '../../api/client';
@@ -11,6 +11,7 @@ import { back, go } from '../../ui/nav';
 import { Screen, Press, T, V } from '../../ui/primitives';
 import { BookmarkButton } from '../../ui/bookmark';
 import { LanguageToggle, Options, QuestionBody } from '../../ui/question';
+import { Answered, PracticeSummary, useHardwareBack } from '../../ui/practice-summary';
 import { Notice } from '../../ui/state';
 
 export default function PracticeQuestionScreen() {
@@ -30,6 +31,9 @@ export default function PracticeQuestionScreen() {
   const [loaded, setLoaded] = useState<{ key: string; solution: Solution } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [limit, setLimit] = useState<string | null>(null);
+  // This sitting's answers, for the report shown on finishing or leaving
+  const [answers, setAnswers] = useState<Answered[]>([]);
+  const [report, setReport] = useState<'left' | 'finished' | null>(null);
 
   const load = useCallback(
     (page: number) => {
@@ -68,6 +72,7 @@ export default function PracticeQuestionScreen() {
     try {
       await recordAnswer(q.question_id, picked);
       setChecked(true);
+      setAnswers((all) => [...all, { id: q.question_id, text: q.question_text, right: !!q.options.find((o) => o.option_id === picked)?.is_correct }]);
     } catch (e) {
       // Over the free limit the answer is not revealed.
       if (e instanceof ApiError && e.status === 403) setLimit(e.message);
@@ -85,8 +90,13 @@ export default function PracticeQuestionScreen() {
       setPicked(null);
       setChecked(false);
     } else if (set.page < set.pages) load(set.page + 1);
-    else router.back();
+    else setReport('finished');
   };
+
+  const leave = back('practice');
+  const showReport = useCallback(() => setReport('left'), []);
+  const unreported = answers.length > 0 && !report;
+  useHardwareBack(unreported, showReport);
 
   const explanation = loaded && loaded.key === key ? loaded.solution.explanation : undefined;
 
@@ -94,22 +104,28 @@ export default function PracticeQuestionScreen() {
     <Screen top="sf" bottom="bg">
       <V style={s.screen}>
         <V style={s.header}>
-          <Press style={s.close} onPress={back('practice')} accessibilityLabel="Close">
+          <Press style={s.close} onPress={unreported ? showReport : leave} accessibilityLabel="Close">
             <Art_e02685 color={c.ink} />
           </Press>
           <V style={s.grow}>
             <T style={s.title} numberOfLines={1}>{title}</T>
-            {q && set ? (
+            {q && set && !report ? (
               <T style={s.sub} numberOfLines={1}>
                 {[q.source_year, `${(set.page - 1) * 20 + index + 1} of ${set.total}`].filter(Boolean).join(' · ')}
               </T>
             ) : null}
           </V>
-          {q ? <BookmarkButton questionId={q.question_id} /> : null}
-          <LanguageToggle second={second} value={lang} onChange={setLang} />
+          {report ? null : (
+            <>
+              {q ? <BookmarkButton questionId={q.question_id} /> : null}
+              <LanguageToggle second={second} value={lang} onChange={setLang} />
+            </>
+          )}
         </V>
 
-        {limit ? (
+        {report ? (
+          <PracticeSummary answers={answers} onMore={report === 'left' && !limit ? () => setReport(null) : undefined} onDone={leave} />
+        ) : limit ? (
           <Notice message={limit} action="See Pro plans" onPress={go('plans')} />
         ) : !set ? (
           <Notice message={error} action="Try again" onPress={() => load(1)} />

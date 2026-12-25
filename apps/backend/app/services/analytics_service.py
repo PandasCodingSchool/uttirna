@@ -31,6 +31,8 @@ _RETRIGGERED_ATTEMPTS = set()
 STANDARD_SUBJECTS = ['History', 'Polity', 'Geography', 'Economy', 'Science & Tech', 'Environment', 'CSAT']
 # Fewest answers a subject needs before its platform-wide accuracy is shown as a benchmark
 PLATFORM_MIN_ANSWERS = 20
+# Without a finished test, answers needed before a rank or readiness is projected
+MIN_ANSWERS_FOR_PREDICTION = 20
 
 
 # UPSC GS Paper 1: score out of 200 -> percentile, interpolated between historical cut-off brackets
@@ -765,7 +767,7 @@ class AnalyticsService:
         return result
 
     async def get_user_subject_performance(self, user_id: int) -> list[dict]:
-        """Calculates subject accuracy percentages for a user from study activities and exam responses."""
+        """Subject accuracy for a user from study activities, test answers and practice answers."""
         from app.cache import get_cache, build_cache_key
         cache = get_cache()
         cache_key = build_cache_key("analytics:subj_perf", str(user_id))
@@ -775,7 +777,7 @@ class AnalyticsService:
             return cached_val
 
         from app.db.models.study_plan import StudyActivity
-        from app.db.models.analytics import ExamAttempt, ExamQuestionResponse
+        from app.db.models.analytics import ExamAttempt, ExamQuestionResponse, PracticeAnswer
         from app.db.models.hierarchy import Exam
         from app.db.models.question import Question
 
@@ -824,7 +826,25 @@ class AnalyticsService:
             .where(col(ExamQuestionResponse.selected_option_id).is_not(None))
             .group_by(Question.id, Question.subtopic_id, Question.section_code, Exam.subject_code)
         )
-        eq_results = (await self.session.exec(eq_stmt)).all()
+        eq_results = list((await self.session.exec(eq_stmt)).all())
+
+        # 3. The same for answers given on the practice page
+        practice_stmt = (
+            select(
+                Question.id,
+                Question.subtopic_id,
+                Question.section_code,
+                Exam.subject_code,
+                func.count(PracticeAnswer.id),
+                func.sum(case((col(PracticeAnswer.is_correct).is_(True), 1), else_=0)),
+            )
+            .join(Question, col(PracticeAnswer.question_id) == col(Question.id))
+            .outerjoin(Exam, col(Question.exam_id) == col(Exam.id))
+            .where(col(PracticeAnswer.user_id) == user_id)
+            .where(col(PracticeAnswer.selected_option_id).is_not(None))
+            .group_by(Question.id, Question.subtopic_id, Question.section_code, Exam.subject_code)
+        )
+        eq_results += (await self.session.exec(practice_stmt)).all()
 
         resolved = await self._resolve_question_subjects([(r[0], r[1], r[2], r[3]) for r in eq_results])
         for q_id, _, _, exam_subject, answered, correct in eq_results:
@@ -894,12 +914,12 @@ class AnalyticsService:
             subj_perf = await self.get_user_subject_performance(user_id)
             tot_att = sum(s["total_attempted"] for s in subj_perf)
             tot_corr = sum(s["total_correct"] for s in subj_perf)
-            if tot_att > 0:
+            if tot_att >= MIN_ANSWERS_FOR_PREDICTION:
                 acc_pct = tot_corr / tot_att
                 wma_score = round(acc_pct * 160.0, 2)
                 confidence = "MEDIUM"
             else:
-                # Nothing answered yet: no projection rather than an invented score
+                # Too little answered: no projection rather than an invented score
                 result = {
                     "exam_code": "UPSC_CSE",
                     "exam_name": "UPSC CSE Prelims",
@@ -979,7 +999,10 @@ class AnalyticsService:
         profile = prof_res.first()
         icrs_score = profile.cumulative_icrs if (profile and profile.cumulative_icrs is not None) else None
 
-        readiness_index = _readiness_index(overall_accuracy, tot_att, rank_data["attempts_analyzed"], icrs_score)
+        # A few practice answers say nothing about the exam: no readiness until a rank can be projected too
+        readiness_index = None
+        if predicted_rank is not None:
+            readiness_index = _readiness_index(overall_accuracy, tot_att, rank_data["attempts_analyzed"], icrs_score)
         if readiness_index is None:
             readiness_status = "Take a test to see your exam readiness"
         elif readiness_index >= 80:
