@@ -757,7 +757,7 @@ export function AdminOverviewView({ onNavigate, permissions }: AdminOverviewView
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: isTabletOrBelow ? '1fr' : 'calc(100% - 364px) 340px',
+          gridTemplateColumns: isTabletOrBelow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 480px), 1fr))',
           gap: 24,
         }}
       >

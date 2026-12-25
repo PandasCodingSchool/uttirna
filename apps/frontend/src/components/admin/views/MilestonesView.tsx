@@ -146,15 +146,15 @@ export function MilestonesView() {
       )}
 
       <div style={{ ...card, overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
-            <tr style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-muted)', fontSize: 12, textTransform: 'uppercase', textAlign: 'left' }}>
-              <th style={{ padding: '10px 12px' }}>Milestone</th>
-              <th style={{ padding: '10px 12px' }}>Unlocks at</th>
-              <th style={{ padding: '10px 12px', textAlign: 'right' }}>XP</th>
-              <th style={{ padding: '10px 12px', textAlign: 'right' }}>Earned by</th>
-              <th style={{ padding: '10px 12px' }}>Status</th>
-              <th style={{ padding: '10px 12px' }} aria-label="Actions" />
+            <tr style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-muted)', fontSize: 11.5, textTransform: 'uppercase', textAlign: 'left' }}>
+              <th style={{ padding: '10px 8px' }}>Milestone</th>
+              <th style={{ padding: '10px 8px' }}>Unlocks at</th>
+              <th style={{ padding: '10px 8px', textAlign: 'right' }}>XP</th>
+              <th style={{ padding: '10px 8px', textAlign: 'right' }}>Earned by</th>
+              <th style={{ padding: '10px 8px' }}>Status</th>
+              <th style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>Actions</th>
             </tr>
           </thead>
           <tbody>

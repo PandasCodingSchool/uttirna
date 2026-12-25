@@ -657,25 +657,30 @@ class AdminService:
                 att_cnt = row[2] or 0
                 corr_cnt = row[3] or 0
 
-                acc_num = round((corr_cnt / att_cnt) * 100, 1) if att_cnt > 0 else 68.4
                 target_str = target_map.get(s_name, "70.0%")
                 target_num = float(target_str.replace("%", ""))
 
-                if acc_num >= target_num:
-                    status = "Strong"
-                elif acc_num >= target_num - 3.0:
-                    status = "Optimal"
-                elif acc_num >= target_num - 7.0:
-                    status = "Needs Review"
+                if att_cnt == 0:
+                    acc_display = "—"
+                    status = "No Data"
                 else:
-                    status = "Attention Required"
+                    acc_num = round((corr_cnt / att_cnt) * 100, 1)
+                    acc_display = f"{acc_num}%"
+                    if acc_num >= target_num:
+                        status = "Strong"
+                    elif acc_num >= target_num - 3.0:
+                        status = "Optimal"
+                    elif acc_num >= target_num - 7.0:
+                        status = "Needs Review"
+                    else:
+                        status = "Attention Required"
 
                 subject_accuracy_list.append(
                     SubjectDiagnosticItemOut(
                         subject=s_name,
                         total_questions=q_cnt,
                         attempted=att_cnt,
-                        accuracy=f"{acc_num}%",
+                        accuracy=acc_display,
                         target=target_str,
                         status=status,
                     )
@@ -710,24 +715,29 @@ class AdminService:
                     q_cnt = r[1] or 0
                     att_cnt = r[2] or 0
                     corr_cnt = r[3] or 0
-                    acc_num = round((corr_cnt / att_cnt) * 100, 1) if att_cnt > 0 else 68.0
                     target_str = "70.0%"
 
-                    if acc_num >= 70.0:
-                        status = "Strong"
-                    elif acc_num >= 65.0:
-                        status = "Optimal"
-                    elif acc_num >= 60.0:
-                        status = "Needs Review"
+                    if att_cnt == 0:
+                        acc_display = "—"
+                        status = "No Data"
                     else:
-                        status = "Attention Required"
+                        acc_num = round((corr_cnt / att_cnt) * 100, 1)
+                        acc_display = f"{acc_num}%"
+                        if acc_num >= 70.0:
+                            status = "Strong"
+                        elif acc_num >= 65.0:
+                            status = "Optimal"
+                        elif acc_num >= 60.0:
+                            status = "Needs Review"
+                        else:
+                            status = "Attention Required"
 
                     subject_accuracy_list.append(
                         SubjectDiagnosticItemOut(
                             subject=s_label,
                             total_questions=q_cnt,
                             attempted=att_cnt,
-                            accuracy=f"{acc_num}%",
+                            accuracy=acc_display,
                             target=target_str,
                             status=status,
                         )
@@ -838,15 +848,50 @@ class AdminService:
             JOIN subtopics sub ON sub.topic_id = t.id
             GROUP BY sm.category_name
         ),
-        cat_questions AS (
-            SELECT 
+        cat_questions_union AS (
+            SELECT
                 sm.category_name,
-                COUNT(DISTINCT qhl.question_id) AS questions_count,
-                COUNT(DISTINCT CASE WHEN q.status = 'PENDING_HUMAN_REVIEW' THEN q.id END) AS pending_count
+                q.id AS question_id,
+                q.status
             FROM subject_mappings sm
             JOIN question_hierarchy_links qhl ON qhl.subject_id = sm.subject_id
             JOIN questions q ON qhl.question_id = q.id
-            GROUP BY sm.category_name
+            UNION
+            SELECT
+                sm.category_name,
+                q.id AS question_id,
+                q.status
+            FROM subject_mappings sm
+            JOIN topics t ON t.subject_id = sm.subject_id
+            JOIN subtopics sub ON sub.topic_id = t.id
+            JOIN questions q ON q.subtopic_id = sub.id
+            UNION
+            SELECT
+                CASE
+                    WHEN lower(q.subject_raw) LIKE '%polity%' OR lower(q.subject_raw) LIKE '%governance%' THEN 'Polity'
+                    WHEN lower(q.subject_raw) LIKE '%economy%' OR lower(q.subject_raw) LIKE '%banking%' OR lower(q.subject_raw) LIKE '%fiscal%' THEN 'Economy'
+                    WHEN lower(q.subject_raw) LIKE '%history%' OR lower(q.subject_raw) LIKE '%culture%' OR lower(q.subject_raw) LIKE '%ancient%' OR lower(q.subject_raw) LIKE '%medieval%' THEN 'History'
+                    WHEN lower(q.subject_raw) LIKE '%geography%' OR lower(q.subject_raw) LIKE '%climatology%' THEN 'Geography'
+                    WHEN lower(q.subject_raw) LIKE '%science%' OR lower(q.subject_raw) LIKE '%tech%' THEN 'Science & Technology'
+                    WHEN lower(q.subject_raw) LIKE '%environment%' OR lower(q.subject_raw) LIKE '%ecology%' THEN 'Environment'
+                    WHEN lower(q.subject_raw) LIKE '%international%' OR lower(q.subject_raw) LIKE '%current%' THEN 'Current Affairs'
+                    WHEN lower(q.subject_raw) LIKE '%agriculture%' THEN 'Agriculture'
+                    ELSE trim(q.subject_raw)
+                END AS category_name,
+                q.id AS question_id,
+                q.status
+            FROM questions q
+            WHERE q.subtopic_id IS NULL
+              AND q.subject_raw IS NOT NULL
+              AND trim(q.subject_raw) <> ''
+        ),
+        cat_questions AS (
+            SELECT
+                category_name,
+                COUNT(DISTINCT question_id) AS questions_count,
+                COUNT(DISTINCT CASE WHEN status = 'PENDING_HUMAN_REVIEW' THEN question_id END) AS pending_count
+            FROM cat_questions_union
+            GROUP BY category_name
         )
         SELECT 
             sm.category_name,

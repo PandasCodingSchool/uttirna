@@ -39,7 +39,11 @@ const breadcrumbMap: Record<string, string> = {
   milestones: 'Milestones',
   translations: 'Translations',
   subscriptions: 'Subscriptions & Billing',
+  'exam-types': 'Exam Types',
   'exam-syllabus': 'Exam Types › Syllabus',
+  'current-affairs': 'Current Affairs',
+  notifications: 'Notifications',
+  theme: 'Theme Settings',
 };
 
 interface AdminNotificationItem {

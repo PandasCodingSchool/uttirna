@@ -296,14 +296,14 @@ export function UsersView() {
           </div>
         ) : (
           <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-            <table style={{ width: '100%', minWidth: 820, borderCollapse: 'separate', borderSpacing: 0, textAlign: 'left' }}>
+            <table style={{ width: '100%', minWidth: 660, borderCollapse: 'separate', borderSpacing: 0, textAlign: 'left' }}>
               <thead>
                 <tr style={{ background: 'var(--bg-subtle)', borderBottom: '2px solid #DCE5EA' }}>
                   {['Candidate Profile', 'Role', 'Target Exam', 'Subscription Plan', 'Access Status', 'Actions'].map((h, idx) => (
                     <th
                       key={h}
                       style={{
-                        padding: '14px 18px',
+                        padding: '12px 10px',
                         fontSize: 11,
                         fontWeight: 800,
                         color: 'var(--text-secondary)',

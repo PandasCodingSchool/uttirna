@@ -407,7 +407,8 @@ export function AnalyticsView() {
                 data.subject_accuracy.map((row, idx) => {
                   const isStrong = row.status === 'Strong' || row.status === 'Optimal';
                   const isWarning = row.status === 'Attention Required';
-                  const statusColor = isStrong ? '#15803D' : isWarning ? '#B42318' : 'var(--status-warning)';
+                  const isNoData = row.status === 'No Data';
+                  const statusColor = isNoData ? '#667085' : isStrong ? '#15803D' : isWarning ? '#B42318' : 'var(--status-warning)';
 
                   return (
                     <tr
@@ -441,6 +442,7 @@ export function AnalyticsView() {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 5,
+                            whiteSpace: 'nowrap',
                           }}
                         >
                           <span
@@ -449,6 +451,7 @@ export function AnalyticsView() {
                               height: 6,
                               borderRadius: 'var(--radius)',
                               backgroundColor: statusColor,
+                              flexShrink: 0,
                             }}
                           />
                           {row.status}
