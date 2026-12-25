@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Optional
 
+from sqlalchemy import text
 from sqlmodel import Column, Field, Index, Relationship, SQLModel
 
 from app.db.models.enums import (
@@ -151,6 +152,13 @@ class QuestionTranslation(SQLModel, table=True):
     __tablename__ = "question_translations"
     __table_args__ = (
         Index("ix_q_trans_unique", "question_id", "language", unique=True),
+        # Question search (question_search_service). Declared here as well as in the migrations because a fresh
+        # database is built from the models.
+        Index(
+            "ix_question_translations_text_fts",
+            text("to_tsvector('simple'::regconfig, question_text)"),
+            postgresql_using="gin",
+        ).ddl_if(dialect="postgresql"),
     )
 
     id: Optional[int] = Field(default=None, primary_key=True, sa_type=BigIntPK)

@@ -76,7 +76,7 @@ class LeaderboardSnapshot(SQLModel, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True, sa_type=BigIntPK)
     snapshot_date: date
-    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE")
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True)
     exam: str = Field(max_length=100)
     state: Optional[str] = Field(default=None, max_length=64)
     xp: int = Field(default=0)

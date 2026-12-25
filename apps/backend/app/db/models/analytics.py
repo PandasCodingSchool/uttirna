@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
-from typing import Optional, List, TYPE_CHECKING
+from typing import Any, Dict, Optional, List, TYPE_CHECKING
+
+from sqlalchemy import event, inspect
 from sqlmodel import SQLModel, Field, Relationship, Column, Index
 from app.db.models.types import PortableJSON, DateTimeTZ, BigIntPK
 from app.db.models.enums import AttemptStatus, AttemptMode, QuestionResponseStatus
@@ -63,6 +65,11 @@ class ExamAttempt(SQLModel, table=True):
     report_metadata_json: Optional[dict] = Field(
         default=None, sa_column=Column(PortableJSON)
     )
+    # The few report_metadata_json fields that attempt lists show. The report itself can exceed 1 MB, so lists
+    # read this instead. Kept in step automatically on every save (see _sync_list_meta).
+    list_meta_json: Optional[dict] = Field(
+        default=None, sa_column=Column(PortableJSON)
+    )
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         sa_type=DateTimeTZ,
@@ -88,6 +95,38 @@ class ExamAttempt(SQLModel, table=True):
     )
 
 
+LIST_META_KEYS = (
+    "is_guest_synced",
+    "guest_session_id",
+    "topic_name",
+    "subtopic_name",
+    "traceable_exam_name",
+    "target_exam",
+    "target_year",
+    "accuracy",
+)
+
+
+def build_list_meta(report: Any) -> Optional[Dict[str, Any]]:
+    """The part of an attempt's report_metadata_json that attempt lists need."""
+    if not isinstance(report, dict):
+        return None
+    meta = {k: report[k] for k in LIST_META_KEYS if report.get(k) is not None}
+    node: Any = report
+    for key in ("metadata", "exam_attempt", "exam_name"):
+        node = node.get(key) if isinstance(node, dict) else None
+    if node:
+        meta["meta_exam_name"] = node
+    return meta
+
+
+@event.listens_for(ExamAttempt, "before_insert")
+@event.listens_for(ExamAttempt, "before_update")
+def _sync_list_meta(_mapper, _connection, attempt: ExamAttempt) -> None:
+    if inspect(attempt).attrs.report_metadata_json.history.has_changes():
+        attempt.list_meta_json = build_list_meta(attempt.report_metadata_json)
+
+
 class ExamQuestionResponse(SQLModel, table=True):
     __tablename__ = "exam_question_responses"
     __table_args__ = (
@@ -104,10 +143,10 @@ class ExamQuestionResponse(SQLModel, table=True):
     )
 
     selected_option_id: Optional[int] = Field(
-        default=None, foreign_key="question_options.id", ondelete="CASCADE"
+        default=None, foreign_key="question_options.id", ondelete="CASCADE", index=True
     )
     initial_option_id: Optional[int] = Field(
-        default=None, foreign_key="question_options.id", ondelete="CASCADE"
+        default=None, foreign_key="question_options.id", ondelete="CASCADE", index=True
     )
 
     question_status: QuestionResponseStatus = Field(
@@ -373,8 +412,8 @@ class PracticeAnswer(SQLModel, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True, sa_type=BigIntPK)
     user_id: int = Field(foreign_key="users.id", ondelete="CASCADE")
-    question_id: int = Field(foreign_key="questions.id", ondelete="CASCADE")
-    selected_option_id: Optional[int] = Field(default=None, foreign_key="question_options.id", ondelete="SET NULL")
+    question_id: int = Field(foreign_key="questions.id", ondelete="CASCADE", index=True)
+    selected_option_id: Optional[int] = Field(default=None, foreign_key="question_options.id", ondelete="SET NULL", index=True)
     is_correct: bool = Field(default=False)
     answered_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), sa_type=DateTimeTZ)
 

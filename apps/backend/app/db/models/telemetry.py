@@ -94,7 +94,7 @@ class UserQuestionResponse(SQLModel, table=True):
         default=None, foreign_key="question_options.id", ondelete="CASCADE", index=True
     )
     initial_selected_option_id: Optional[int] = Field(
-        default=None, foreign_key="question_options.id", ondelete="CASCADE"
+        default=None, foreign_key="question_options.id", ondelete="CASCADE", index=True
     )
     option_switch_count: int = Field(default=0)
     time_taken_seconds: int = Field(default=0)
@@ -121,10 +121,10 @@ class QuestionSwitchLog(SQLModel, table=True):
         default=None, foreign_key="exam_question_responses.id", ondelete="CASCADE", index=True
     )
     from_option_id: Optional[int] = Field(
-        default=None, foreign_key="question_options.id", ondelete="CASCADE"
+        default=None, foreign_key="question_options.id", ondelete="CASCADE", index=True
     )
     to_option_id: Optional[int] = Field(
-        default=None, foreign_key="question_options.id", ondelete="CASCADE"
+        default=None, foreign_key="question_options.id", ondelete="CASCADE", index=True
     )
     timestamp_offset_sec: int = Field(default=0)
     created_at: datetime = Field(

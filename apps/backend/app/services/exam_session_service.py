@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional, Dict, Any, List, Set, Tuple
 from fastapi import HTTPException, status, BackgroundTasks
+from sqlalchemy.orm import defer
 from sqlmodel import select, col, desc, func
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -1988,11 +1989,9 @@ class ExamSessionService:
         total_res = await self.session.exec(count_stmt)
         total_count = total_res.first() or 0
 
-        # report_metadata_json can be hundreds of KB (occasionally >1MB) per
-        # attempt, but only a handful of small keys are needed here. Extract
-        # just those server-side instead of pulling the full ORM entity (and
-        # the whole blob) over the wire for every row in the page.
-        meta_col = ExamAttempt.report_metadata_json
+        # report_metadata_json can be over 1MB per attempt, and even extracting
+        # keys server-side makes Postgres decompress all of it once per key.
+        # list_meta_json holds just the fields lists need.
         list_stmt = (
             select(
                 ExamAttempt.id,
@@ -2006,12 +2005,7 @@ class ExamSessionService:
                 ExamAttempt.max_duration_seconds,
                 ExamAttempt.started_at,
                 ExamAttempt.submitted_at,
-                meta_col.op("->>")("is_guest_synced").label("is_guest_synced"),
-                meta_col.op("->>")("guest_session_id").label("guest_session_id"),
-                meta_col.op("->>")("topic_name").label("topic_name"),
-                meta_col.op("->>")("subtopic_name").label("subtopic_name"),
-                meta_col.op("->>")("traceable_exam_name").label("traceable_exam_name"),
-                meta_col.op("->")("metadata").op("->")("exam_attempt").op("->>")("exam_name").label("meta_exam_name"),
+                ExamAttempt.list_meta_json,
             )
             .where(*filters)
             .order_by(col(ExamAttempt.created_at).desc(), col(ExamAttempt.id).desc())
@@ -2033,10 +2027,11 @@ class ExamSessionService:
 
         items = []
         for att in attempts:
-            is_guest = bool((att.is_guest_synced or "").lower() == "true" or att.guest_session_id)
-            is_practice = (att.mode == AttemptMode.PRACTICE) or is_guest or bool(att.topic_name)
+            meta = att.list_meta_json or {}
+            is_guest = bool(meta.get("is_guest_synced") or meta.get("guest_session_id"))
+            is_practice = (att.mode == AttemptMode.PRACTICE) or is_guest or bool(meta.get("topic_name"))
 
-            topic_desc = att.subtopic_name or att.topic_name
+            topic_desc = meta.get("subtopic_name") or meta.get("topic_name")
             q_cnt = att.total_questions or (att.total_questions_attempted or 0)
             if is_guest:
                 name_str = f"Guest Practice: {topic_desc or 'Topic Practice'} ({q_cnt} Qs)"
@@ -2045,7 +2040,7 @@ class ExamSessionService:
             else:
                 name_str = exam_names_by_id.get(att.exam_id) or "Full Paper Mock"
 
-            resolved_title = att.traceable_exam_name or att.meta_exam_name or name_str
+            resolved_title = meta.get("traceable_exam_name") or meta.get("meta_exam_name") or name_str
 
             items.append({
                 "attempt_id": str(att.id),
@@ -2482,9 +2477,10 @@ class ExamSessionService:
 
         overall_accuracy = round((total_correct / total_questions_attempted) * 100, 1) if total_questions_attempted > 0 else 0.0
 
-        # 2. Fetch only the 15 most recent attempts (Avoids downloading MBs of JSON for older attempts)
+        # 2. The 15 most recent attempts, without their full reports
         recent_stmt = (
             select(ExamAttempt)
+            .options(defer(ExamAttempt.report_metadata_json))
             .where(ExamAttempt.user_id == user_id)
             .order_by(col(ExamAttempt.created_at).desc())
             .limit(15)
@@ -2493,7 +2489,7 @@ class ExamSessionService:
 
         recent_attempts = []
         for a in recent_db_attempts:
-            meta = a.report_metadata_json or {}
+            meta = a.list_meta_json or {}
             is_guest = bool(meta.get("is_guest_synced") or meta.get("guest_session_id"))
             is_practice = (a.mode == AttemptMode.PRACTICE) or is_guest or bool(meta.get("topic_name"))
             topic_desc = meta.get("subtopic_name") or meta.get("topic_name") or "General Studies"

@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any, List
 from fastapi import HTTPException
 from fastapi.responses import Response
-from sqlmodel import select, col, func
+from sqlmodel import select, col, func, case
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.engine.report_compiler import compile_comprehensive_psychometric_report
@@ -785,7 +785,9 @@ class AnalyticsService:
             stats[s.lower()] = {'subject': s, 'total_attempted': 0, 'total_correct': 0}
 
         # 1. Aggregate from StudyActivities
-        acts_stmt = select(StudyActivity).where(StudyActivity.user_id == user_id)
+        acts_stmt = select(
+            StudyActivity.subject, StudyActivity.questions_attempted, StudyActivity.questions_correct
+        ).where(StudyActivity.user_id == user_id)
         acts = (await self.session.exec(acts_stmt)).all()
         for act in acts:
             if act.subject:
@@ -805,25 +807,30 @@ class AnalyticsService:
                 stats[matched]['total_attempted'] += (act.questions_attempted or 0)
                 stats[matched]['total_correct'] += (act.questions_correct or 0)
 
-        # 2. Aggregate from ExamQuestionResponses
+        # 2. Aggregate from ExamQuestionResponses: counted per question in the database, then bucketed by subject
         eq_stmt = (
-            select(ExamQuestionResponse, Question, Exam.subject_code)
+            select(
+                Question.id,
+                Question.subtopic_id,
+                Question.section_code,
+                Exam.subject_code,
+                func.count(ExamQuestionResponse.id),
+                func.sum(case((col(ExamQuestionResponse.is_correct).is_(True), 1), else_=0)),
+            )
             .join(ExamAttempt, col(ExamQuestionResponse.attempt_id) == col(ExamAttempt.id))
             .join(Question, col(ExamQuestionResponse.question_id) == col(Question.id))
             .join(Exam, col(ExamAttempt.exam_id) == col(Exam.id))
             .where(col(ExamAttempt.user_id) == user_id)
             .where(col(ExamQuestionResponse.selected_option_id).is_not(None))
+            .group_by(Question.id, Question.subtopic_id, Question.section_code, Exam.subject_code)
         )
         eq_results = (await self.session.exec(eq_stmt)).all()
 
-        resolved = await self._resolve_question_subjects(
-            [(q.id, q.subtopic_id, q.section_code, exam_subject) for _, q, exam_subject in eq_results if q]
-        )
-        for eq_resp, question, exam_subject in eq_results:
-            matched_key = _bucket_subject(stats, resolved.get(question.id) or exam_subject or "General Studies")
-            stats[matched_key]['total_attempted'] += 1
-            if eq_resp.is_correct:
-                stats[matched_key]['total_correct'] += 1
+        resolved = await self._resolve_question_subjects([(r[0], r[1], r[2], r[3]) for r in eq_results])
+        for q_id, _, _, exam_subject, answered, correct in eq_results:
+            matched_key = _bucket_subject(stats, resolved.get(q_id) or exam_subject or "General Studies")
+            stats[matched_key]['total_attempted'] += int(answered or 0)
+            stats[matched_key]['total_correct'] += int(correct or 0)
 
         result = []
         for key, val in stats.items():

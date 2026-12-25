@@ -74,7 +74,7 @@ class UserSyllabusCoverage(SQLModel, table=True):
     __tablename__ = "user_syllabus_coverage"
 
     user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", primary_key=True)
-    planner_subtopic_id: int = Field(foreign_key="planner_subtopics.id", ondelete="CASCADE", primary_key=True)
+    planner_subtopic_id: int = Field(foreign_key="planner_subtopics.id", ondelete="CASCADE", primary_key=True, index=True)
     covered_at: datetime = Field(default_factory=_now, sa_type=DateTimeTZ, index=True)
 
 
