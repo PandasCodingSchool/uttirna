@@ -60,6 +60,8 @@ class UserOut(BaseModel):
     target_year: Optional[str] = None
     optional_subject: Optional[str] = None
     weekly_hours: Optional[str] = None
+    bio: Optional[str] = None
+    extra_targets: Optional[list[dict[str, str]]] = None
     subject_proficiency: Optional[dict[str, int]] = None
     state: Optional[str] = None
     username: Optional[str] = None
@@ -101,12 +103,20 @@ def clean_subject_proficiency(v: dict[str, int]) -> dict[str, int]:
     return cleaned
 
 
+class ExamTarget(BaseModel):
+    exam: str = Field(min_length=1, max_length=100)
+    year: str = Field(min_length=1, max_length=10)
+
+
 class UserUpdate(BaseModel):
     full_name: Optional[str] = None
     email: Optional[str] = None
-    profile_image: Optional[str] = None
+    # A URL, an emoji, "avatar:<preset>", or a small uploaded photo as a data: URL
+    profile_image: Optional[str] = Field(default=None, max_length=200_000)
     phone: Optional[str] = None
-    bio: Optional[str] = None
+    bio: Optional[str] = Field(default=None, max_length=120)
+    # Full replacement of the backup exam targets; [] clears them.
+    extra_targets: Optional[list["ExamTarget"]] = Field(default=None, max_length=3)
     target_exam: Optional[str] = None
     target_year: Optional[str] = None
     optional_subject: Optional[str] = None

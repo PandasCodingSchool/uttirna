@@ -383,6 +383,8 @@ export interface UserProfileUpdate {
   weekly_email_hour?: number;
   // Replaces all subject ratings; {} clears them.
   subject_proficiency?: Record<string, number>;
+  bio?: string;
+  extra_targets?: { exam: string; year: string }[];
 }
 
 export async function updateUserProfile(updateData: UserProfileUpdate, customToken?: string): Promise<any> {

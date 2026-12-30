@@ -13,7 +13,7 @@ class UserFeedback(SQLModel, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True, sa_type=BigIntPK)
     user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True)
-    category: str = Field(max_length=20)  # BUG | CONTENT | IDEA | OTHER
+    category: str = Field(max_length=20)  # BUG | CONTENT | TRANSLATION | PLAN | IDEA | OTHER
     message: str = Field(sa_column=Column(Text, nullable=False))
     page_url: Optional[str] = Field(default=None, max_length=500)
     user_agent: Optional[str] = Field(default=None, max_length=300)

@@ -19,6 +19,10 @@ const ROWS: { label: string; free: string | boolean; pro: string | boolean }[] =
   { label: 'Mistake notebook', free: false, pro: true },
   { label: 'AI summary after every test', free: false, pro: true },
   { label: 'Projected rank and percentile', free: false, pro: true },
+  { label: 'Plans longer than 7 days', free: false, pro: true },
+  { label: 'Weak topics first', free: false, pro: true },
+  { label: 'PDF, calendar and share plan', free: false, pro: true },
+  { label: '7-day revision plan', free: false, pro: true },
   { label: 'Challenges', free: 'Up to 5', pro: 'Unlimited' },
 ];
 
@@ -80,7 +84,7 @@ export function PricingPage() {
             <>
               <div className="u-label">Free</div>
               <div style={{ fontSize: 36, fontWeight: 800 }}>₹0</div>
-              <div className="u-muted" style={{ fontSize: 13.5, marginBottom: 14 }}>20 questions a day</div>
+              <div className="u-muted" style={{ fontSize: 13.5, marginBottom: 14 }}>20 questions a day, 7-day plans</div>
               <div className="u-btn u-btn-block" style={{ cursor: 'default', background: '#EEF3F5', borderColor: '#EEF3F5', color: '#5B6E7B' }}>{isPro ? 'Free plan' : 'Your current plan'}</div>
             </>,
           )}

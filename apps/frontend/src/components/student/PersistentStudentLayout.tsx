@@ -163,6 +163,11 @@ export function PersistentStudentLayout() {
 
   const contentAreaClass = `student-content-area${collapsed ? ' sidebar-collapsed' : ''}`;
 
+  // The staff profile page brings its own admin header and sidebar.
+  if (location.pathname === '/profile' && (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN')) {
+    return <Outlet />;
+  }
+
   // First login: students must finish onboarding before using the portal.
   if (user?.role === 'STUDENT') {
     if (user.onboarding_completed === false) return <Navigate to="/onboarding" replace />;
