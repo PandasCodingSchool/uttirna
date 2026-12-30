@@ -195,6 +195,9 @@ class StudentProfile(SQLModel, table=True):
     target_year: Optional[str] = Field(default=None, max_length=10)
     optional_subject: Optional[str] = Field(default=None, max_length=150)
     weekly_hours: Optional[str] = Field(default=None, max_length=10)
+    bio: Optional[str] = Field(default=None, max_length=120)  # the student's own goal or motto
+    # Backup exams besides target_exam: [{"exam": str, "year": str}]
+    extra_targets: Optional[list] = Field(default=None, sa_column=Column(PortableJSON))
     # Set when the student finishes the first-login onboarding; the optional subject is locked from then on.
     onboarding_completed_at: Optional[datetime] = Field(default=None, sa_type=DateTimeTZ)
     # Leaderboards: state for the state ranking, a unique public handle, and which name to show

@@ -520,6 +520,8 @@ async def _build_user_out_response(
         target_year=prep.get("target_year"),
         optional_subject=prep.get("optional_subject"),
         weekly_hours=prep.get("weekly_hours"),
+        bio=prep.get("bio"),
+        extra_targets=prep.get("extra_targets"),
         subject_proficiency=prep.get("subject_proficiency"),
         state=prep.get("state"),
         username=prep.get("username"),
@@ -677,6 +679,7 @@ async def update_current_user(
     }
     wants_prep = any(v is not None for v, _ in prep.values())
     wants_ratings = user_update.subject_proficiency is not None
+    wants_extras = user_update.bio is not None or user_update.extra_targets is not None
     wants_leaderboard = any(
         v is not None for v in (user_update.state, user_update.username, user_update.leaderboard_display)
     )
@@ -686,7 +689,7 @@ async def update_current_user(
         "weekly_email_hour": user_update.weekly_email_hour,
     }
     wants_weekly = any(v is not None for v in weekly.values())
-    if db_user.role == UserRole.STUDENT and (wants_prep or wants_ratings or wants_leaderboard or wants_weekly):
+    if db_user.role == UserRole.STUDENT and (wants_prep or wants_ratings or wants_leaderboard or wants_weekly or wants_extras):
         profile = (await session.exec(select(StudentProfile).where(StudentProfile.user_id == db_user.id))).first()
         if profile is None:
             profile = StudentProfile(user_id=db_user.id)
@@ -714,6 +717,10 @@ async def update_current_user(
         for field, value in weekly.items():
             if value is not None:
                 setattr(profile, field, value)
+        if user_update.bio is not None:
+            profile.bio = user_update.bio.strip() or None
+        if user_update.extra_targets is not None:
+            profile.extra_targets = [t.model_dump() for t in user_update.extra_targets]
         if wants_ratings:
             # Ratings stay editable after onboarding; the client always sends the full map.
             from app.services.subject_names import canonicalize_proficiency

@@ -25,8 +25,8 @@ logger = setup_logger("Feedback")
 router = APIRouter(tags=["Feedback"])
 feedback_admin = require_admin_section("admin.feedback")
 
-FeedbackCategory = Literal["BUG", "CONTENT", "IDEA", "OTHER"]
-CATEGORY_LABELS = {"BUG": "Something is broken", "CONTENT": "Question or content", "IDEA": "Suggestion", "OTHER": "Other"}
+FeedbackCategory = Literal["BUG", "CONTENT", "TRANSLATION", "PLAN", "IDEA", "OTHER"]
+CATEGORY_LABELS = {"BUG": "Something is broken", "CONTENT": "Question or content", "TRANSLATION": "Translation", "PLAN": "Study plan", "IDEA": "Suggestion", "OTHER": "Other"}
 
 DAILY_LIMIT = 10
 MAX_MESSAGE = 4000

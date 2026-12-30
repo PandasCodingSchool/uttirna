@@ -118,7 +118,8 @@ body.practice-focus .student-main-container { padding-top: 0 !important; margin-
 .pq-level.hard { background: #FBEAE9; color: #B3261E; }
 .pq-notice { background: #FDF1D8; color: #7A4F00; border-radius: 12px; padding: 8px 12px; font-size: 0.8em; margin-bottom: 10px; }
 .pq-passage { border-left: 3px solid var(--primary-red); background: #F6F9FA; border-radius: 0 12px 12px 0; padding: 4px 14px; margin-bottom: 12px; }
-.pq-text { font-size: 1em; line-height: 1.65; color: var(--ink-black); }
+.pq-text { font-size: 1em; line-height: var(--pq-line, 1.65); color: var(--ink-black); }
+.pq-second { color: var(--text-secondary); border-top: 1px dashed var(--border-color); }
 .pq-text p { margin: 8px 0; font-size: 1em; }
 .pq-text ol, .pq-text ul { padding-left: 22px; margin: 8px 0; }
 .pq-text table { min-width: 0 !important; width: 100%; border-collapse: collapse; margin: 10px 0; }

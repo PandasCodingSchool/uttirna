@@ -10,10 +10,9 @@ import { QuestionAssetImages } from '../common/QuestionAssetImages';
 import { getLanguageOption } from '../../constants/languages';
 import { useExamText } from '../../i18n/examText';
 import { extractCanonicalExamName, formatEnum } from '../../utils/formatEnum';
+import { TEXT_SIZES as SIZES, TEXT_SIZE_KEY as SIZE_KEY, readLineSpacing, readShowBoth } from '../student/settings/readingPrefs';
 import type { ConfidenceLevel, RevealAnswerResponse } from '../../types/exam';
 
-const SIZES = [100, 115, 130, 145];
-const SIZE_KEY = 'practice_text_size';
 
 const optionLetter = (raw: unknown, index: number) =>
   String(raw ?? '').replace(/[().\s]/g, '').toUpperCase() || String.fromCharCode(65 + index);
@@ -54,6 +53,11 @@ export function PracticeQuestionCard(p: Props) {
 
   const passage = getPassageText(q, language);
   const text = getQuestionText(q, language);
+  // "Show both languages": the second language under the English text, when the question has it.
+  const second = language === 'en' && p.secondaryLanguage && p.secondaryLanguage !== 'en' && readShowBoth() && !isQuestionShownInEnglish(q, p.secondaryLanguage)
+    ? getQuestionText(q, p.secondaryLanguage)
+    : '';
+  const lineHeight = readLineSpacing().value;
   const shownInEnglish = !!text.trim() && isQuestionShownInEnglish(q, language);
   const difficulty = String(q.difficulty || 'MEDIUM').toUpperCase();
   const exam = q.exam_name ? extractCanonicalExamName(q.exam_name) : '';
@@ -114,7 +118,7 @@ export function PracticeQuestionCard(p: Props) {
         <span className="pq-level">+{q.marks ?? 2} / −{q.negative_marks ?? 0.66}</span>
       </div>
 
-      <div style={{ fontSize: `${size}%` }}>
+      <div style={{ fontSize: `${size}%`, '--pq-line': lineHeight } as React.CSSProperties}>
         {shownInEnglish && (
           <div role="note" data-testid="not-in-language" className="pq-notice">
             {t('notInLanguage', { language: getLanguageOption(language).name })}
@@ -124,6 +128,9 @@ export function PracticeQuestionCard(p: Props) {
           <div className="pq-passage pq-text"><ReactMarkdown remarkPlugins={[remarkGfm]}>{passage}</ReactMarkdown></div>
         )}
         <div className="pq-text"><ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown></div>
+        {!!second.trim() && second !== text && (
+          <div className="pq-text pq-second" lang={p.secondaryLanguage ?? undefined}><ReactMarkdown remarkPlugins={[remarkGfm]}>{second}</ReactMarkdown></div>
+        )}
         <QuestionAssetImages assets={q.assets} />
 
         <div className="pq-options">

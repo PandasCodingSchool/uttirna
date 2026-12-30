@@ -1,11 +1,13 @@
 import { guardedFetch } from '../utils/apiGuard';
 
-export type FeedbackCategory = 'BUG' | 'CONTENT' | 'IDEA' | 'OTHER';
+export type FeedbackCategory = 'BUG' | 'CONTENT' | 'TRANSLATION' | 'PLAN' | 'IDEA' | 'OTHER';
 export type FeedbackStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED';
 
 export const FEEDBACK_CATEGORIES: { value: FeedbackCategory; label: string }[] = [
   { value: 'BUG', label: 'Something is broken' },
   { value: 'CONTENT', label: 'A question or content problem' },
+  { value: 'TRANSLATION', label: 'A translation problem' },
+  { value: 'PLAN', label: 'My study plan' },
   { value: 'IDEA', label: 'A suggestion' },
   { value: 'OTHER', label: 'Something else' },
 ];

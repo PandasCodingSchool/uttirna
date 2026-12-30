@@ -3,7 +3,9 @@ import { Plus } from 'lucide-react';
 import { sendFeedback, type FeedbackCategory } from '../../../services/feedbackService';
 
 const CHOICES: { value: FeedbackCategory; label: string }[] = [
-  { value: 'CONTENT', label: 'Questions or translations' },
+  { value: 'CONTENT', label: 'Questions' },
+  { value: 'TRANSLATION', label: 'Translations' },
+  { value: 'PLAN', label: 'Study plan' },
   { value: 'BUG', label: 'Bug' },
   { value: 'IDEA', label: 'Idea' },
   { value: 'OTHER', label: 'Other' },
@@ -19,7 +21,7 @@ export function FeedbackSettings() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const submit = async () => {
-    if (message.trim().length < 3) { setError('Please tell us a little more.'); return; }
+    if (message.trim().length < 5) { setError('Please tell us a little more.'); return; }
     setSending(true); setError(null);
     try {
       await sendFeedback(category, message, file);
@@ -33,7 +35,7 @@ export function FeedbackSettings() {
 
   return (
     <div className="u-card">
-      <h2 style={{ fontSize: 19, fontWeight: 800, margin: '0 0 14px' }}>Send feedback</h2>
+      <h2 className="st-h2" style={{ marginBottom: 14 }}>Send feedback</h2>
       <div className="u-label" style={{ marginBottom: 8 }}>What's it about?</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
         {CHOICES.map((c) => (

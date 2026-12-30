@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useUser } from '@clerk/react';
+import { AVATAR_PREFIX, findPresetAvatar } from './presetAvatars';
 
 export function getUserInitials(name?: string): string {
   if (!name || typeof name !== 'string') return 'SA';
@@ -39,11 +40,17 @@ export function UserAvatar({
     // Ignore if outside ClerkProvider
   }
 
+  // A preset or an uploaded photo is the student's own choice, so it wins over the Google photo.
+  const stored = typeof userOrImage === 'string' ? userOrImage : userOrImage?.profile_image;
+  const chosen = typeof stored === 'string' && (stored.startsWith(AVATAR_PREFIX) || stored.startsWith('data:')) ? stored : '';
+  const preset = findPresetAvatar(chosen);
+
   let resolvedUrl = '';
   let resolvedEmoji = '';
 
   // Order of candidate properties to inspect
   const candidateSources = [
+    chosen,
     typeof userOrImage === 'string' ? userOrImage : '',
     clerkImageUrl,
     userOrImage?.imageUrl,
@@ -65,6 +72,7 @@ export function UserAvatar({
         trimmed.startsWith('data:') ||
         trimmed.startsWith('/');
 
+      if (trimmed.startsWith(AVATAR_PREFIX)) continue;
       if (isHttpOrData) {
         if (!resolvedUrl) resolvedUrl = trimmed;
       } else {
@@ -80,6 +88,19 @@ export function UserAvatar({
 
   const initials = getUserInitials(name);
   const borderRadius = '50%';
+
+  if (preset) {
+    return (
+      <div
+        className={className}
+        role="img"
+        aria-label={name ? `${name}'s avatar` : preset.label}
+        style={{ width: size, height: size, borderRadius, background: preset.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, ...style }}
+      >
+        {preset.icon}
+      </div>
+    );
+  }
 
   // Render photo image if valid URL is resolved and hasn't errored out
   if (resolvedUrl && !imgError) {

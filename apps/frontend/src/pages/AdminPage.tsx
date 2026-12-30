@@ -1,4 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense, startTransition } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AdminSidebar } from '../components/admin/AdminSidebar';
 import { AdminTopNav } from '../components/admin/AdminTopNav';
 import { fetchCurrentUser } from '../services/authService';
@@ -56,7 +57,9 @@ function AdminViewSkeleton() {
 }
 
 export function AdminPage() {
-  const [activeView, setActiveView] = useState('dashboard');
+  // Pages outside the console (the staff profile) say which section to open.
+  const location = useLocation();
+  const [activeView, setActiveView] = useState<string>(() => location.state?.view || 'dashboard');
   const [selectedExamForReview, setSelectedExamForReview] = useState<any>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);

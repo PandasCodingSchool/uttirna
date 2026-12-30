@@ -62,7 +62,8 @@ export function StudentTopHeader({ user, pageTitle, onToggleSidebar }: StudentTo
   const avatarUser = {
     ...currentUser,
     imageUrl: clerkUser?.imageUrl || currentUser?.imageUrl || currentUser?.avatar_url,
-    profile_image: clerkUser?.imageUrl || currentUser?.profile_image,
+    // A preset or uploaded avatar was chosen on purpose; otherwise the Google photo comes first.
+    profile_image: /^(avatar|data):/.test(currentUser?.profile_image || '') ? currentUser.profile_image : clerkUser?.imageUrl || currentUser?.profile_image,
     full_name: currentUser?.full_name || clerkUser?.fullName || currentUser?.name || 'Student'
   };
 
