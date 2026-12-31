@@ -2,9 +2,15 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { search, SearchHit, SearchResults } from '../../api/library';
 import { makeStyles } from '../../theme';
-import { Heading, Input, Note, Page, Row } from '../../ui/form';
-import { T, V } from '../../ui/primitives';
+import { Heading, Input, Note, Page } from '../../ui/form';
+import { Press, T, V } from '../../ui/primitives';
 import { Notice } from '../../ui/state';
+
+/** Splits `text` into [part, matches] pairs, so the searched words can be highlighted. */
+function marked(text: string, q: string): [string, boolean][] {
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.split(new RegExp(`(${escaped})`, 'gi')).map((part, i) => [part, i % 2 === 1]);
+}
 
 export default function SearchScreen() {
   const s = useStyles();
@@ -41,7 +47,14 @@ export default function SearchScreen() {
       <V style={s.group}>
         <Heading>{title}</Heading>
         {hits.map((hit) => (
-          <Row key={hit.id} title={hit.title} detail={hit.type} onPress={() => open(hit)} />
+          <Press key={hit.id} style={s.hit} onPress={() => open(hit)}>
+            <T style={s.title}>
+              {marked(hit.title, q).map(([part, on], i) => (
+                <T key={i} style={on ? s.mark : undefined}>{part}</T>
+              ))}
+            </T>
+            <T style={s.hint}>{hit.type}</T>
+          </Press>
         ))}
       </V>
     ) : null;
@@ -68,6 +81,9 @@ export default function SearchScreen() {
 }
 
 const useStyles = makeStyles((c) => ({
-  group: { gap: 8 },
+  group: { gap: 0 },
+  hit: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.ln, gap: 2 },
+  title: { fontFamily: 'Mukta_400Regular', fontSize: 15, lineHeight: 23, color: c.ink },
+  mark: { backgroundColor: c.ambT, color: c.ink },
   hint: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: c.mut, lineHeight: 19 },
 }));

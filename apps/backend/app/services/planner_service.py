@@ -223,7 +223,7 @@ async def _items(session: AsyncSession, user_id: int, exam: PlannerExam, subject
 def options_from(req: Dict[str, Any], answer_writing: bool) -> engine.PlanOptions:
     return engine.PlanOptions(
         hours=max(1.0, min(14.0, float(req.get("hours") or 4))),
-        mock=req.get("mock"), rest=req.get("rest"), tail=bool(req.get("tail", True)),
+        mock=req.get("mock"), rest=req.get("rest"), off_days=list(req.get("off_days") or []), tail=bool(req.get("tail", True)),
         mix=int(req.get("mix") or 1), subj_days={k: int(v) for k, v in (req.get("subject_days") or {}).items() if v},
         ca=bool(req.get("ca", True)), pyq=bool(req.get("pyq", True)),
         custom_title=str(req.get("custom_title") or "")[:60], answer_writing=answer_writing,
@@ -310,7 +310,7 @@ async def generate(session: AsyncSession, user_id: int, req: Dict[str, Any]) -> 
             priority="HIGH" if t["planner_subtopic_id"] in weak_ids or t["block"] == "mock" else "MEDIUM"))
 
     settings = await get_settings(session, user_id)
-    settings.prefs = {k: req.get(k) for k in ("syllabus_id", "days", "subjects", "subject_days", "hours", "mock", "rest",
+    settings.prefs = {k: req.get(k) for k in ("syllabus_id", "days", "subjects", "subject_days", "hours", "mock", "rest", "off_days",
                                                "tail", "mix", "ca", "pyq", "custom_title", "weak_first", "auto_catch")}
     session.add(settings)
     await session.commit()
@@ -568,13 +568,16 @@ async def catch_up(session: AsyncSession, user_id: int) -> int:
 
 
 async def log_focus(session: AsyncSession, user_id: int, minutes: int, task_id: Optional[int],
-                    subject: Optional[str] = None) -> None:
+                    subject: Optional[str] = None, activity_type: Optional[StudyActivityType] = None,
+                    note: Optional[str] = None) -> None:
     if task_id:
         t = await session.get(StudyTask, task_id)
         if t and t.user_id == user_id:
             subject = t.subject
-    session.add(StudyActivity(user_id=user_id, date=today_ist(), activity_type=StudyActivityType.OTHER,
-                              activity_source=ActivitySource.PLANNED, subject=subject, notes="focus",
+    session.add(StudyActivity(user_id=user_id, date=today_ist(), activity_type=activity_type or StudyActivityType.OTHER,
+                              activity_source=ActivitySource.PLANNED, subject=subject,
+                              # The tracker finds focus sessions by this prefix
+                              notes=f"focus: {note.strip()}" if note and note.strip() else "focus",
                               duration_minutes=max(1, min(240, minutes))))
     await session.commit()
     await drop_cache(user_id)
@@ -680,7 +683,7 @@ async def tracker(session: AsyncSession, user_id: int, kind: str, anchor: date) 
     in_range = [t for t in rows if start <= t.scheduled_date <= end]
     done = [t for t in in_range if t.is_completed]
     focus = (await session.exec(select(func.coalesce(func.sum(StudyActivity.duration_minutes), 0)).where(
-        StudyActivity.user_id == user_id, StudyActivity.notes == "focus", StudyActivity.date >= start,
+        StudyActivity.user_id == user_id, col(StudyActivity.notes).like("focus%"), StudyActivity.date >= start,
         StudyActivity.date <= end))).one()
     profile = (await session.exec(select(StudentProfile).where(StudentProfile.user_id == user_id))).first()
     settings = await get_settings(session, user_id)

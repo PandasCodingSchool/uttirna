@@ -9,7 +9,7 @@ from app.db.session import get_async_session
 from app.db.models import QuestionStatus, QuestionSourceType, DifficultyLevel, LanguageCode
 from app.db.models.user import User, UserRole
 from app.core.languages import parse_language
-from app.core.deps import require_roles, require_admin_section, get_optional_user, can_see_unpublished, require_question_visible
+from app.core.deps import require_roles, require_admin_section, get_optional_user, can_see_unpublished, require_question_visible, get_current_user
 from app.schemas.question import (
     QuestionUpdatePayload,
     QuestionCreatePayload,
@@ -17,6 +17,7 @@ from app.schemas.question import (
     QuestionPaginatedResponse,
 )
 from app.services.question_service import QuestionService
+from app.services import practice_progress_service
 from app.schemas.knowledge import SimilarQuestionsResponse, QuestionKnowledgeResponse
 from app.pipeline.patterns import extract_option_analysis_from_text, clean_correct_option_text
 
@@ -139,6 +140,24 @@ async def list_questions(
         return JSONResponse(content=serialized)
     return JSONResponse(content={})
 
+
+
+@router.get("/progress", summary="Questions published and attempted, per subject or per topic of one subject")
+async def get_practice_progress(
+    subject_name: Optional[str] = Query(default=None),
+    session: AsyncSession = Depends(get_async_session),
+    current_user: User = Depends(get_current_user),
+):
+    return await practice_progress_service.progress(session, current_user.id, subject_name)
+
+
+@router.get("/topic-frequency", summary="How often each topic of a subject came up in past papers, by year")
+async def get_topic_frequency(
+    subject_name: str = Query(..., min_length=1),
+    session: AsyncSession = Depends(get_async_session),
+    current_user: User = Depends(get_current_user),
+):
+    return await practice_progress_service.topic_frequency(session, subject_name)
 
 
 @router.get("/taxonomy", summary="Get Dynamic Syllabus Taxonomy (Subjects, Topics & Subtopics) from Database")

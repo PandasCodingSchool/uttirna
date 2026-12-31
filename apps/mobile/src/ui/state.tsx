@@ -1,15 +1,21 @@
-import { ActivityIndicator } from 'react-native';
-import { makeStyles, useTheme } from '../theme';
+import { makeStyles } from '../theme';
 import { Press, T, V } from './primitives';
+import { Skeleton } from './skeleton';
 
-/** A centred spinner, or a message with an optional button. */
+/** Placeholder cards while loading, or a message with an optional button. */
 export function Notice({ message, action, onPress }: { message?: string | null; action?: string; onPress?: () => void }) {
   const s = useStyles();
-  const { colors } = useTheme();
+  if (!message) {
+    return (
+      <V style={s.loading}>
+        <Skeleton />
+      </V>
+    );
+  }
   return (
     <V style={s.wrap}>
-      {message ? <T style={s.text}>{message}</T> : <ActivityIndicator size="large" color={colors.pri} />}
-      {message && action ? (
+      <T style={s.text}>{message}</T>
+      {action ? (
         <Press style={s.button} onPress={onPress}>
           <T style={s.buttonText}>{action}</T>
         </Press>
@@ -19,6 +25,7 @@ export function Notice({ message, action, onPress }: { message?: string | null; 
 }
 
 const useStyles = makeStyles((c) => ({
+  loading: { flex: 1, alignSelf: 'stretch', padding: 16 },
   wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   text: { fontFamily: 'Manrope_400Regular', fontSize: 15, color: c.ink2, textAlign: 'center', lineHeight: 22 },
   button: { height: 48, paddingHorizontal: 28, borderRadius: 14, backgroundColor: c.pri, alignItems: 'center', justifyContent: 'center' },

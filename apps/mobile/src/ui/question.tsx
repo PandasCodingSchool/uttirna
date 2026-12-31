@@ -3,6 +3,7 @@ import { Image } from 'react-native';
 import { assetUrl, inLanguage, Language, Question } from '../api/questions';
 import { makeStyles, useTheme } from '../theme';
 import { Art_194f3a, Art_32d8b0 } from './art';
+import { tapFeedback } from './haptics';
 import { Press, T, V } from './primitives';
 import { SPACING, useReading } from './reading';
 
@@ -82,7 +83,10 @@ export function Options({ options, lang, picked, correctId, onPick }: {
             key={o.option_id}
             style={[s.option, chosen && s.chosen, right && s.right, wrong && s.wrong]}
             disabled={!!correctId}
-            onPress={() => onPick(o.option_id)}
+            onPress={() => {
+              tapFeedback();
+              onPick(o.option_id);
+            }}
             accessibilityRole="radio"
             accessibilityState={{ checked: chosen }}
           >

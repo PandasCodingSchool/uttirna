@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView } from 'react-native';
-import { Exam, examStatuses, ExamStatuses, ExamType, listExams, listExamTypes, listSubjects } from '../../api/practice';
+import { Exam, examStatuses, ExamStatuses, ExamType, listExams, listExamTypes, listSubjects, practiceProgress } from '../../api/practice';
 import { useAuth } from '../../auth/AuthProvider';
 import { makeStyles, useTheme } from '../../theme';
 import { Screen, Press, T, V } from '../../ui/primitives';
@@ -29,8 +29,12 @@ export default function PracticeScreen() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [progress, setProgress] = useState<Record<string, number>>({});
+
   const load = useCallback(() => {
     setError(null);
+    // An extra: the list works without it
+    practiceProgress().then((rows) => setProgress(Object.fromEntries(rows.map((r) => [r.name, r.total ? Math.round((r.attempted * 100) / r.total) : 0]))), () => {});
     // Exam types only drive the chips, so the screen still works without them.
     Promise.all([listExams(), examStatuses(), listSubjects(), listExamTypes().catch(() => [])]).then(
       ([exams, statuses, subjects, types]) => setData({ exams, statuses, subjects, types }),
@@ -78,6 +82,14 @@ export default function PracticeScreen() {
                 ) : null}
               </V>
             ) : null}
+            {tab === 'subject' ? (
+              <Press style={s.card} onPress={go('practice-frequency')}>
+                <V style={s.grow}>
+                  <T style={s.name}>Which topics come up most</T>
+                  <T style={s.sub}>Past-paper questions per topic, by year</T>
+                </V>
+              </Press>
+            ) : null}
             <Press style={s.card} onPress={() => router.push('/mistakes')}>
               <V style={s.grow}>
                 <T style={s.name}>Mistake notebook</T>
@@ -121,7 +133,10 @@ export default function PracticeScreen() {
                 <Press key={sub.name} style={s.card} onPress={() => router.push({ pathname: '/practice-question', params: { subject: sub.name } })}>
                   <V style={s.grow}>
                     <T style={s.name}>{sub.name}</T>
-                    <T style={s.sub}>{`${sub.count} ${sub.count === 1 ? 'PYQ' : 'PYQs'}`}</T>
+                    <T style={s.sub}>{`${sub.count} ${sub.count === 1 ? 'PYQ' : 'PYQs'}${progress[sub.name] === undefined ? '' : ` · ${progress[sub.name]}% done`}`}</T>
+                    <V style={s.track}>
+                      <V style={[s.fill, { width: `${progress[sub.name] ?? 0}%` }]} />
+                    </V>
                   </V>
                 </Press>
               ))
@@ -156,5 +171,7 @@ const useStyles = makeStyles((c) => ({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16 },
   name: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: c.ink },
   sub: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: c.mut, marginTop: 2 },
+  track: { height: 4, borderRadius: 2, backgroundColor: c.sf2, marginTop: 8, overflow: 'hidden' },
+  fill: { height: 4, borderRadius: 2, backgroundColor: c.pri },
   badge: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: c.priInk },
 }));

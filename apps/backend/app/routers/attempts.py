@@ -1,4 +1,4 @@
-from typing import Optional, Any
+from typing import Optional, Any, List
 from fastapi import APIRouter, Depends, status, BackgroundTasks, Body, Query, HTTPException
 from pydantic import ValidationError
 from fastapi.responses import JSONResponse
@@ -117,6 +117,7 @@ async def count_dynamic_questions(
     dynamic_exams: Optional[str] = Query(default=None, description="Comma separated exam labels"),
     dynamic_years: Optional[str] = Query(default=None, description="Comma separated years"),
     dynamic_subject: Optional[str] = None,
+    dynamic_subjects: Optional[List[str]] = Query(default=None),
     dynamic_topic: Optional[str] = None,
     dynamic_subtopic: Optional[str] = None,
     dynamic_difficulty: Optional[str] = Query(default=None, description="Comma separated EASY / MEDIUM / HARD"),
@@ -131,6 +132,7 @@ async def count_dynamic_questions(
             dynamic_exams=dynamic_exams,
             dynamic_years=dynamic_years,
             dynamic_subject=dynamic_subject,
+            dynamic_subjects=dynamic_subjects,
             dynamic_topic=dynamic_topic,
             dynamic_subtopic=dynamic_subtopic,
             dynamic_difficulty=dynamic_difficulty,

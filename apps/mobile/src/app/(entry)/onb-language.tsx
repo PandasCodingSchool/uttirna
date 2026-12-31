@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { ApiError } from '../../api/client';
+import { buildFirstWeek } from '../../api/planner';
 import { useAuth } from '../../auth/AuthProvider';
 import { useOnboarding } from '../../auth/onboarding';
 import { StepHeader } from '../../ui/StepHeader';
@@ -35,6 +36,8 @@ export default function OnbLanguageScreen() {
         weekly_hours: draft.hours,
         preferred_language: draft.language,
       });
+      // The plan is a bonus: onboarding is done either way, and the planner can build one later
+      await buildFirstWeek(Number(draft.hours), draft.days).catch(() => {});
       router.replace('/home');
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) return void router.replace('/home'); // already onboarded elsewhere

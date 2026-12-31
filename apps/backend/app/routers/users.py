@@ -15,6 +15,7 @@ from app.db.models.hierarchy import Exam
 from app.core.deps import get_current_user, require_roles, require_admin_section
 from app.cache import get_cache, build_cache_key, invalidate_user_cache
 from app.services import audit_service
+from app.services import practice_progress_service
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -26,6 +27,7 @@ async def list_bookmarks(
     limit: Annotated[int, Query(ge=1, le=100)] = 10,
     q: Annotated[Optional[str], Query(max_length=200, description="Search in the question text")] = None,
     difficulty: Optional[DifficultyLevel] = None,
+    subject: Annotated[Optional[str], Query(max_length=120, description="Subject name")] = None,
     session: AsyncSession = Depends(get_async_session),
     current_user: User = Depends(get_current_user),
 ):
@@ -41,11 +43,12 @@ async def list_bookmarks(
     cache_key = build_cache_key(
         "users:bookmarks",
         str(current_user.id),
-        "page-v2",  # v2 items carry exam/year; keeps them apart from older cached shapes
+        "page-v3",  # v3 carries the subjects; keeps it apart from older cached shapes
         skip=skip,
         limit=limit,
         q=search.lower(),
         difficulty=difficulty.value if difficulty else None,
+        subject=(subject or "").lower(),
     )
     cached_data = await cache.get(cache_key)
     if cached_data is not None:
@@ -57,6 +60,12 @@ async def list_bookmarks(
     if search:
         escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         filters.append(col(QuestionTranslation.question_text).ilike(f"%{escaped}%", escape="\\"))
+
+    mine = select(QuestionBookmark.question_id).where(QuestionBookmark.user_id == current_user.id)
+    tagged = await practice_progress_service.tagged(session, None, where=(col(Question.id).in_(mine),))
+    if subject:
+        wanted = subject.strip().lower()
+        filters.append(col(Question.id).in_([qid for qid, name, _topic in tagged if name.lower() == wanted]))
 
     english_text = and_(
         col(QuestionTranslation.question_id) == col(Question.id),
@@ -115,7 +124,7 @@ async def list_bookmarks(
             "source_year": year,
         })
 
-    out = {"items": items, "total": int(total or 0)}
+    out = {"items": items, "total": int(total or 0), "subjects": sorted({name for _qid, name, _topic in tagged})}
     await cache.set(cache_key, out, ttl_seconds=300)
     return out
 

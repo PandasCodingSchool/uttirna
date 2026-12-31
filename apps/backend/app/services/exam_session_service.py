@@ -6,7 +6,7 @@ from typing import Optional, Dict, Any, List, Set, Tuple
 from fastapi import HTTPException, status, BackgroundTasks
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import defer
-from sqlmodel import select, col, desc, func
+from sqlmodel import select, col, desc, func, case
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.db.models import (
@@ -173,7 +173,7 @@ def dynamic_exam_name(req: StartExamRequest) -> str:
     def _one(value: Optional[str]) -> Optional[str]:
         return value.strip() if value and value.strip() and value.strip().lower() != "all" else None
 
-    subject = _one(req.dynamic_subject)
+    subject = " + ".join(req.dynamic_subjects) if req.dynamic_subjects else _one(req.dynamic_subject)
     focus = _one(req.dynamic_subtopic) or _one(req.dynamic_topic)
     subject_part = f"{subject} – {focus}" if subject and focus else (subject or "All Subjects")
     exam_part = ", ".join(_csv_filter(req.dynamic_exams)) or "All Exams"
@@ -216,7 +216,7 @@ class ExamSessionService:
                     raise HTTPException(status_code=404, detail="EXAM_NOT_FOUND: Exam does not exist.")
             else:
                 # It's a new dynamic exam — pick its questions first so an empty filter never creates an exam
-                q_rows = await self._select_dynamic_questions(req)
+                q_rows = await self._select_dynamic_questions(req, user_id)
                 if not q_rows:
                     raise HTTPException(
                         status_code=404,
@@ -320,7 +320,7 @@ class ExamSessionService:
         metadata = None
         if is_new_dynamic:
             metadata = {
-                "dynamic_subject": getattr(req, "dynamic_subject", None) or "all",
+                "dynamic_subject": " + ".join(req.dynamic_subjects or []) or req.dynamic_subject or "all",
                 "dynamic_topic": getattr(req, "dynamic_topic", None) or "all",
                 "dynamic_subtopic": getattr(req, "dynamic_subtopic", None) or "all",
                 "dynamic_years": getattr(req, "dynamic_years", None) or "all",
@@ -1516,15 +1516,34 @@ class ExamSessionService:
             auto_submitted=False,
         )
 
-    async def _select_dynamic_questions(self, req: StartExamRequest) -> List[Tuple[int, int, Any]]:
+    async def _select_dynamic_questions(self, req: StartExamRequest, user_id: Optional[int] = None) -> List[Tuple[int, int, Any]]:
         """Random published questions matching the subject-wise filters, as (question_id, number, expected_time)."""
         q_stmt = await self._dynamic_questions_query(req)
         if q_stmt is None:
             return []
         limit = req.dynamic_limit if req.dynamic_limit and req.dynamic_limit > 0 else 100
-        q_stmt = q_stmt.order_by(func.random()).limit(limit)
+        order = [func.random()]
+        if req.dynamic_weak_first and user_id is not None:
+            weak = await self._weak_subtopics(user_id)
+            if weak:
+                linked = select(QuestionHierarchyLink.question_id).where(col(QuestionHierarchyLink.subtopic_id).in_(weak))
+                is_weak = col(Question.subtopic_id).in_(weak) | col(Question.id).in_(linked)
+                order.insert(0, case((is_weak, 0), else_=1))
+        q_stmt = q_stmt.order_by(*order).limit(limit)
         rows = (await self.session.exec(q_stmt)).all()
         return [(r.id, i, r.expected_time_seconds) for i, r in enumerate(rows, 1)]
+
+    async def _weak_subtopics(self, user_id: int) -> List[int]:
+        """Subtopics answered often enough to judge, and mostly wrong: the study planner's rule."""
+        from app.services import free_plan
+        from app.services.planner_service import WEAK_ACCURACY, WEAK_MIN_ANSWERS
+        from app.services.study_plan_generator import _subtopic_stats
+
+        user = await self.session.get(User, user_id)
+        if user and await free_plan.is_limited(self.session, user):
+            raise HTTPException(status_code=403, detail={"code": "PRO_STUDY_PLANNER", "message": "Weak topics first is part of Pro."})
+        stats = await _subtopic_stats(self.session, user_id)
+        return [sid for sid, (n, right) in stats.items() if n >= WEAK_MIN_ANSWERS and right * 100 < WEAK_ACCURACY * n]
 
     async def count_dynamic_questions(self, req: StartExamRequest) -> int:
         """How many published questions the subject-wise filters match: the pool a test draws from."""
@@ -1548,7 +1567,8 @@ class ExamSessionService:
             .where(Question.status == QuestionStatus.PUBLISHED)
         )
 
-        if subject or topic or subtopic:
+        subjects = [v.lower() for v in req.dynamic_subjects or []]
+        if subjects or subject or topic or subtopic:
             # A question is tagged through question_hierarchy_links and/or its own subtopic_id; accept either.
             link_stmt = (
                 select(QuestionHierarchyLink.question_id)
@@ -1562,6 +1582,10 @@ class ExamSessionService:
                 .join(Topic, Topic.id == Subtopic.topic_id)
                 .join(Subject, Subject.id == Topic.subject_id)
             )
+            if subjects:
+                link_stmt = link_stmt.where(func.lower(Subject.name).in_(subjects))
+                own_stmt = own_stmt.where(func.lower(Subject.name).in_(subjects))
+                subject = None
             for col_, value in ((Subject.name, subject), (Topic.name, topic), (Subtopic.name, subtopic)):
                 if value:
                     link_stmt = link_stmt.where(func.lower(col_) == value.lower())

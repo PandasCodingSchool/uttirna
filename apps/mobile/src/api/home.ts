@@ -14,6 +14,8 @@ export type HomeData = {
   unread: number;
   rank: number | null;
   resume: Resume | null;
+  /** Whole weeks to the exam date of the study plan; null when the plan has none. */
+  weeksToGo: number | null;
 };
 
 /** A test left part way. `exam` is what starting it again takes. */
@@ -43,7 +45,7 @@ const today = () => {
 export async function fetchHome(): Promise<HomeData> {
   const optional = <T>(path: string) => api<T>(path).catch(() => null);
   const day = today();
-  const [user, stats, usage, tasks, revision, notes, board, resume] = await Promise.all([
+  const [user, stats, usage, tasks, revision, notes, board, resume, plan] = await Promise.all([
     api<User>('/auth/me'),
     api<HomeData['stats']>('/attempts/student-dashboard-stats'),
     optional<NonNullable<HomeData['usage']>>('/users/me/daily-usage'),
@@ -52,8 +54,12 @@ export async function fetchHome(): Promise<HomeData> {
     optional<{ unread_count: number }>('/notifications?limit=1'),
     optional<{ me: { rank?: number } | null }>('/leaderboard?limit=1'),
     unfinished().catch(() => null),
+    optional<{ plan: { options: { exam_date?: string | null } } | null }>('/planner/overview'),
   ]);
+  const examDate = plan?.plan?.options.exam_date;
+  const left = examDate ? Math.ceil((Date.parse(examDate) - Date.parse(day)) / (7 * 864e5)) : 0;
   return {
+    weeksToGo: left > 0 ? left : null,
     user,
     stats,
     usage,

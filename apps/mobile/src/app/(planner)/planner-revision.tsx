@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { addRevisionPlan, PRO_PLANNER_CODE, revisionPlan } from '../../api/planner';
 import { ApiError } from '../../api/client';
-import { Button, Heading, Note, Row } from '../../ui/form';
+import { Button, Heading, Note } from '../../ui/form';
 import { go } from '../../ui/nav';
-import { Bar, Card, PlannerShell, useLoad } from '../../ui/planner';
+import { Card, PlannerShell, useLoad } from '../../ui/planner';
+import { Press, T, V } from '../../ui/primitives';
+import { makeStyles } from '../../theme';
 import { Notice } from '../../ui/state';
 
 export default function PlannerRevisionScreen() {
+  const s = useStyles();
   const { data, error, reload } = useLoad(revisionPlan);
   const [status, setStatus] = useState<{ text: string; tone: 'ok' | 'bad' } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,23 +39,69 @@ export default function PlannerRevisionScreen() {
       ) : (
         <>
           {data.sample ? <Note>This is an example. Answer more questions and the plan will use your own results.</Note> : null}
-          {data.subjects.map((x) => <Bar key={x.name} label={x.name} done={x.accuracy} total={100} value={`${x.accuracy}%`} />)}
+          {data.subjects.length ? (
+            <V style={s.pair}>
+              {(
+                [
+                  ['↑ Strong', s.good, [...data.subjects].sort((x, y) => y.accuracy - x.accuracy).filter((x) => x.accuracy >= 60)],
+                  ['↓ Needs work', s.poor, [...data.subjects].sort((x, y) => x.accuracy - y.accuracy).filter((x) => x.accuracy < 60)],
+                ] as const
+              ).map(([title, tone, list]) => (
+                <V key={title} style={s.half}>
+                  <T style={[s.tag, tone]}>{title}</T>
+                  {list.slice(0, 2).map((x) => (
+                    <T key={x.name} style={s.strong}>{`${x.name} ${x.accuracy}%`}</T>
+                  ))}
+                  {!list.length ? <Note>Nothing here yet</Note> : null}
+                </V>
+              ))}
+            </V>
+          ) : null}
           {data.mistakes.length ? <Heading>Mistakes you repeat</Heading> : null}
           {data.mistakes.map((m) => (
-            <Row key={m.question_id} title={m.question.split('\n')[0].length > 70 ? `${m.question.slice(0, 70).trim()}…` : m.question.split('\n')[0]} detail={`${m.subject} · missed ${m.wrong} ${m.wrong === 1 ? 'time' : 'times'}`} onPress={go('mistakes')} />
+            <Press key={m.question_id} style={s.mistake} onPress={go('mistakes')}>
+              <V style={s.again}>
+                <T style={s.poor}>↻</T>
+              </V>
+              <V style={s.grow}>
+                <T style={s.strong} numberOfLines={2}>{m.question.split('\n')[0]}</T>
+                <Note>{`${m.subject} · missed ${m.wrong} ${m.wrong === 1 ? 'time' : 'times'}`}</Note>
+              </V>
+            </Press>
           ))}
-          <Heading>7-day revision plan</Heading>
-          {data.plan.map((day, i) => (
-            <Card key={i}>
-              <Heading>{`Day ${i + 1}`}</Heading>
-              {day.map((t) => <Note key={t.title}>{`${t.title} · ${t.minutes} min`}</Note>)}
-            </Card>
-          ))}
+          <Card>
+            <Heading>7-day revision plan</Heading>
+            {data.plan.map((day, i) => (
+              <V key={i} style={s.day}>
+                <T style={s.dayName}>{`Day ${i + 1}`}</T>
+                <V style={s.grow}>
+                  {day.map((t) => (
+                    <T key={t.title} style={s.task} numberOfLines={2}>{`${t.minutes} min · ${t.title}`}</T>
+                  ))}
+                </V>
+              </V>
+            ))}
+          </Card>
           {status ? <Note tone={status.tone}>{status.text}</Note> : null}
-          {!data.sample ? <Button label="Add to my planner" disabled={busy} onPress={add} /> : null}
+          {!data.sample ? <Button label="Add to my planner" quiet disabled={busy} onPress={add} /> : null}
         </>
       )}
-      <Button label="Questions due for revision" quiet onPress={go('srs-session')} />
+      <Button label="Start today’s revision" onPress={go('srs-session')} />
     </PlannerShell>
   );
 }
+
+const useStyles = makeStyles((c) => ({
+  grow: { flex: 1 },
+  task: { fontFamily: 'Manrope_400Regular', fontSize: 13, lineHeight: 19, color: c.ink2 },
+  pair: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1, backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 16, padding: 14, gap: 4 },
+  tag: { fontFamily: 'Manrope_700Bold', fontSize: 12 },
+  good: { color: c.okInk },
+  poor: { color: c.badInk },
+  strong: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15, color: c.ink },
+  mistake: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.ln },
+  again: { width: 40, height: 40, borderRadius: 12, backgroundColor: c.badT, alignItems: 'center', justifyContent: 'center' },
+  day: { flexDirection: 'row', gap: 10 },
+  dayName: { width: 46, fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: c.ink },
+}));

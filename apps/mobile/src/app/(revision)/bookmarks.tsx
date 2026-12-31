@@ -16,7 +16,8 @@ export default function BookmarksScreen() {
   const [q, setQ] = useState('');
   const [level, setLevel] = useState<Difficulty | 'ALL'>('ALL');
   const [limit, setLimit] = useState(20);
-  const load = useCallback(() => listBookmarks({ limit, q: q.trim(), difficulty: level === 'ALL' ? null : level }), [limit, q, level]);
+  const [subject, setSubject] = useState('');
+  const load = useCallback(() => listBookmarks({ limit, q: q.trim(), difficulty: level === 'ALL' ? null : level, subject }), [limit, q, level, subject]);
   const { data, error, reload } = useLoad(load);
   const [open, setOpen] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -40,7 +41,7 @@ export default function BookmarksScreen() {
     }
   };
 
-  const filtered = !!q.trim() || level !== 'ALL';
+  const filtered = !!q.trim() || level !== 'ALL' || !!subject;
   return (
     <Page
       title="Bookmarks"
@@ -49,6 +50,9 @@ export default function BookmarksScreen() {
       footer={data?.total && !filtered ? <Button label={`Practise all ${data.total}`} onPress={() => router.push({ pathname: '/practice-question', params: { source: 'bookmarks' } })} /> : null}>
       <Input label="Search" value={q} onChangeText={setQ} placeholder="Words in the question" />
       <Chips options={LEVELS} value={level} onChange={setLevel} />
+      {data?.subjects && data.subjects.length > 1 ? (
+        <Chips options={[['', 'All subjects'] as const, ...data.subjects.map((n) => [n, n] as const)]} value={subject} onChange={setSubject} />
+      ) : null}
       {!data ? (
         <Notice message={error?.message} action="Try again" onPress={reload} />
       ) : (

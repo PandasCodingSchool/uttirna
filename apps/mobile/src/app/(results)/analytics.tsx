@@ -6,6 +6,7 @@ import { practiceHistory } from '../../api/practice';
 import { finishedTests, isLocked, shortDate, SubjectAccuracy, subjectAccuracy, trends } from '../../api/reports';
 import { makeStyles, useTheme } from '../../theme';
 import { Art_f524ca, Art_ff5d78 } from '../../ui/art';
+import { Trend } from '../../ui/charts/trend';
 import { Chips, Heading, Note, Row } from '../../ui/form';
 import { go } from '../../ui/nav';
 import { Bar, Card, useLoad } from '../../ui/planner';
@@ -114,20 +115,28 @@ function Tests() {
     );
   }
   const points = data.trend?.tests ?? [];
-  const chart = (title: string, detail: string, value: (p: (typeof points)[number]) => number | null) => (
+  const chart = (title: string, detail: string, tone: 'pri' | 'ambLine' | 'bad', unit: string, value: (p: (typeof points)[number]) => number | null) => (
     <Card>
       <Heading>{title}</Heading>
       <Note>{detail}</Note>
-      <Columns points={points.map((p) => ({ label: shortDate(p.date), value: value(p) }))} />
+      <Trend label={title} tone={tone} unit={unit} points={points.map((p) => ({ label: shortDate(p.date), value: value(p) }))} />
     </Card>
   );
+  const scored = points.filter((p) => p.accuracy !== null);
+  const change = scored.length > 1 ? Math.round(scored[scored.length - 1].accuracy! - scored[0].accuracy!) : null;
   return (
     <>
       {data.trend ? (
         <>
-          {chart('Accuracy', 'percent of answered questions, by test', (p) => p.accuracy)}
-          {chart('Speed', 'seconds per question', (p) => (p.seconds_per_question === null ? null : Math.round(p.seconds_per_question)))}
-          {chart('Marks lost to wrong answers', 'per test', (p) => p.negative_marks)}
+          {chart(
+            'Accuracy',
+            change === null ? 'percent of answered questions, by test' : `${change >= 0 ? '+' : ''}${change} pts in ${scored.length} tests`,
+            'pri',
+            '%',
+            (p) => (p.accuracy === null ? null : Math.round(p.accuracy)),
+          )}
+          {chart('Speed', 'seconds per question', 'ambLine', 's', (p) => (p.seconds_per_question === null ? null : Math.round(p.seconds_per_question)))}
+          {chart('Marks lost to wrong answers', 'per test', 'bad', '', (p) => p.negative_marks)}
         </>
       ) : (
         <Locked what="Accuracy, speed and negative-marking trends" />

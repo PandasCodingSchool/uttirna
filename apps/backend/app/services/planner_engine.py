@@ -21,6 +21,7 @@ class PlanOptions:
     hours: float = 4
     mock: Optional[int] = 0  # weekly mock-test weekday, None = no mock day
     rest: Optional[int] = None  # weekly rest weekday
+    off_days: List[int] = field(default_factory=list)  # further weekdays without study
     tail: bool = True  # keep the last ~12% of 14+ day plans for full revision
     mix: int = 1  # subjects per study day: 1 = one by one, 2 or 3 mixed
     subj_days: Dict[str, int] = field(default_factory=dict)  # optional study days per subject
@@ -137,7 +138,7 @@ def build_schedule(items: List[Dict[str, Any]], D: int, o: PlanOptions, today: d
             dow = js_dow(today + timedelta(days=off))
             kind = "study"
             if weekly:
-                if o.rest is not None and dow == o.rest:
+                if dow == o.rest or dow in o.off_days:
                     kind = "rest"
                 elif o.mock is not None and dow == o.mock and off >= 3:
                     kind = "mock"
@@ -148,7 +149,7 @@ def build_schedule(items: List[Dict[str, Any]], D: int, o: PlanOptions, today: d
     weekly_ignored = False
     if "study" not in cal:
         cal = mk(False)
-        weekly_ignored = o.rest is not None or o.mock is not None
+        weekly_ignored = o.rest is not None or bool(o.off_days) or o.mock is not None
     study_offs = [i for i, t in enumerate(cal) if t == "study"]
     n = len(items)
     span = max(1, min(len(study_offs), n))

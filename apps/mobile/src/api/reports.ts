@@ -75,7 +75,7 @@ export const examReport = (id: string) => api<ExamReport>(`/analytics/reports/at
 export const trends = () => api<Trends>('/analytics/trends/speed-negative?limit=8');
 export const subjectAccuracy = () => api<SubjectAccuracy[]>('/analytics/subject-performance');
 export const monthly = () => api<Monthly>('/analytics/monthly-benchmark');
-export type QuestionResult = { question_number: number; is_correct: boolean; final_score: number; time_taken_seconds: number };
+export type QuestionResult = { question_number: number; is_correct: boolean; final_score: number; time_taken_seconds: number; confidence_level?: 'SURE' | 'FIFTY_FIFTY' | 'GUESS' | null };
 export const questionReport = (id: string) => api<{ questions: QuestionResult[] }>(`/analytics/reports/attempts/${id}/questions`);
 export const addReportTasks = (attemptId: string, tasks: ActionTask[]) =>
   post('/study-plan/tasks/bulk-from-report', { attempt_id: attemptId, tasks });

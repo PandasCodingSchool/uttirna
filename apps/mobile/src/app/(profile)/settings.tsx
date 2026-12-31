@@ -36,6 +36,7 @@ export default function SettingsScreen() {
       </V>
       <V style={s.group}>
         <Section title="Support" />
+        <MenuRow plain icon="feedback" title="Help" onPress={go('help')} />
         <MenuRow plain icon="feedback" title="Send feedback" onPress={go('feedback')} />
       </V>
       <Press style={s.signOut} onPress={() => signOut().finally(() => router.replace('/entry-welcome'))}>
