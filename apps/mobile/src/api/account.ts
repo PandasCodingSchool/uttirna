@@ -1,8 +1,12 @@
+import { File } from 'expo-file-system';
 import { login } from './auth';
 import { adoptSession, api, post, TokenResponse, User } from './client';
 
 export type ProfileChanges = Partial<
   Pick<User, 'full_name' | 'username' | 'state' | 'leaderboard_display' | 'subject_proficiency' | 'preferred_language'> & {
+    profile_image: string;
+    phone: string;
+    bio: string;
     target_exam: string;
     target_year: string;
   }
@@ -35,11 +39,15 @@ export const saveReminders = (changes: Partial<Reminders>) =>
   api<Reminders>('/notifications/settings', { method: 'PUT', body: JSON.stringify(changes) });
 
 export type FeedbackCategory = 'BUG' | 'CONTENT' | 'IDEA' | 'OTHER';
-export function sendFeedback(category: FeedbackCategory, message: string) {
+/** `uri` is the image's address on the phone. */
+export type Screenshot = { uri: string; name: string };
+export function sendFeedback(category: FeedbackCategory, message: string, screenshot?: Screenshot | null) {
   const form = new FormData();
   form.append('category', category);
   form.append('message', message);
   form.append('page_url', 'mobile app');
+  // Expo's fetch reads the bytes from a File; it rejects React Native's { uri } form
+  if (screenshot) form.append('screenshot', new File(screenshot.uri) as unknown as Blob, screenshot.name);
   return api('/feedback', { method: 'POST', body: form });
 }
 

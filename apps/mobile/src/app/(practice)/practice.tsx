@@ -1,21 +1,29 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView } from 'react-native';
-import { Exam, examStatuses, ExamStatuses, listExams, listSubjects } from '../../api/practice';
+import { Exam, examStatuses, ExamStatuses, ExamType, listExams, listExamTypes, listSubjects } from '../../api/practice';
 import { useAuth } from '../../auth/AuthProvider';
-import { makeStyles } from '../../theme';
+import { makeStyles, useTheme } from '../../theme';
 import { Screen, Press, T, V } from '../../ui/primitives';
 import { Notice } from '../../ui/state';
 import { TabBar } from '../../ui/TabBar';
+import { Art_f524ca, Art_ff5d78 } from '../../ui/art';
+import { Chips } from '../../ui/choices';
+import { CustomTest } from '../../ui/custom-test';
+import { FilterSheet } from '../../ui/filter-sheet';
+import { go } from '../../ui/nav';
 
-type Tab = 'year' | 'subject';
-type Data = { exams: Exam[]; statuses: ExamStatuses; subjects: { name: string; count: number }[] };
+type Tab = 'year' | 'subject' | 'custom';
+type Data = { exams: Exam[]; types: ExamType[]; statuses: ExamStatuses; subjects: { name: string; count: number }[] };
 
 const length = (minutes: number) => (minutes % 60 ? `${minutes} min` : `${minutes / 60} ${minutes === 60 ? 'hour' : 'hours'}`);
 
 export default function PracticeScreen() {
   const s = useStyles();
+  const { colors: c } = useTheme();
   const { user } = useAuth();
+  const [type, setType] = useState(0);
+  const [filtering, setFiltering] = useState(false);
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(params.tab === 'subject' ? 'subject' : 'year');
   const [data, setData] = useState<Data | null>(null);
@@ -23,19 +31,32 @@ export default function PracticeScreen() {
 
   const load = useCallback(() => {
     setError(null);
-    Promise.all([listExams(), examStatuses(), listSubjects()]).then(
-      ([exams, statuses, subjects]) => setData({ exams, statuses, subjects }),
+    // Exam types only drive the chips, so the screen still works without them.
+    Promise.all([listExams(), examStatuses(), listSubjects(), listExamTypes().catch(() => [])]).then(
+      ([exams, statuses, subjects, types]) => setData({ exams, statuses, subjects, types }),
       (e) => setError(e instanceof Error ? e.message : 'Couldn’t load practice.'),
     );
   }, []);
   useFocusEffect(load);
 
+  const years = [...new Set((data?.exams ?? []).flatMap((e) => (e.source_year ? [e.source_year] : [])))].sort((a, b) => b - a);
+  const types = (data?.types ?? []).filter((t) => data?.exams.some((e) => e.exam_type_id === t.id));
+  const papers = (data?.exams ?? []).filter((e) => !type || e.exam_type_id === type);
+
   return (
     <Screen top="bg" bottom="nav">
       <V style={s.screen}>
-        <T style={s.title}>Practice</T>
+        <V style={s.header}>
+          <T style={s.title}>Practice</T>
+          <Press style={s.icon} onPress={go('search')} accessibilityLabel="Search">
+            <Art_f524ca color={c.ink} />
+          </Press>
+          <Press style={s.icon} onPress={go('notifications')} accessibilityLabel="Notifications">
+            <Art_ff5d78 color={c.ink} />
+          </Press>
+        </V>
         <V style={s.tabs}>
-          {([['year', 'Year-wise'], ['subject', 'By subject']] as const).map(([key, label]) => (
+          {([['year', 'Year-wise'], ['subject', 'By subject'], ['custom', 'Custom test']] as const).map(([key, label]) => (
             <Press key={key} style={[s.tab, tab === key && s.tabOn]} onPress={() => setTab(key)} accessibilityState={{ selected: tab === key }}>
               <T style={tab === key ? s.tabTextOn : s.tabText}>{label}</T>
             </Press>
@@ -43,8 +64,20 @@ export default function PracticeScreen() {
         </V>
         {!data ? (
           <Notice message={error} action="Try again" onPress={load} />
+        ) : tab === 'custom' ? (
+          <CustomTest subjects={data.subjects} years={years} />
         ) : (
           <ScrollView style={s.screen} contentContainerStyle={s.list}>
+            {tab === 'year' ? (
+              <V style={s.chipRow}>
+                <Press style={s.filters} onPress={() => setFiltering(true)}>
+                  <T style={s.filtersText}>Filters</T>
+                </Press>
+                {types.length > 1 ? (
+                  <Chips items={types.map((t) => ({ label: t.name, value: t.id }))} selected={[type]} onPress={(id) => setType(type === id ? 0 : id)} />
+                ) : null}
+              </V>
+            ) : null}
             <Press style={s.card} onPress={() => router.push('/mistakes')}>
               <V style={s.grow}>
                 <T style={s.name}>Mistake notebook</T>
@@ -53,24 +86,30 @@ export default function PracticeScreen() {
               {user?.subscription_tier === 'PREMIUM' ? null : <T style={s.badge}>Pro</T>}
             </Press>
             {tab === 'year' ? (
-              data.exams.length ? (
-                data.exams.map((e) => {
-                  const done = data.statuses[String(e.id)];
+              papers.length ? (
+                papers.map((e) => {
+                  const st = data.statuses[String(e.id)];
+                  const running = st?.in_progress_attempt_id;
+                  const done = !running && st?.completed_attempt_id;
                   return (
                     <Press
                       key={e.id}
                       style={s.card}
                       onPress={() =>
-                        done?.completed_attempt_id
-                          ? router.push({ pathname: '/report-summary', params: { attempt: String(done.completed_attempt_id), exam: String(e.id) } })
-                          : router.push({ pathname: '/test-intro', params: { exam: String(e.id) } })
+                        running
+                          ? router.push({ pathname: '/test-question', params: { exam: String(e.id) } })
+                          : done
+                            ? router.push({ pathname: '/report-summary', params: { attempt: String(done), exam: String(e.id) } })
+                            : router.push({ pathname: '/test-intro', params: { exam: String(e.id) } })
                       }
                     >
                       <V style={s.grow}>
                         <T style={s.name}>{e.name}</T>
                         <T style={s.sub}>{`${e.total_questions} questions · ${length(e.total_duration_minutes)}`}</T>
                       </V>
-                      <T style={s.badge}>{done?.completed_attempt_id ? String(done.total_score ?? '') : 'Start'}</T>
+                      <T style={[s.badge, running ? s.resume : null]}>
+                        {running ? `${st?.in_progress_answered ?? 0} of ${st?.in_progress_total ?? 0} · Resume` : done ? String(st?.total_score ?? '') : 'Start'}
+                      </T>
                     </Press>
                   );
                 })
@@ -91,6 +130,7 @@ export default function PracticeScreen() {
             )}
           </ScrollView>
         )}
+        <FilterSheet visible={filtering} onClose={() => setFiltering(false)} years={years} />
         <TabBar active="practice" />
       </V>
     </Screen>
@@ -100,7 +140,13 @@ export default function PracticeScreen() {
 const useStyles = makeStyles((c) => ({
   screen: { flex: 1, backgroundColor: c.bg },
   grow: { flex: 1 },
-  title: { fontFamily: 'Manrope_800ExtraBold', fontSize: 26, color: c.ink, paddingHorizontal: 20, paddingTop: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 12, paddingTop: 8 },
+  title: { flex: 1, fontFamily: 'Manrope_800ExtraBold', fontSize: 26, color: c.ink },
+  icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  filters: { minHeight: 36, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: c.ln2, backgroundColor: c.sf, alignItems: 'center', justifyContent: 'center' },
+  filtersText: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: c.ink },
+  resume: { color: c.ambInk },
   tabs: { flexDirection: 'row', gap: 4, margin: 16, padding: 3, borderRadius: 14, backgroundColor: c.sf2 },
   tab: { flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: c.sf },

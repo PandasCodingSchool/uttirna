@@ -5,6 +5,8 @@ import { ApiError } from '../../api/client';
 import { listMistakes, Mistake } from '../../api/practice';
 import { makeStyles, useTheme } from '../../theme';
 import { Art_34f6c7 } from '../../ui/art';
+import { Chips, Segment } from '../../ui/choices';
+import { Icon } from '../../ui/menu';
 import { back, go } from '../../ui/nav';
 import { Screen, Press, T, V } from '../../ui/primitives';
 import { Notice } from '../../ui/state';
@@ -32,7 +34,10 @@ export default function MistakesScreen() {
   }, [view]);
   useFocusEffect(load);
 
-  const items = data?.view === view ? data.items : null;
+  const loaded = data?.view === view ? data.items : null;
+  const [subject, setSubject] = useState('');
+  const subjects = [...new Set(loaded?.map((m) => m.subject).filter((x): x is string => !!x))];
+  const items = loaded && (subject && subjects.includes(subject) ? loaded.filter((m) => m.subject === subject) : loaded);
 
   return (
     <Screen top="bg" bottom="bg">
@@ -41,7 +46,13 @@ export default function MistakesScreen() {
           <Press style={s.close} onPress={back('practice')} accessibilityLabel="Back">
             <Art_34f6c7 color={c.ink} />
           </Press>
-          <T style={s.title}>Mistake notebook</T>
+          <V style={s.grow}>
+            <T style={s.title}>Mistake notebook</T>
+            {data ? <T style={s.sub}>{`${data.open} question${data.open === 1 ? '' : 's'}`}</T> : null}
+          </V>
+          <Press style={s.close} onPress={go('search')} accessibilityLabel="Search">
+            <Icon name="search" color={c.ink} size={22} />
+          </Press>
         </V>
         {locked ? (
           <Notice message={locked} action="See Pro plans" onPress={go('plans')} />
@@ -49,19 +60,21 @@ export default function MistakesScreen() {
           <Notice message={error} action="Try again" onPress={load} />
         ) : (
           <>
-            <V style={s.tabs}>
-              {([['all', `All · ${data?.open ?? 0}`], ['frequent', `Missed often · ${data?.frequent ?? 0}`]] as const).map(([key, label]) => (
-                <Press key={key} style={[s.tab, view === key && s.tabOn]} onPress={() => setView(key)} accessibilityState={{ selected: view === key }}>
-                  <T style={view === key ? s.tabTextOn : s.tabText}>{label}</T>
-                </Press>
-              ))}
+            <V style={s.filters}>
+              <Segment<View> items={[{ label: `All · ${data?.open ?? 0}`, value: 'all' }, { label: `Missed 2+ · ${data?.frequent ?? 0}`, value: 'frequent' }]} value={view} onChange={setView} />
+              {subjects.length > 1 ? (
+                <Chips items={[{ label: 'All subjects', value: '' }, ...subjects.map((x) => ({ label: x, value: x }))]} selected={[subject]} onPress={setSubject} />
+              ) : null}
             </V>
             <ScrollView style={s.screen} contentContainerStyle={s.list}>
-              {items.length ? (
+              {items?.length ? (
                 items.map((m) => (
-                  <V key={m.question_id} style={s.card}>
+                  <V key={m.question_id} style={s.item}>
+                    <V style={s.itemHead}>
+                      <T style={s.meta}>{[m.subject, m.exam_name, m.source_year].filter(Boolean).join(' · ')}</T>
+                      <T style={[s.badge, m.wrong_count > 1 && s.badgeBad]}>{`Missed ${m.wrong_count}×`}</T>
+                    </V>
                     <T style={s.question} numberOfLines={3}>{m.question_text}</T>
-                    <T style={s.sub}>{[m.subject, m.exam_name, m.source_year, `missed ${m.wrong_count}×`].filter(Boolean).join(' · ')}</T>
                   </V>
                 ))
               ) : (
@@ -87,13 +100,14 @@ const useStyles = makeStyles((c) => ({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: 'Manrope_800ExtraBold', fontSize: 20, color: c.ink },
-  tabs: { flexDirection: 'row', gap: 4, margin: 16, padding: 3, borderRadius: 14, backgroundColor: c.sf2 },
-  tab: { flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: c.sf },
-  tabText: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: c.ink2 },
-  tabTextOn: { fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: c.ink },
-  list: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
-  card: { backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 14, padding: 14, gap: 6 },
+  grow: { flex: 1 },
+  filters: { paddingHorizontal: 16, paddingTop: 8, gap: 10 },
+  list: { paddingHorizontal: 16, paddingBottom: 16 },
+  item: { paddingVertical: 14, gap: 6, borderBottomWidth: 1, borderBottomColor: c.ln },
+  itemHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  meta: { flex: 1, fontFamily: 'Manrope_700Bold', fontSize: 12, color: c.mut },
+  badge: { fontFamily: 'Manrope_800ExtraBold', fontSize: 12, color: c.ink2, backgroundColor: c.sf2, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
+  badgeBad: { color: c.badInk, backgroundColor: c.sf },
   question: { fontFamily: 'Mukta_400Regular', fontSize: 16, color: c.ink, lineHeight: 24 },
   sub: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
   footer: { padding: 16 },

@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView } from 'react-native';
 import { fetchHome, HomeData } from '../../api/home';
@@ -41,6 +41,8 @@ export default function HomeScreen() {
   const tasks = mine?.tasks ?? [];
   const done = tasks.filter((t) => t.done).length;
   const solved = mine?.stats.totalQuestionsAttempted ?? 0;
+  const fresh = !!mine && !solved && !mine.stats.totalExams;
+  const resume = mine?.resume;
 
   return (
     <Screen top="mist" bottom="nav">
@@ -65,14 +67,14 @@ export default function HomeScreen() {
             </V>
           </V>
           <V style={s.s7}>
-            <T style={s.s8}>{name ? `${greeting()}, ${name}` : greeting()}</T>
+            <T style={s.s8}>{[fresh ? 'Welcome' : greeting(), name].filter(Boolean).join(', ')}</T>
           </V>
           {exam ? (
             <V style={s.s9}>
               <T style={s.s10}>{exam}</T>
             </V>
           ) : null}
-          {mine ? (
+          {mine && !fresh ? (
             <>
               <V style={s.s16}>
                 <V style={s.s15}>
@@ -123,6 +125,18 @@ export default function HomeScreen() {
             </V>
           ) : (
             <>
+              {resume ? (
+                <Press style={[s.s47, s.s28]} onPress={() => router.push({ pathname: '/test-question', params: { exam: resume.exam } })} accessibilityLabel={`Resume ${resume.name}`}>
+                  <V style={s.s26}>
+                    <T style={s.s23}>Resume test</T>
+                    <T style={s.s24}>{resume.name}</T>
+                    <T style={s.s25}>{`Q ${resume.question} of ${resume.total} · ${resume.minutes} min left`}</T>
+                  </V>
+                  <V style={s.s27}>
+                    <T style={s.play}>▶</T>
+                  </V>
+                </Press>
+              ) : null}
               {tasks.length ? (
                 <V>
                   <V style={s.s32}>
@@ -150,10 +164,21 @@ export default function HomeScreen() {
                     </Press>
                   ))}
                 </V>
+              ) : fresh ? (
+                <>
+                  <T style={s.s30}>Your numbers</T>
+                  <V style={[s.s47, s.centre]}>
+                    <T style={s.s45}>Nothing here yet, and that’s fine</T>
+                    <T style={[s.s46, s.centreText]}>Solve a few questions and your accuracy, streak and rank will show up here.</T>
+                  </V>
+                  <Press style={s.warmup} onPress={() => router.push({ pathname: '/practice-question', params: { count: '10', name: 'Warm-up' } })}>
+                    <T style={s.s24}>Try a 10-question warm-up</T>
+                  </Press>
+                </>
               ) : (
                 <Press style={s.s47} onPress={go('practice')}>
-                  <T style={s.s45}>{solved ? 'Nothing planned for today' : 'Nothing here yet, and that’s fine'}</T>
-                  <T style={s.s46}>Solve a few questions and your accuracy, streak and rank will show up here.</T>
+                  <T style={s.s45}>Nothing planned for today</T>
+                  <T style={s.s46}>Practise a few questions to keep your streak going.</T>
                 </Press>
               )}
               {mine.revisionDue ? (
@@ -250,6 +275,10 @@ const useStyles = makeStyles((c) => ({
   s55: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: c.onAmb },
   s56: { position: 'absolute', right: 16, bottom: 84, height: 50, paddingHorizontal: 18, borderRadius: 25, backgroundColor: c.amb, gap: 8, boxShadow: `0px 4px 14px ${c.shadow}`, flexDirection: 'row', alignItems: 'center' },
   s57: { backgroundColor: c.bg, flex: 1 },
+  play: { fontSize: 14, color: c.onPri },
+  centre: { alignItems: 'center', paddingVertical: 24 },
+  centreText: { textAlign: 'center' },
+  warmup: { minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: c.ln2, backgroundColor: c.sf, alignItems: 'center', justifyContent: 'center' },
   note: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
   noteText: { fontFamily: 'Manrope_400Regular', fontSize: 15, color: c.ink2, textAlign: 'center', lineHeight: 22 },
   retry: { height: 48, paddingHorizontal: 28, borderRadius: 14, backgroundColor: c.pri, alignItems: 'center', justifyContent: 'center' },

@@ -6,19 +6,26 @@ import { recordAnswer, reviewQuestions, solutionFor, subjectQuestions, ReviewSou
 import type { Language, Question, Solution } from '../../api/questions';
 import { useAuth } from '../../auth/AuthProvider';
 import { makeStyles, useTheme } from '../../theme';
-import { Art_e02685 } from '../../ui/art';
+import { Art_54b76e, Art_e02685, Art_f1e90e } from '../../ui/art';
 import { back, go } from '../../ui/nav';
 import { Screen, Press, T, V } from '../../ui/primitives';
 import { BookmarkButton } from '../../ui/bookmark';
-import { LanguageToggle, Options, QuestionBody } from '../../ui/question';
+import { LanguageToggle, Options, QuestionBody, SHORT_NAME } from '../../ui/question';
 import { Answered, PracticeSummary, useHardwareBack } from '../../ui/practice-summary';
 import { Notice } from '../../ui/state';
+import { ReadingSheet } from '../../ui/reading';
+import { ReportSheet } from '../../ui/report-sheet';
 
 export default function PracticeQuestionScreen() {
   const s = useStyles();
   const { colors: c } = useTheme();
-  const { subject = '', topic, source, q: query = '', start = '' } = useLocalSearchParams<{ subject?: string; topic?: string; source?: ReviewSource; q?: string; start?: string }>();
-  const title = source === 'mistakes' ? 'Your mistakes' : source === 'revision' ? 'Due for revision' : source === 'bookmarks' ? 'Your bookmarks' : source === 'search' ? `Results for “${query}”` : subject || topic;
+  const { subject = '', topic = '', subtopic = '', years = '', difficulty = '', count = '', name = '', source, q: query = '', start = '' } = useLocalSearchParams<{
+    subject?: string; topic?: string; subtopic?: string; years?: string; difficulty?: string; count?: string; name?: string;
+    source?: ReviewSource; q?: string; start?: string;
+  }>();
+  // A custom practice stops at the number asked for.
+  const cap = Number(count) || Infinity;
+  const title = source === 'mistakes' ? 'Your mistakes' : source === 'revision' ? 'Due for revision' : source === 'bookmarks' ? 'Your bookmarks' : source === 'search' ? `Results for “${query}”` : name || subject || topic;
   const { user } = useAuth();
   const second = (['hi', 'mr'].includes(user?.preferred_language ?? '') ? user!.preferred_language : 'en') as Language;
 
@@ -31,6 +38,8 @@ export default function PracticeQuestionScreen() {
   const [loaded, setLoaded] = useState<{ key: string; solution: Solution } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [limit, setLimit] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const [reporting, setReporting] = useState<string | null>(null);
   // This sitting's answers, for the report shown on finishing or leaving
   const [answers, setAnswers] = useState<Answered[]>([]);
   const [report, setReport] = useState<'left' | 'finished' | null>(null);
@@ -39,9 +48,11 @@ export default function PracticeQuestionScreen() {
     (page: number) => {
       setError(null);
       setSet(null);
-      (source ? reviewQuestions(source, source === 'search' ? `?q=${encodeURIComponent(query)}&start=${start}` : '') : subjectQuestions(subject, page, topic)).then(
+      (source ? reviewQuestions(source, source === 'search' ? `?q=${encodeURIComponent(query)}&start=${start}` : '') : subjectQuestions({ subject, topic, subtopic, years, difficulty }, page)).then(
         (res) => {
-          setSet({ items: res.items, page, pages: res.pages, total: res.total });
+          // Pages hold 20, so a capped practice may end part-way through one.
+          const total = Math.min(res.total, cap);
+          setSet({ items: res.items.slice(0, total - (page - 1) * 20), page, pages: Math.min(res.pages, Math.ceil(total / 20)), total });
           setIndex(0);
           setPicked(null);
           setChecked(false);
@@ -49,7 +60,7 @@ export default function PracticeQuestionScreen() {
         (e) => setError(e instanceof Error ? e.message : 'Couldn’t load questions.'),
       );
     },
-    [subject, topic, source, query, start],
+    [subject, topic, subtopic, years, difficulty, cap, source, query, start],
   );
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a fetch on mount; state is set after the request starts
   useEffect(() => load(1), [load]);
@@ -115,13 +126,21 @@ export default function PracticeQuestionScreen() {
               </T>
             ) : null}
           </V>
-          {report ? null : (
-            <>
-              {q ? <BookmarkButton questionId={q.question_id} /> : null}
-              <LanguageToggle second={second} value={lang} onChange={setLang} />
-            </>
-          )}
+          {report ? null : <T style={s.untimed}>Untimed</T>}
         </V>
+        {report || !q ? null : (
+          <V style={s.tools}>
+            <LanguageToggle second={second} value={lang} onChange={setLang} />
+            <V style={s.grow} />
+            <Press style={s.close} onPress={() => setReading(true)} accessibilityLabel="Text size">
+              <Art_54b76e color={c.ink} />
+            </Press>
+            <BookmarkButton questionId={q.question_id} />
+            <Press style={s.close} onPress={() => setReporting(q.question_id)} accessibilityLabel="Report a problem">
+              <Art_f1e90e color={c.ink} />
+            </Press>
+          </V>
+        )}
 
         {report ? (
           <PracticeSummary answers={answers} onMore={report === 'left' && !limit ? () => setReport(null) : undefined} onDone={leave} />
@@ -134,7 +153,7 @@ export default function PracticeQuestionScreen() {
         ) : (
           <>
             <ScrollView key={q.question_id} style={s.grow} contentContainerStyle={s.body}>
-              <QuestionBody q={{ ...q, text: q.question_text }} lang={lang} />
+              <QuestionBody q={{ ...q, text: q.question_text }} lang={lang} second={second} />
               <Options
                 options={q.options.map((o) => ({ ...o, text: o.option_text }))}
                 lang={lang}
@@ -162,6 +181,8 @@ export default function PracticeQuestionScreen() {
             </V>
           </>
         )}
+        <ReadingSheet visible={reading} onClose={() => setReading(false)} secondName={second === 'en' ? null : SHORT_NAME[second]} />
+        <ReportSheet questionId={reporting} about={[title, q?.source_year].filter(Boolean).join(' · ')} onClose={() => setReporting(null)} />
       </V>
     </Screen>
   );
@@ -170,10 +191,12 @@ export default function PracticeQuestionScreen() {
 const useStyles = makeStyles((c) => ({
   screen: { flex: 1, backgroundColor: c.bg },
   grow: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 8, backgroundColor: c.sf, borderBottomWidth: 1, borderBottomColor: c.ln },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 8, backgroundColor: c.sf },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink },
   sub: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
+  untimed: { fontFamily: 'Manrope_700Bold', fontSize: 12, color: c.mut, marginRight: 8 },
+  tools: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 6, backgroundColor: c.sf, borderBottomWidth: 1, borderBottomColor: c.ln },
   body: { padding: 20, gap: 12 },
   card: { backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 14, padding: 16, gap: 8 },
   explain: { fontFamily: 'Mukta_400Regular', fontSize: 16, color: c.ink, lineHeight: 26 },

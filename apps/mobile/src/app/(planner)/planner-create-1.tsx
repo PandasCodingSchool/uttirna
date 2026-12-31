@@ -19,13 +19,17 @@ export default function PlannerCreate1Screen() {
   // Start from the last plan's choices; a draft already being edited is kept
   const load = useCallback(async () => {
     const [list, settings] = await Promise.all([plannerExams(), plannerSettings()]);
-    setExams(list.exam_types.flatMap((g) => g.syllabi.map((x) => [x.id, x.label] as const)));
+    const syllabi = list.exam_types.flatMap((g) => g.syllabi.map((x) => [x.id, x.label] as const));
+    setExams(syllabi);
     draft.settings = settings;
     if (!draft.req) {
       const prefs = { ...DEFAULTS, ...settings.prefs, exam_date: null, subjects: null, subject_days: {}, weak_first: false };
       prefs.syllabus_id = list.default_syllabus_id ?? 0;
       if (!settings.pro) prefs.days = Math.min(prefs.days, settings.free_max_days);
       draft.req = prefs;
+    } else if (!syllabi.some(([id]) => id === draft.req?.syllabus_id)) {
+      // The draft's syllabus may have been added or withdrawn since it was started
+      draft.req = { ...draft.req, syllabus_id: list.default_syllabus_id ?? 0, subjects: null, subject_days: {} };
     }
     update({});
     return settings;

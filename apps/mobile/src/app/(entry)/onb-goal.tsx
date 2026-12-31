@@ -25,7 +25,7 @@ export default function OnbGoalScreen() {
   const perDay = days.length && hours ? Math.round((hours * 60) / days.length) : 0;
   const rest = DAYS.filter((_, i) => !days.includes(i)).map(([, n]) => n.split(',')[0]);
   const summary = days.length
-    ? `${days.length} day${days.length > 1 ? 's' : ''} · about ${Math.floor(perDay / 60)} h ${perDay % 60} min a day${rest.length ? ` · ${rest.join(', ')} off` : ''}`
+    ? `${days.length} day${days.length > 1 ? 's' : ''} ${hours ? ` · about ${Math.floor(perDay / 60)} h ${perDay % 60} min a day` : ''}${rest.length ? ` · ${rest.join(', ')} off` : ''}`
     : 'Pick at least one study day';
 
   return (

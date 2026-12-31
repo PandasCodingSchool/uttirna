@@ -9,13 +9,48 @@ export type Exam = {
   total_marks: number;
   marks_per_question?: number | null;
   negative_marks_per_question?: number | null;
+  source_year?: number | null;
+  exam_type_id?: number | null;
 };
 
+export type ExamType = { id: number; name: string };
+
+/** What narrows a set of questions, for both untimed practice and a custom test. */
+export type QuestionFilters = { subject?: string; topic?: string; subtopic?: string; years?: string; difficulty?: string };
+
 /** Per exam id: the score of a finished attempt, when there is one. */
-export type ExamStatuses = Record<string, { completed_attempt_id?: number | null; total_score?: number | null }>;
+export type ExamStatuses = Record<string, {
+  completed_attempt_id?: number | null;
+  total_score?: number | null;
+  in_progress_attempt_id?: number | null;
+  in_progress_answered?: number | null;
+  in_progress_total?: number | null;
+}>;
 
 export const listExams = () => api<Exam[]>('/exams?is_active=true');
 export const examStatuses = () => api<ExamStatuses>('/attempts/status-by-exam');
+export const listExamTypes = () => api<ExamType[]>('/exam-types');
+
+type Topic = { name: string; subtopics?: { name: string }[] };
+export const syllabusTree = () => api<{ subjects: { name: string; topics?: Topic[] }[] }>('/syllabus').then((r) => r.subjects);
+
+/** The query string /questions understands for these filters. */
+const questionQuery = (f: QuestionFilters) =>
+  Object.entries({ subject_name: f.subject, topic_name: f.topic, subtopic_name: f.subtopic, exam_year: f.years, difficulty: f.difficulty })
+    .filter(([, v]) => v)
+    .map(([k, v]) => `&${k}=${encodeURIComponent(v!)}`)
+    .join('');
+
+export const countQuestions = (f: QuestionFilters) => api<{ total: number }>(`/questions?limit=1${questionQuery(f)}`).then((r) => r.total);
+
+/** How many questions a custom test with these filters can draw from. */
+export const countTestQuestions = (f: QuestionFilters) => {
+  const q = Object.entries({ dynamic_subject: f.subject, dynamic_years: f.years, dynamic_difficulty: f.difficulty })
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${k}=${encodeURIComponent(v!)}`)
+    .join('&');
+  return api<{ count: number }>(`/attempts/dynamic-question-count?${q}`).then((r) => r.count);
+};
 
 export async function listSubjects(): Promise<{ name: string; count: number }[]> {
   const { subjects } = await api<{ subjects: { name: string }[] }>('/syllabus');
@@ -28,10 +63,8 @@ export async function listSubjects(): Promise<{ name: string; count: number }[]>
   return counted.filter((s) => s.count > 0);
 }
 
-export const subjectQuestions = (subject: string, page: number, topic?: string) =>
-  api<{ items: Question[]; pages: number; total: number }>(
-    `/questions?page=${page}&limit=20${subject ? `&subject_name=${encodeURIComponent(subject)}` : ''}${topic ? `&topic_name=${encodeURIComponent(topic)}` : ''}`,
-  );
+export const subjectQuestions = (filters: QuestionFilters, page: number) =>
+  api<{ items: Question[]; pages: number; total: number }>(`/questions?page=${page}&limit=20${questionQuery(filters)}`);
 
 /** Counts toward the free plan's daily limit; fails with code DAILY_QUESTION_LIMIT-style errors once it is used up. */
 export const recordAnswer = (questionId: string, optionId: string) =>

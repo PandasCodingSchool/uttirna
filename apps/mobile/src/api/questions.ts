@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, post } from './client';
 import { API_URL } from './config';
 
 export type Language = 'en' | 'hi' | 'mr';
@@ -40,3 +40,9 @@ export const listQuestions = (page: number, limit: number) =>
 
 export const getSolution = (questionId: string, lang: Language) =>
   api<Solution>(`/questions/${questionId}/solution?language=${lang}`, { auth: false });
+
+export type ReportReason = 'WRONG_ANSWER' | 'TYPO' | 'OTHER';
+
+/** `OTHER` needs a description; a second open report on the same question is refused with 409. */
+export const reportQuestion = (questionId: string, reason: ReportReason, description?: string) =>
+  post(`/questions/${questionId}/report`, { reason, description });

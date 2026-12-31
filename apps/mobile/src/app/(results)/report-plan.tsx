@@ -1,12 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { ScrollView } from 'react-native';
 import { ActionTask, addReportTasks, examReport } from '../../api/reports';
 import { makeStyles } from '../../theme';
-import { Button, Note, Page } from '../../ui/form';
+import { Button, Note } from '../../ui/form';
 import { go } from '../../ui/nav';
 import { Card, Check, useLoad } from '../../ui/planner';
-import { T, V } from '../../ui/primitives';
+import { Screen, T, V } from '../../ui/primitives';
 import { Pending } from '../../ui/report';
+import { ReportHeader, ReportTabs } from '../../ui/report-header';
 
 const keyOf = (t: ActionTask) => t.task_id ?? t.title;
 
@@ -38,21 +40,10 @@ export default function ReportPlanScreen() {
   };
 
   return (
-    <Page
-      title="Study plan from this test"
-      from="analytics"
-      footer={
-        tasks.length ? (
-          <>
-            {failed ? <Note tone="bad">{failed}</Note> : null}
-            {added.length ? <Note tone="ok">Added to your planner.</Note> : null}
-            {chosen.length ? (
-              <Button label={saving ? 'Adding…' : `Add ${chosen.length} ${chosen.length === 1 ? 'task' : 'tasks'} to my plan`} onPress={add} disabled={saving} />
-            ) : null}
-            {added.length ? <Button label="Open planner" quiet onPress={go('planner-today')} /> : null}
-          </>
-        ) : undefined
-      }>
+    <Screen top="bg" bottom="bg">
+      <ReportHeader attempt={attempt} />
+      <ReportTabs attempt={attempt} tab="Study plan" />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }}>
       {!data ? (
         <Pending error={error} reload={reload} what="A study plan from your test" />
       ) : tasks.length === 0 ? (
@@ -81,11 +72,23 @@ export default function ReportPlanScreen() {
           );
         })
       )}
-    </Page>
+      </ScrollView>
+      {tasks.length ? (
+        <V style={s.footer}>
+          {failed ? <Note tone="bad">{failed}</Note> : null}
+          {added.length ? <Note tone="ok">Added to your planner.</Note> : null}
+          {chosen.length ? (
+            <Button label={saving ? 'Adding…' : `Add ${chosen.length} ${chosen.length === 1 ? 'task' : 'tasks'} to my plan`} onPress={add} disabled={saving} />
+          ) : null}
+          {added.length ? <Button label="Open planner" quiet onPress={go('planner-today')} /> : null}
+        </V>
+      ) : null}
+    </Screen>
   );
 }
 
 const useStyles = makeStyles((c) => ({
+  footer: { padding: 16, gap: 8 },
   row: { flexDirection: 'row', gap: 6 },
   text: { flex: 1, gap: 2 },
   title: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: c.ink },

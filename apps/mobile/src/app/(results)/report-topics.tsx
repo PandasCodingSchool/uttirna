@@ -1,7 +1,10 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { examReport, minutesText } from '../../api/reports';
-import { Chips, Heading, Note, Page } from '../../ui/form';
+import { ScrollView } from 'react-native';
+import { Chips, Heading, Note } from '../../ui/form';
+import { Screen } from '../../ui/primitives';
+import { ReportHeader, ReportTabs } from '../../ui/report-header';
 import { Bar, Card, useLoad } from '../../ui/planner';
 import { Pending } from '../../ui/report';
 
@@ -20,7 +23,10 @@ export default function ReportTopicsScreen() {
   const difficulty = data?.matrices_summary.difficulty_breakdown ?? [];
 
   return (
-    <Page title="Subjects and topics" from="analytics">
+    <Screen top="bg" bottom="bg">
+      <ReportHeader attempt={attempt} />
+      <ReportTabs attempt={attempt} tab="Topics" />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
       {!data ? (
         <Pending error={error} reload={reload} what="Topic and subject analysis" />
       ) : (
@@ -50,6 +56,7 @@ export default function ReportTopicsScreen() {
           ) : null}
         </>
       )}
-    </Page>
+      </ScrollView>
+    </Screen>
   );
 }
