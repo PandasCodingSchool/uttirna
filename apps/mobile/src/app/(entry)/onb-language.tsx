@@ -69,8 +69,7 @@ export default function OnbLanguageScreen() {
                     <T style={on ? s.s14 : s.s19}>{l.sub}</T>
                   </V>
                 )}
-                {plain ? <V style={s.s21} /> : null}
-                {on ? <Art_37d227 /> : null}
+                {on ? <Art_37d227 /> : <V style={s.s21} />}
               </Press>
             );
           })}

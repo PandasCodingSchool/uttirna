@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import {
-  attemptQuestions, attemptState, heartbeat, Response, savedResponse, saveResponses, startAttempt, submitAttempt, TestQuestion,
+  attemptQuestions, attemptState, Confidence, heartbeat, Response, savedResponse, saveResponses, startAttempt, submitAttempt, TestQuestion,
 } from '../api/attempts';
 import type { Language } from '../api/questions';
 
-export type Mine = { optionId: string | null; marked: boolean; seconds: number };
-const BLANK: Mine = { optionId: null, marked: false, seconds: 0 };
+export type Mine = { optionId: string | null; marked: boolean; seconds: number; confidence: Confidence | null };
+const BLANK: Mine = { optionId: null, marked: false, seconds: 0, confidence: null };
 
 /**
  * One timed test: loads or resumes it, keeps the clock, saves answers as they are given and submits.
  * Anything not yet saved goes up again with the next save and with the submission.
  */
 export function useAttempt(examId: string, language: Language | undefined, onSubmitted: (attemptId: string) => void) {
-  const [attempt, setAttempt] = useState<{ id: string; language: Language; questions: TestQuestion[] } | null>(null);
+  const [attempt, setAttempt] = useState<{ id: string; name: string; language: Language; questions: TestQuestion[] } | null>(null);
+  const [paused, setPaused] = useState(false);
+  const stopped = useRef(false);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, Mine>>({});
   const [remaining, setRemaining] = useState(0);
@@ -36,7 +38,7 @@ export function useAttempt(examId: string, language: Language | undefined, onSub
 
   const toResponse = (id: string): Response => {
     const a = all.current[id] ?? BLANK;
-    return { question_id: id, selected_option_id: a.optionId, is_marked_for_review: a.marked, time_spent_seconds: Math.round(a.seconds) };
+    return { question_id: id, selected_option_id: a.optionId, is_marked_for_review: a.marked, time_spent_seconds: Math.round(a.seconds), confidence_level: a.confidence };
   };
 
   const save = useCallback(async (attemptId: string) => {
@@ -68,6 +70,7 @@ export function useAttempt(examId: string, language: Language | undefined, onSub
               optionId: r.selected_option_id == null ? null : String(r.selected_option_id),
               marked: r.is_marked_for_review,
               seconds: r.time_spent_seconds,
+              confidence: r.confidence_level ?? null,
             };
           }),
       );
@@ -77,7 +80,7 @@ export function useAttempt(examId: string, language: Language | undefined, onSub
       setAnswers(restored);
       setRemaining(state.remaining_seconds);
       setIndex(Math.min(Math.max(0, state.current_question_index - 1), questions.length - 1));
-      setAttempt({ id: String(id), language: state.language ?? language ?? 'en', questions });
+      setAttempt({ id: String(id), name: state.exam_name, language: state.language ?? language ?? 'en', questions });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Couldn’t start the test.');
     }
@@ -114,7 +117,7 @@ export function useAttempt(examId: string, language: Language | undefined, onSub
     if (!attempt) return;
     let ticks = 0;
     const timer = setInterval(() => {
-      if (done.current || AppState.currentState === 'background') return;
+      if (done.current || stopped.current || AppState.currentState === 'background') return;
       left.current = Math.max(0, left.current - 1);
       setRemaining(left.current);
       const id = current.current;
@@ -139,7 +142,8 @@ export function useAttempt(examId: string, language: Language | undefined, onSub
 
   const pick = (optionId: string | null) => {
     if (!attempt) return;
-    change(questionId, { optionId });
+    // A cleared answer has no confidence.
+    change(questionId, optionId ? { optionId } : { optionId, confidence: null });
     save(attempt.id);
   };
   const toggleMark = () => {
@@ -148,5 +152,20 @@ export function useAttempt(examId: string, language: Language | undefined, onSub
     save(attempt.id);
   };
 
-  return { attempt, index, setIndex, answers, remaining, error, notice, submitting, load, pick, toggleMark, submit };
+  const rate = (confidence: Confidence) => {
+    if (!attempt || !all.current[questionId]?.optionId) return;
+    change(questionId, { confidence: all.current[questionId].confidence === confidence ? null : confidence });
+    save(attempt.id);
+  };
+  /** Stops the clock and records where it stopped. */
+  const pause = (on: boolean) => {
+    stopped.current = on;
+    setPaused(on);
+    if (on && attempt) {
+      heartbeat(attempt.id, left.current).catch(() => {});
+      save(attempt.id);
+    }
+  };
+
+  return { attempt, index, setIndex, answers, remaining, error, notice, submitting, paused, load, pick, toggleMark, rate, pause, submit };
 }

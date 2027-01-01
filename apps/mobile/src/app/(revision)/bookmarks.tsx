@@ -4,8 +4,9 @@ import { Difficulty, listBookmarks, removeBookmark } from '../../api/library';
 import { solutionFor } from '../../api/practice';
 import { makeStyles } from '../../theme';
 import { Button, Chips, Input, Note, Page } from '../../ui/form';
+import { ListRow } from '../../ui/list';
 import { useLoad } from '../../ui/planner';
-import { Press, T, V } from '../../ui/primitives';
+import { Press, T } from '../../ui/primitives';
 import { Notice } from '../../ui/state';
 
 const LEVELS = [['ALL', 'All'], ['EASY', 'Easy'], ['MEDIUM', 'Medium'], ['HARD', 'Hard']] as const;
@@ -42,9 +43,10 @@ export default function BookmarksScreen() {
   const filtered = !!q.trim() || level !== 'ALL';
   return (
     <Page
-      title={data && !filtered ? `Bookmarks · ${data.total}` : 'Bookmarks'}
+      title="Bookmarks"
+      subtitle={data && !filtered ? `${data.total} question${data.total === 1 ? '' : 's'}` : undefined}
       from="more"
-      footer={data?.total && !filtered ? <Button label="Practise my bookmarks" onPress={() => router.push({ pathname: '/practice-question', params: { source: 'bookmarks' } })} /> : null}>
+      footer={data?.total && !filtered ? <Button label={`Practise all ${data.total}`} onPress={() => router.push({ pathname: '/practice-question', params: { source: 'bookmarks' } })} /> : null}>
       <Input label="Search" value={q} onChangeText={setQ} placeholder="Words in the question" />
       <Chips options={LEVELS} value={level} onChange={setLevel} />
       {!data ? (
@@ -56,17 +58,22 @@ export default function BookmarksScreen() {
             <Note>{filtered ? 'No bookmarks match.' : 'Nothing saved yet. Tap the bookmark icon on a question to keep it here.'}</Note>
           ) : null}
           {data.items.map((b) => (
-            <V key={b.question_id} style={s.card}>
-              <Press onPress={() => show(b.question_id)} accessibilityState={{ expanded: open === b.question_id }}>
-                <T style={s.text} numberOfLines={open === b.question_id ? undefined : 3}>{b.question_text}</T>
-              </Press>
-              <Note>{[b.exam_name, b.source_year, b.difficulty.toLowerCase()].filter(Boolean).join(' · ')}</Note>
-              {open === b.question_id ? <T style={s.answer}>{answers[b.question_id] ?? 'Loading…'}</T> : null}
-              <V style={s.actions}>
-                <Press style={s.action} onPress={() => show(b.question_id)}><T style={s.link}>{open === b.question_id ? 'Hide' : 'Explanation'}</T></Press>
-                <Press style={s.action} onPress={() => remove(b.question_id)}><T style={s.link}>Remove</T></Press>
-              </V>
-            </V>
+            <ListRow
+              key={b.question_id}
+              icon="bookmarks"
+              title={b.question_text}
+              lines={open === b.question_id ? undefined : 2}
+              meta={[b.exam_name, b.source_year, b.difficulty.toLowerCase()].filter(Boolean).join(' · ')}
+              chevron
+              onPress={() => show(b.question_id)}
+            >
+              {open === b.question_id ? (
+                <>
+                  <T style={s.answer}>{answers[b.question_id] ?? 'Loading…'}</T>
+                  <Press style={s.action} onPress={() => remove(b.question_id)}><T style={s.link}>Remove bookmark</T></Press>
+                </>
+              ) : null}
+            </ListRow>
           ))}
           {data.items.length < data.total && limit < 100 ? <Button label="Show more" quiet onPress={() => setLimit(limit + 20)} /> : null}
         </>
@@ -76,10 +83,7 @@ export default function BookmarksScreen() {
 }
 
 const useStyles = makeStyles((c) => ({
-  card: { backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 16, padding: 14, gap: 6 },
-  text: { fontFamily: 'Mukta_400Regular', fontSize: 16, color: c.ink, lineHeight: 24 },
   answer: { fontFamily: 'Mukta_400Regular', fontSize: 15, color: c.ink2, lineHeight: 24, borderTopWidth: 1, borderTopColor: c.ln, paddingTop: 8 },
-  actions: { flexDirection: 'row', justifyContent: 'space-between' },
   action: { minHeight: 36, justifyContent: 'center' },
   link: { fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: c.priInk },
 }));

@@ -2,6 +2,8 @@ import { API_BASE } from './config';
 import { secureDelete, secureGet, secureSet } from './storage';
 
 const REFRESH_KEY = 'uttirna.refresh_token';
+const TIMEOUT_MS = 30_000;
+const UPLOAD_TIMEOUT_MS = 90_000;
 
 export class ApiError extends Error {
   /** `code` names a known refusal, such as the free plan's daily limit. */
@@ -28,6 +30,9 @@ export type User = {
   leaderboard_display?: 'USERNAME' | 'NAME' | null;
   subject_proficiency?: Record<string, number> | null;
   onboarding_completed: boolean;
+  profile_image?: string | null;
+  phone?: string | null;
+  bio?: string | null;
   must_change_password: boolean;
   mfa_setup_required: boolean;
   today_questions_attempted?: number | null;
@@ -68,8 +73,12 @@ function messageFrom(body: unknown, fallback: string): string {
 
 async function send(path: string, init: RequestInit & { auth?: boolean } = {}): Promise<Response> {
   const { auth = true, headers, ...rest } = init;
+  // fetch has no time limit of its own: a connection that never opens would leave a button spinning for good.
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), rest.body instanceof FormData ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
   try {
     return await fetch(`${API_BASE}${path}`, {
+      signal: stop.signal,
       ...rest,
       headers: {
         // A form upload sets its own content type, with the part boundary.
@@ -82,6 +91,8 @@ async function send(path: string, init: RequestInit & { auth?: boolean } = {}): 
     });
   } catch {
     throw new ApiError(0, 'Can’t reach the server. Check your connection and try again.');
+  } finally {
+    clearTimeout(timer);
   }
 }
 

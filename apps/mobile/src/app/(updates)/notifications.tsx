@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { Linking } from 'react-native';
 import { markAllRead, markRead, notificationFeed } from '../../api/library';
 import { makeStyles } from '../../theme';
-import { Button, Heading, Note, Page } from '../../ui/form';
+import { Button, Note, Page } from '../../ui/form';
+import { ListRow } from '../../ui/list';
+import { IconName, Section } from '../../ui/menu';
 import { go } from '../../ui/nav';
 import { useLoad } from '../../ui/planner';
-import { Press, T, V } from '../../ui/primitives';
+import { Press, T } from '../../ui/primitives';
 import { Notice } from '../../ui/state';
 
 /** The app screen for a notification's web address; null when the app has nothing to show for it. */
@@ -29,11 +31,22 @@ function screenFor(url: string | null): Href | null {
   return exam ? { pathname: '/test-intro', params: { exam: exam[1] } } : null;
 }
 
+// The server's times are UTC, with or without saying so
+const parse = (iso: string) => new Date(/[zZ]|\+\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
+const isToday = (iso: string | null) => !!iso && parse(iso).toDateString() === new Date().toDateString();
 const when = (iso: string | null) => {
   if (!iso) return '';
-  // The server's times are UTC, with or without saying so
-  const d = new Date(/[zZ]|\+\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const d = parse(iso);
+  return isToday(iso) ? d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+};
+
+const iconFor = (screen: Href | null): IconName => {
+  const to = JSON.stringify(screen ?? '');
+  if (to.includes('challenge')) return 'challenges';
+  if (to.includes('revision')) return 'mistakes';
+  if (to.includes('affairs') || to.includes('ca-article')) return 'affairs';
+  if (to.includes('planner')) return 'milestones';
+  return 'announcements';
 };
 
 type Item = { key: string; title: string; message: string; date: string | null; unread: boolean; screen: Href | null; link: string | null };
@@ -70,33 +83,32 @@ export default function NotificationsScreen() {
   };
 
   const row = (n: Item) => (
-    <V key={n.key} style={[s.card, n.unread && s.unread]}>
-      <Press onPress={() => press(n)} accessibilityLabel={n.title} style={s.body}>
-        <V style={s.head}>
-          <T style={s.title}>{n.title}</T>
-          {n.unread ? <V style={s.dot} accessibilityLabel="Unread" /> : null}
-        </V>
-        <T style={s.message} numberOfLines={open === n.key ? undefined : 2}>{n.message}</T>
-        <Note>{when(n.date)}</Note>
-      </Press>
+    <ListRow key={n.key} icon={iconFor(n.screen)} title={n.title} meta={when(n.date)} bold={n.unread} dot={n.unread} onPress={() => press(n)}>
+      {open === n.key && n.message ? <T style={s.message}>{n.message}</T> : null}
       {open === n.key && n.link?.startsWith('http') ? (
         <Press style={s.action} onPress={() => Linking.openURL(n.link!)}><T style={s.link}>Open link</T></Press>
       ) : null}
-    </V>
+    </ListRow>
   );
+  const all = [...unread, ...earlier];
+  const today = all.filter((n) => isToday(n.date));
+  const older = all.filter((n) => !isToday(n.date));
 
   return (
-    <Page title="Notifications" from="home" footer={unread.length ? <Button label="Mark all read" quiet onPress={() => act(markAllRead)} /> : null}>
+    <Page
+      title="Notifications"
+      from="home"
+      right={unread.length ? <Press style={s.action} onPress={() => act(markAllRead)}><T style={s.link}>Mark all read</T></Press> : null}>
       {!data ? (
         <Notice message={error?.message} action="Try again" onPress={reload} />
       ) : (
         <>
           {failed ? <Note tone="bad">{failed}</Note> : null}
-          {unread.length ? <Heading>New</Heading> : null}
-          {unread.map(row)}
-          {earlier.length ? <Heading>Announcements</Heading> : null}
-          {earlier.map(row)}
-          {!unread.length && !earlier.length ? (
+          {today.length ? <Section title="Today" /> : null}
+          {today.map(row)}
+          {older.length ? <Section title="Earlier" /> : null}
+          {older.map(row)}
+          {!all.length ? (
             <>
               <Note>You’re all caught up.</Note>
               <Button label="Notification settings" quiet onPress={go('notif-settings')} />
@@ -109,13 +121,7 @@ export default function NotificationsScreen() {
 }
 
 const useStyles = makeStyles((c) => ({
-  card: { backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
-  unread: { borderColor: c.pri },
-  body: { gap: 4 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { flex: 1, fontFamily: 'Manrope_700Bold', fontSize: 15, color: c.ink },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.amb },
-  message: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: c.ink2, lineHeight: 20 },
-  action: { minHeight: 36, justifyContent: 'center' },
+  message: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: c.ink2, lineHeight: 20, paddingTop: 4 },
+  action: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 4 },
   link: { fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: c.priInk },
 }));

@@ -6,7 +6,7 @@ import { back } from './nav';
 import { Field, Press, Screen, T, V } from './primitives';
 
 /** A titled, scrolling page with a back button. `footer` stays pinned under the content. */
-export function Page({ title, from, footer, children }: { title: string; from: string; footer?: ReactNode; children: ReactNode }) {
+export function Page({ title, subtitle, right, from, footer, children }: { title: string; subtitle?: string; right?: ReactNode; from: string; footer?: ReactNode; children: ReactNode }) {
   const s = useStyles();
   const { colors: c } = useTheme();
   return (
@@ -16,7 +16,11 @@ export function Page({ title, from, footer, children }: { title: string; from: s
           <Press style={s.close} onPress={back(from)} accessibilityLabel="Back">
             <Art_34f6c7 color={c.ink} />
           </Press>
-          <T style={s.title}>{title}</T>
+          <V style={s.screen0}>
+            <T style={s.title}>{title}</T>
+            {subtitle ? <T style={s.subtitle}>{subtitle}</T> : null}
+          </V>
+          {right}
         </V>
         <ScrollView style={s.screen} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
           {children}
@@ -47,7 +51,9 @@ export function Input({ label, ...rest }: { label: string } & React.ComponentPro
   );
 }
 
-export function Chips<V_ extends string | number>({ label, options, value, onChange }: {
+export function Chips<V_ extends string | number>({ label, options, value, onChange, equal }: {
+  /** Share the row evenly, as a rating scale does. */
+  equal?: boolean;
   label?: string;
   options: readonly (readonly [V_, string])[];
   value: V_ | null | undefined;
@@ -61,7 +67,7 @@ export function Chips<V_ extends string | number>({ label, options, value, onCha
         {options.map(([key, text]) => {
           const on = key === value;
           return (
-            <Press key={key} style={[s.chip, on && s.chipOn]} onPress={() => onChange(key)} accessibilityState={{ selected: on }}>
+            <Press key={key} style={[s.chip, equal && s.screen0, on && s.chipOn]} onPress={() => onChange(key)} accessibilityState={{ selected: on }}>
               <T style={on ? s.chipTextOn : s.chipText}>{text}</T>
             </Press>
           );
@@ -139,6 +145,7 @@ const useStyles = makeStyles((c) => ({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: 'Manrope_800ExtraBold', fontSize: 20, color: c.ink },
+  subtitle: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
   body: { padding: 16, gap: 12 },
   footer: { padding: 16, gap: 8 },
   heading: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15, color: c.ink, marginTop: 8 },

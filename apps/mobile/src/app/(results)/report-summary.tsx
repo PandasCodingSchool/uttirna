@@ -7,6 +7,7 @@ import { makeStyles } from '../../theme';
 import { Heading, Note, Row } from '../../ui/form';
 import { Card, useLoad } from '../../ui/planner';
 import { Pending } from '../../ui/report';
+import { ReportHeader, ReportTabs } from '../../ui/report-header';
 import { Screen, Press, T, V } from '../../ui/primitives';
 import { Notice } from '../../ui/state';
 
@@ -27,36 +28,53 @@ export default function ReportSummaryScreen() {
   // Of the questions answered, as on the Progress screens
   const answered = result ? result.correct_count + result.incorrect_count : 0;
   const insight = report.data?.matrices_summary.llm_insight;
-  const open = (pathname: '/report-topics' | '/report-behaviour' | '/report-plan') => () => router.push({ pathname, params: { attempt } });
+  const steps = report.data?.matrices_summary.actionable_tasks?.slice(0, 3) ?? [];
+  const go = (pathname: '/report-questions' | '/report-behaviour' | '/report-plan' | '/report-readiness', params: Record<string, string> = {}) => () =>
+    router.push({ pathname, params: { attempt, ...params } });
 
   return (
     <Screen top="bg" bottom="bg">
       <V style={s.screen}>
+        <ReportHeader attempt={attempt} />
         {!result ? (
           <Notice message={error} action="Try again" onPress={load} />
         ) : (
-          <ScrollView contentContainerStyle={s.body}>
-            <T style={s.label}>Your score</T>
-            <T style={s.score}>{result.raw_score}</T>
-            <T style={s.label}>{`out of ${result.max_score}`}</T>
-            <V style={s.row}>
-              {[
-                [result.correct_count, 'right'],
-                [result.incorrect_count, 'wrong'],
-                [result.unattempted_count, 'blank'],
-                [answered ? `${Math.round((result.correct_count * 100) / answered)}%` : '–', 'accuracy'],
-              ].map(([value, label]) => (
-                <V key={label} style={s.stat}>
-                  <T style={s.value}>{value}</T>
-                  <T style={s.sub}>{label}</T>
-                </V>
-              ))}
+          <ScrollView contentContainerStyle={s.scroll}>
+            <V style={s.top}>
+              <T style={s.score}>{result.raw_score}</T>
+              <T style={s.sub}>{`out of ${result.max_score}${answered ? ` · ${Math.round((result.correct_count * 100) / answered)}% accuracy` : ''}`}</T>
+              <V style={s.row}>
+                {(
+                  [
+                    ['✓ Right', result.correct_count],
+                    ['✕ Wrong', result.incorrect_count],
+                    ['– Skipped', result.unattempted_count],
+                  ] as const
+                ).map(([label, value]) => (
+                  <V key={label} style={s.stat}>
+                    <T style={s.sub}>{label}</T>
+                    <T style={s.value}>{value}</T>
+                  </V>
+                ))}
+              </V>
             </V>
-            <V style={s.analysis}>
+            <ReportTabs attempt={attempt} tab="Summary" />
+            <V style={s.body}>
               {!report.data ? (
                 <Pending error={report.error} reload={report.reload} what="Detailed analysis" />
               ) : (
                 <>
+                  {steps.length ? <Heading>Your next steps</Heading> : null}
+                  {steps.map((t, i) => (
+                    <Press key={t.task_id ?? t.title} style={s.step} onPress={go('/report-plan')}>
+                      <T style={s.number}>{i + 1}</T>
+                      <V style={s.screen}>
+                        <T style={s.stepTitle}>{t.title}</T>
+                        {t.reasoning ? <T style={s.sub} numberOfLines={2}>{t.reasoning}</T> : null}
+                      </V>
+                      <T style={s.sub}>›</T>
+                    </Press>
+                  ))}
                   {(
                     [
                       ['What went well', insight?.strengths],
@@ -72,47 +90,45 @@ export default function ReportSummaryScreen() {
                       </Card>
                     ) : null,
                   )}
-                  <Row title="Subjects and topics" onPress={open('/report-topics')} />
-                  <Row title="Time and answer changes" onPress={open('/report-behaviour')} />
-                  <Row title="Study plan from this test" onPress={open('/report-plan')} />
+                  <Row title="Time and answer changes" onPress={go('/report-behaviour')} />
+                  <Row title="Exam readiness" onPress={go('/report-readiness')} />
                 </>
               )}
+              {/* A custom test has no intro page: starting its id again draws the same questions. */}
+              {exam ? (
+                <Row title="Retake this test" onPress={() => router.replace({ pathname: exam.startsWith('DYN_') ? '/test-question' : '/test-intro', params: { exam } })} />
+              ) : null}
             </V>
           </ScrollView>
         )}
-        <V style={s.footer}>
-          {result ? (
-            <Press style={s.again} onPress={() => router.push({ pathname: '/report-questions', params: { attempt } })}>
-              <T style={s.againText}>Review answers</T>
+        {result ? (
+          <V style={s.footer}>
+            <Press style={s.button} onPress={go('/report-questions', result.incorrect_count ? { filter: 'wrong' } : {})}>
+              <T style={s.buttonText}>
+                {result.incorrect_count ? `Review ${result.incorrect_count} mistake${result.incorrect_count === 1 ? '' : 's'}` : 'Review answers'}
+              </T>
             </Press>
-          ) : null}
-          {result && exam ? (
-            <Press style={s.again} onPress={() => router.replace({ pathname: '/test-intro', params: { exam } })}>
-              <T style={s.againText}>Retake test</T>
-            </Press>
-          ) : null}
-          <Press style={s.button} onPress={() => router.dismissTo('/practice')}>
-            <T style={s.buttonText}>Back to practice</T>
-          </Press>
-        </V>
+          </V>
+        ) : null}
       </V>
     </Screen>
   );
 }
 
 const useStyles = makeStyles((c) => ({
-  screen: { flex: 1, backgroundColor: c.bg },
-  body: { alignItems: 'center', padding: 24, gap: 6 },
-  label: { fontFamily: 'Manrope_400Regular', fontSize: 15, color: c.ink2 },
-  score: { fontFamily: 'Manrope_800ExtraBold', fontSize: 56, color: c.ink },
-  row: { flexDirection: 'row', gap: 8, marginTop: 24, alignSelf: 'stretch' },
-  stat: { flex: 1, alignItems: 'center', backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 14, paddingVertical: 12 },
-  value: { fontFamily: 'Manrope_800ExtraBold', fontSize: 20, color: c.ink },
+  screen: { flex: 1 },
+  scroll: { paddingBottom: 16 },
+  top: { paddingHorizontal: 16, paddingBottom: 12, gap: 2 },
+  score: { fontFamily: 'Manrope_800ExtraBold', fontSize: 48, color: c.ink },
   sub: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
-  analysis: { alignSelf: 'stretch', gap: 10, marginTop: 16 },
-  footer: { padding: 16, gap: 8 },
-  again: { height: 48, borderRadius: 14, borderWidth: 1, borderColor: c.ln2, backgroundColor: c.sf, alignItems: 'center', justifyContent: 'center' },
-  againText: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: c.ink },
+  row: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  stat: { flex: 1, backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 14, padding: 10 },
+  value: { fontFamily: 'Manrope_800ExtraBold', fontSize: 20, color: c.ink },
+  body: { padding: 16, gap: 10 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 14, padding: 12 },
+  number: { width: 32, height: 32, borderRadius: 10, backgroundColor: c.ambT, color: c.ambInk, textAlign: 'center', lineHeight: 32, fontFamily: 'Manrope_800ExtraBold', overflow: 'hidden' },
+  stepTitle: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink },
+  footer: { padding: 16 },
   button: { height: 52, borderRadius: 14, backgroundColor: c.pri, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15, color: c.onPri },
 }));

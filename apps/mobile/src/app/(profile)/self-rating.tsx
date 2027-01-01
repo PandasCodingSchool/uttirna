@@ -45,7 +45,7 @@ export default function SelfRatingScreen() {
       <Note>1 = just starting · 5 = confident</Note>
       {subjects && !subjects.length ? <Note>No subjects have been added yet.</Note> : null}
       {subjects?.map((name) => (
-        <Chips key={name} label={name} options={SCALE} value={ratings[name]} onChange={(n) => setRatings((r) => ({ ...r, [name]: n }))} />
+        <Chips key={name} equal label={name} options={SCALE} value={ratings[name]} onChange={(n) => setRatings((r) => ({ ...r, [name]: n }))} />
       ))}
     </Page>
   );
