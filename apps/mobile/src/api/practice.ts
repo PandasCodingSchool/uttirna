@@ -16,7 +16,7 @@ export type Exam = {
 export type ExamType = { id: number; name: string };
 
 /** What narrows a set of questions, for both untimed practice and a custom test. */
-export type QuestionFilters = { subject?: string; topic?: string; subtopic?: string; years?: string; difficulty?: string };
+export type QuestionFilters = { subject?: string; subjects?: string[]; topic?: string; subtopic?: string; years?: string; difficulty?: string };
 
 /** Per exam id: the score of a finished attempt, when there is one. */
 export type ExamStatuses = Record<string, {
@@ -48,6 +48,7 @@ export const countTestQuestions = (f: QuestionFilters) => {
   const q = Object.entries({ dynamic_subject: f.subject, dynamic_years: f.years, dynamic_difficulty: f.difficulty })
     .filter(([, v]) => v)
     .map(([k, v]) => `${k}=${encodeURIComponent(v!)}`)
+    .concat((f.subjects ?? []).map((v) => `dynamic_subjects=${encodeURIComponent(v)}`))
     .join('&');
   return api<{ count: number }>(`/attempts/dynamic-question-count?${q}`).then((r) => r.count);
 };
@@ -100,3 +101,11 @@ export const reviewQuestions = (source: ReviewSource, query = '') =>
     pages: 1,
     total: r.items.length,
   }));
+
+export type Progress = { name: string; total: number; attempted: number };
+/** Per subject, or per topic of one subject. */
+export const practiceProgress = (subject?: string) =>
+  api<{ rows: Progress[] }>(`/questions/progress${subject ? `?subject_name=${encodeURIComponent(subject)}` : ''}`).then((r) => r.rows);
+
+export type TopicFrequency = { years: number[]; topics: { topic: string; total: number; by_year: number[] }[] };
+export const topicFrequency = (subject: string) => api<TopicFrequency>(`/questions/topic-frequency?subject_name=${encodeURIComponent(subject)}`);

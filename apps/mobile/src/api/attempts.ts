@@ -36,11 +36,18 @@ export type Result = {
 export const startAttempt = (examId: string, language?: Language) =>
   post<{ attempt_id: string }>('/attempts/start', { exam_id: examId, language });
 /** Draws a new test from the question bank. The returned exam_id resumes it through startAttempt. */
-export const startCustomAttempt = (filters: { subject?: string; years?: string; difficulty?: string }, count: number, language?: Language) =>
+export const startCustomAttempt = (
+  filters: { subject?: string; subjects?: string[]; years?: string; difficulty?: string },
+  count: number,
+  language?: Language,
+  weakFirst?: boolean,
+) =>
   post<{ attempt_id: string; exam_id: string }>('/attempts/start', {
     exam_id: 'dynamic',
     language,
     dynamic_subject: filters.subject,
+    dynamic_subjects: filters.subjects,
+    dynamic_weak_first: weakFirst,
     dynamic_years: filters.years,
     dynamic_difficulty: filters.difficulty,
     dynamic_limit: count,

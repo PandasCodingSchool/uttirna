@@ -1,10 +1,11 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { changePassword } from '../../api/account';
 import { useAuth } from '../../auth/AuthProvider';
 import { Button, Heading, Input, Note, Page, Row } from '../../ui/form';
 
 export default function SecurityScreen() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [saving, setSaving] = useState(false);
@@ -29,6 +30,9 @@ export default function SecurityScreen() {
   return (
     <Page title="Security" from="settings">
       <Row title="Signed in as" detail={user?.email} />
+      <Heading>Where you’re signed in</Heading>
+      <Row title="This phone" detail="Your account stays signed in on one device at a time" />
+      <Button label="Sign out" quiet onPress={() => signOut().finally(() => router.replace('/entry-welcome'))} />
       <Heading>Change password</Heading>
       <Note>If you only use Google sign-in, there is no password to change here.</Note>
       <Input label="Current password" value={current} onChangeText={setCurrent} secureTextEntry autoCapitalize="none" />

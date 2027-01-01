@@ -11,9 +11,9 @@ export type Bookmark = {
   source_year: number | null;
 };
 
-export const listBookmarks = (opts: { limit: number; q?: string; difficulty?: Difficulty | null }) =>
-  api<{ items: Bookmark[]; total: number }>(
-    `/users/me/bookmarks?limit=${opts.limit}${opts.q ? `&q=${encodeURIComponent(opts.q)}` : ''}${opts.difficulty ? `&difficulty=${opts.difficulty}` : ''}`,
+export const listBookmarks = (opts: { limit: number; q?: string; difficulty?: Difficulty | null; subject?: string }) =>
+  api<{ items: Bookmark[]; total: number; subjects?: string[] }>(
+    `/users/me/bookmarks?limit=${opts.limit}${opts.q ? `&q=${encodeURIComponent(opts.q)}` : ''}${opts.difficulty ? `&difficulty=${opts.difficulty}` : ''}${opts.subject ? `&subject=${encodeURIComponent(opts.subject)}` : ''}`,
   );
 export const addBookmark = (questionId: string) => post(`/users/me/bookmarks/${questionId}`, {});
 export const removeBookmark = (questionId: string) => api(`/users/me/bookmarks/${questionId}`, { method: 'DELETE' });
@@ -25,6 +25,7 @@ export type Announcement = {
   description: string | null;
   link: string | null;
   publishedAt: string | null;
+  contentType?: string;
 };
 
 export type Unread = {

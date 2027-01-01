@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useOnboarding } from '../../auth/onboarding';
 import { StepHeader } from '../../ui/StepHeader';
@@ -19,8 +18,8 @@ const DAYS = [
 export default function OnbGoalScreen() {
   const s = useStyles();
   const { draft, patch } = useOnboarding();
-  // Study days are not stored by the server yet: this only shapes the summary line for now.
-  const [days, setDays] = useState<number[]>([0, 1, 2, 3, 4, 5]);
+  const days = draft.days;
+  const setDays = (next: (v: number[]) => number[]) => patch({ days: next(days) });
   const hours = Number(draft.hours) || 0;
   const perDay = days.length && hours ? Math.round((hours * 60) / days.length) : 0;
   const rest = DAYS.filter((_, i) => !days.includes(i)).map(([, n]) => n.split(',')[0]);
@@ -69,7 +68,7 @@ export default function OnbGoalScreen() {
         </V>
         <V style={s.s13} />
         <V style={s.s33}>
-          <Press style={[s.s31, !draft.hours && { opacity: 0.4 }]} disabled={!draft.hours} onPress={go('onb-language')}>
+          <Press style={[s.s31, (!draft.hours || !days.length) && { opacity: 0.4 }]} disabled={!draft.hours || !days.length} onPress={go('onb-language')}>
             <T style={s.s32}>{"Continue"}</T>
           </Press>
         </V>

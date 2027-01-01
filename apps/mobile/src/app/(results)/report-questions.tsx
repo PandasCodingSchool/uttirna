@@ -16,8 +16,8 @@ import { Notice } from '../../ui/state';
 
 type Answer = { id: string; picked: string | null; correct: string | null; solution: Solution };
 
-type Filter = 'all' | 'wrong' | 'skipped' | 'marked';
-type Row = { index: number; q: TestQuestion; mark?: QuestionResult; skipped: boolean; wrong: boolean; marked: boolean };
+type Filter = 'all' | 'wrong' | 'skipped' | 'marked' | 'guessed';
+type Row = { index: number; q: TestQuestion; mark?: QuestionResult; skipped: boolean; wrong: boolean; marked: boolean; guessed: boolean };
 
 /** A submitted test: the list of questions, then one at a time: what was picked, the right answer and why. */
 export default function ReportQuestionsScreen() {
@@ -54,7 +54,7 @@ export default function ReportQuestionsScreen() {
           const status = palette.get(q.question_number) ?? '';
           const mark = marks.get(q.question_number);
           const skipped = !status.includes('ANSWERED');
-          return { index: i, q, mark, skipped, wrong: !!mark && !skipped && !mark.is_correct, marked: status.includes('MARKED') };
+          return { index: i, q, mark, skipped, wrong: !!mark && !skipped && !mark.is_correct, marked: status.includes('MARKED'), guessed: mark?.confidence_level === 'GUESS' };
         });
         setTest({ questions, language: state.language ?? 'en', rows });
       },
@@ -104,11 +104,12 @@ export default function ReportQuestionsScreen() {
   };
 
   if (reading === null) {
-    const counts = { all: test?.rows.length ?? 0, wrong: 0, skipped: 0, marked: 0 };
+    const counts = { all: test?.rows.length ?? 0, wrong: 0, skipped: 0, marked: 0, guessed: 0 };
     test?.rows.forEach((r) => {
       if (r.wrong) counts.wrong += 1;
       if (r.skipped) counts.skipped += 1;
       if (r.marked) counts.marked += 1;
+      if (r.guessed) counts.guessed += 1;
     });
     const rows = test?.rows.filter((r) => filter === 'all' || r[filter]) ?? [];
     return (
@@ -121,7 +122,7 @@ export default function ReportQuestionsScreen() {
           ) : (
             <ScrollView contentContainerStyle={s.list}>
               <Chips
-                items={(['all', 'wrong', 'skipped', 'marked'] as const).map((value) => ({ value, label: `${value[0].toUpperCase()}${value.slice(1)} ${counts[value]}` }))}
+                items={(['all', 'wrong', 'skipped', 'marked', 'guessed'] as const).map((value) => ({ value, label: `${value[0].toUpperCase()}${value.slice(1)} ${counts[value]}` }))}
                 selected={[filter]}
                 onPress={setFilter}
               />

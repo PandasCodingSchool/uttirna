@@ -3,7 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { attemptResult, Result } from '../../api/attempts';
 import { examReport } from '../../api/reports';
-import { makeStyles } from '../../theme';
+import { makeStyles, useTheme } from '../../theme';
+import { CountUp } from '../../ui/charts/count-up';
+import { Donut } from '../../ui/charts/ring';
 import { Heading, Note, Row } from '../../ui/form';
 import { Card, useLoad } from '../../ui/planner';
 import { Pending } from '../../ui/report';
@@ -13,6 +15,7 @@ import { Notice } from '../../ui/state';
 
 export default function ReportSummaryScreen() {
   const s = useStyles();
+  const { colors: c } = useTheme();
   const { attempt = '', exam } = useLocalSearchParams<{ attempt?: string; exam?: string }>();
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,8 +44,24 @@ export default function ReportSummaryScreen() {
         ) : (
           <ScrollView contentContainerStyle={s.scroll}>
             <V style={s.top}>
-              <T style={s.score}>{result.raw_score}</T>
-              <T style={s.sub}>{`out of ${result.max_score}${answered ? ` · ${Math.round((result.correct_count * 100) / answered)}% accuracy` : ''}`}</T>
+              <V style={s.hero}>
+                <V style={s.screen}>
+                  <CountUp value={result.raw_score} style={s.score} />
+                  <T style={s.sub}>{`out of ${result.max_score}${answered ? ` · ${Math.round((result.correct_count * 100) / answered)}% accuracy` : ''}`}</T>
+                </V>
+                <Donut
+                  size={96}
+                  stroke={12}
+                  label={`${result.correct_count} right, ${result.incorrect_count} wrong, ${result.unattempted_count} skipped`}
+                  slices={[
+                    { label: 'Right', value: result.correct_count, color: c.ok },
+                    { label: 'Wrong', value: result.incorrect_count, color: c.bad },
+                    { label: 'Skipped', value: result.unattempted_count, color: c.faint },
+                  ]}>
+                  <T style={s.value}>{result.correct_count + result.incorrect_count + result.unattempted_count}</T>
+                  <T style={s.sub}>questions</T>
+                </Donut>
+              </V>
               <V style={s.row}>
                 {(
                   [
@@ -119,6 +138,7 @@ const useStyles = makeStyles((c) => ({
   screen: { flex: 1 },
   scroll: { paddingBottom: 16 },
   top: { paddingHorizontal: 16, paddingBottom: 12, gap: 2 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   score: { fontFamily: 'Manrope_800ExtraBold', fontSize: 48, color: c.ink },
   sub: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: c.mut },
   row: { flexDirection: 'row', gap: 8, marginTop: 10 },

@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView } from 'react-native';
@@ -37,7 +38,11 @@ export default function HomeScreen() {
   const mine = data && data.user.id === session?.id ? data : null;
   const user = mine?.user ?? session;
   const name = user?.full_name?.trim().split(/\s+/)[0];
-  const exam = [user?.target_exam, user?.target_year].filter(Boolean).join(' ');
+  const weeks = mine?.weeksToGo;
+  const exam = [
+    [user?.target_exam, user?.target_year].filter(Boolean).join(' '),
+    weeks ? `${weeks} week${weeks === 1 ? '' : 's'} to go` : '',
+  ].filter(Boolean).join(' · ');
   const tasks = mine?.tasks ?? [];
   const done = tasks.filter((t) => t.done).length;
   const solved = mine?.stats.totalQuestionsAttempted ?? 0;
@@ -47,7 +52,7 @@ export default function HomeScreen() {
   return (
     <Screen top="mist" bottom="nav">
       <V style={s.s57}>
-        <V style={s.s22}>
+        <LinearGradient colors={[c.mist, c.bg]} start={{ x: 0, y: 0 }} end={{ x: 0.35, y: 1.25 }} style={s.s22}>
           <V style={s.s0}>
             <Art_9dec00 />
           </V>
@@ -108,7 +113,7 @@ export default function HomeScreen() {
               </Press>
             </>
           ) : null}
-        </V>
+        </LinearGradient>
         <ScrollView showsVerticalScrollIndicator={false} style={s.s53} contentContainerStyle={s.s54}>
           {!mine ? (
             <V style={s.note}>
@@ -135,6 +140,12 @@ export default function HomeScreen() {
                   <V style={s.s27}>
                     <T style={s.play}>▶</T>
                   </V>
+                </Press>
+              ) : null}
+              {fresh && tasks.length ? (
+                <Press style={s.s47} onPress={go('planner-today')}>
+                  <T style={s.s45}>Your first week is ready</T>
+                  <T style={s.s46}>{`Day 1 has ${tasks.length} task${tasks.length === 1 ? '' : 's'}. Tap to start.`}</T>
                 </Press>
               ) : null}
               {tasks.length ? (
@@ -239,7 +250,7 @@ const useStyles = makeStyles((c) => ({
   s19: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 14, backgroundColor: c.sf, flexShrink: 1 },
   s20: { fontFamily: 'Manrope_700Bold', fontSize: 12, color: c.ink },
   s21: { gap: 6, marginTop: 14, flexDirection: 'row' },
-  s22: { flexShrink: 0, backgroundColor: c.mist, paddingTop: 12, paddingRight: 12, paddingBottom: 18, paddingLeft: 20, borderBottomRightRadius: 24, borderBottomLeftRadius: 24, overflow: 'hidden' },
+  s22: { flexShrink: 0, backgroundColor: c.mist, paddingTop: 12, paddingRight: 12, paddingBottom: 18, paddingLeft: 20, borderBottomWidth: 1, borderColor: c.ln, borderBottomRightRadius: 24, borderBottomLeftRadius: 24, overflow: 'hidden' },
   s23: { fontFamily: 'Manrope_700Bold', fontSize: 12, color: c.mut },
   s24: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15, color: c.ink },
   s25: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: c.ink2 },

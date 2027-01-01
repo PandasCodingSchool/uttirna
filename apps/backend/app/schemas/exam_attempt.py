@@ -22,6 +22,10 @@ class StartExamRequest(BaseModel):
     dynamic_difficulty: Optional[str] = None  # Comma separated EASY / MEDIUM / HARD, or "all"
     dynamic_sets: Optional[str] = None  # Comma separated paper sets e.g. SET_A,SET_B, or "all"
     dynamic_limit: Optional[int] = None
+    # Several subjects at once; used instead of dynamic_subject when given
+    dynamic_subjects: Optional[List[str]] = None
+    # Draw from the subtopics the student is weakest in first (Pro when free limits are on)
+    dynamic_weak_first: bool = False
 
     @field_validator("language")
     @classmethod

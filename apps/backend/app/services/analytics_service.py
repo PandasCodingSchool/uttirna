@@ -308,6 +308,16 @@ class AnalyticsService:
         if not all_questions:
             raise HTTPException(status_code=404, detail="Question-level diagnostic report not available.")
 
+        # How sure the student said they were ("Guessed" is a filter on this report). Added here so that
+        # reports cached or stored before this field existed carry it too; the cached rows stay untouched.
+        from app.db.models.analytics import ExamQuestionResponse
+        said = await self.session.exec(
+            select(ExamQuestionResponse.question_id, ExamQuestionResponse.confidence_level)
+            .where(ExamQuestionResponse.attempt_id == int(attempt_id))
+        )
+        confidence = {str(question_id): level for question_id, level in said.all()}
+        all_questions = [{**q, "confidence_level": confidence.get(str(q.get("question_id")))} for q in all_questions]
+
         total_q = len(all_questions)
 
         if page is not None and page >= 1:

@@ -35,29 +35,11 @@ export function Stats({ items }: { items: [string | number, string][] }) {
   );
 }
 
-/** A small column chart, oldest on the left. */
-export function Columns({ points }: { points: { label: string; value: number | null; text?: string }[] }) {
-  const s = useStyles();
-  const top = Math.max(...points.map((p) => p.value ?? 0), 0);
-  return (
-    <V style={s.chart}>
-      {points.map((p, i) => (
-        <V key={i} style={s.column}>
-          <T style={s.label}>{p.value === null ? '–' : (p.text ?? p.value)}</T>
-          <V style={[s.bar, { height: top && p.value ? Math.max(3, (p.value * 72) / top) : 3 }]} />
-          <T style={s.label} numberOfLines={1}>{p.label}</T>
-        </V>
-      ))}
-    </V>
-  );
-}
+export { Columns } from './charts/columns';
 
 const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', gap: 8 },
   stat: { flex: 1, alignItems: 'center', backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 4 },
   value: { fontFamily: 'Manrope_800ExtraBold', fontSize: 19, color: c.ink },
   label: { fontFamily: 'Manrope_400Regular', fontSize: 11, color: c.mut, textAlign: 'center' },
-  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
-  column: { flex: 1, alignItems: 'center', gap: 4 },
-  bar: { width: 28, borderRadius: 4, backgroundColor: c.pri },
 }));

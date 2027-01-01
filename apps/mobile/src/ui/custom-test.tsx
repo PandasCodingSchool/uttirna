@@ -7,6 +7,7 @@ import type { Language } from '../api/questions';
 import { useAuth } from '../auth/AuthProvider';
 import { makeStyles } from '../theme';
 import { Chips, Segment } from './choices';
+import { Toggle } from './form';
 import { Press, T, V } from './primitives';
 
 type Span = 'last5' | 'last10' | 'all' | 'pick';
@@ -17,7 +18,8 @@ const lastYears = (years: number[], n: number) => Array.from({ length: n }, (_, 
 export function CustomTest({ subjects, years }: { subjects: { name: string }[]; years: number[] }) {
   const s = useStyles();
   const { user } = useAuth();
-  const [subject, setSubject] = useState('');
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [weakFirst, setWeakFirst] = useState(false);
   const [span, setSpan] = useState<Span>('all');
   const [picked, setPicked] = useState<number[]>([]);
   const [count, setCount] = useState(25);
@@ -28,14 +30,18 @@ export function CustomTest({ subjects, years }: { subjects: { name: string }[]; 
 
   const chosenYears =
     span === 'pick' ? picked.join(',') : span === 'all' || !years.length ? '' : lastYears(years, span === 'last5' ? 5 : 10);
-  const filters: QuestionFilters = { subject: subject || undefined, years: chosenYears || undefined };
+  // One subject or none goes as before; several go as a list, which only a timed test can take
+  const several = chosen.length > 1;
+  const subject = chosen.length === 1 ? chosen[0] : '';
+  const filters: QuestionFilters = { subject: subject || undefined, subjects: several ? chosen : undefined, years: chosenYears || undefined };
   const incomplete = span === 'pick' && !picked.length;
-  const key = `${mode}|${subject}|${chosenYears}`;
+  const key = `${several ? 'test' : mode}|${chosen.join('~')}|${chosenYears}`;
 
   useEffect(() => {
     let current = true;
     const [wantedMode, wantedSubject, wantedYears] = key.split('|');
-    const f = { subject: wantedSubject || undefined, years: wantedYears || undefined };
+    const names = wantedSubject ? wantedSubject.split('~') : [];
+    const f = { subject: names.length === 1 ? names[0] : undefined, subjects: names.length > 1 ? names : undefined, years: wantedYears || undefined };
     (wantedMode === 'test' ? countTestQuestions(f) : countQuestions(f)).then(
       (n) => current && setFound({ key, n }),
       () => current && setError('Couldn’t count matching questions.'),
@@ -49,9 +55,11 @@ export function CustomTest({ subjects, years }: { subjects: { name: string }[]; 
   const size = available === null ? count : Math.min(count, available);
   const blocked = starting || incomplete || !available;
 
+  const timed = several || mode === 'test';
+
   const start = async () => {
     setError(null);
-    if (mode === 'practice') {
+    if (!timed) {
       router.push({
         pathname: '/practice-question',
         params: { subject: subject || '', years: chosenYears, count: String(size), name: subject || 'Mixed practice' },
@@ -61,7 +69,7 @@ export function CustomTest({ subjects, years }: { subjects: { name: string }[]; 
     setStarting(true);
     const language = (['hi', 'mr'].includes(user?.preferred_language ?? '') ? user!.preferred_language : 'en') as Language;
     try {
-      const { exam_id } = await startCustomAttempt(filters, count, language);
+      const { exam_id } = await startCustomAttempt(filters, count, language, weakFirst);
       router.push({ pathname: '/test-question', params: { exam: exam_id, language } });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Couldn’t start the test.');
@@ -73,11 +81,11 @@ export function CustomTest({ subjects, years }: { subjects: { name: string }[]; 
   return (
     <V style={s.wrap}>
       <ScrollView style={s.wrap} contentContainerStyle={s.body}>
-        <T style={s.label}>Subject</T>
+        <T style={s.label}>Subjects</T>
         <Chips
           items={[{ label: 'All subjects', value: '' }, ...subjects.map((x) => ({ label: x.name, value: x.name }))]}
-          selected={[subject]}
-          onPress={setSubject}
+          selected={chosen.length ? chosen : ['']}
+          onPress={(v) => setChosen((now) => (!v ? [] : now.includes(v) ? now.filter((x) => x !== v) : [...now, v]))}
         />
         <T style={s.label}>Years</T>
         <Segment<Span>
@@ -97,9 +105,11 @@ export function CustomTest({ subjects, years }: { subjects: { name: string }[]; 
         <T style={s.label}>Mode</T>
         <Segment<'practice' | 'test'>
           items={[{ label: 'Practice, untimed', value: 'practice' }, { label: 'Test, timed', value: 'test' }]}
-          value={mode}
+          value={timed ? 'test' : 'practice'}
           onChange={setMode}
         />
+        {several ? <T style={s.sub}>Several subjects run as a timed test.</T> : null}
+        {timed ? <Toggle title="Weak topics first" detail="Start with what you usually get wrong" on={weakFirst} onChange={setWeakFirst} /> : null}
         <T style={s.sub}>
           {incomplete ? 'Pick at least one year.' : available === null ? 'Counting questions…' : available === 0 ? 'No questions match these choices.' : `${available} questions match.`}
         </T>
@@ -107,7 +117,7 @@ export function CustomTest({ subjects, years }: { subjects: { name: string }[]; 
       </ScrollView>
       <V style={s.footer}>
         <Press style={[s.button, blocked && s.off]} disabled={blocked} onPress={start}>
-          <T style={s.buttonText}>{starting ? 'Starting…' : `Start ${size}-question ${mode === 'test' ? 'test' : 'practice'}`}</T>
+          <T style={s.buttonText}>{starting ? 'Starting…' : `Start ${size}-question ${timed ? 'test' : 'practice'}`}</T>
         </Press>
       </V>
     </V>

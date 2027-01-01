@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field as PField
 
 from app.core.deps import get_current_user
 from app.db.session import AsyncSession, get_async_session
+from app.db.models.enums import StudyActivityType
 from app.db.models.user import User
 from app.db.models.planner import PlannerSettings
 from app.services import free_plan
@@ -40,6 +41,7 @@ class PlanRequest(BaseModel):
     custom_title: str = PField(default="", max_length=60)
     weak_first: bool = False
     auto_catch: bool = True
+    off_days: List[int] = PField(default_factory=list, max_length=6)  # 0 = Sunday … 6 = Saturday
 
 
 class SettingsIn(BaseModel):
@@ -55,6 +57,8 @@ class FocusIn(BaseModel):
     minutes: int = PField(ge=1, le=240)
     task_id: Optional[int] = None
     subject: Optional[str] = PField(default=None, max_length=120)
+    activity_type: Optional[StudyActivityType] = None
+    note: Optional[str] = PField(default=None, max_length=300)
 
 
 def _fail(e: PlannerError) -> HTTPException:
@@ -189,7 +193,8 @@ async def catch_up(session: AsyncSession = Depends(get_async_session), user: Use
 
 @router.post("/focus")
 async def focus(body: FocusIn, session: AsyncSession = Depends(get_async_session), user: User = Depends(get_current_user)):
-    await svc.log_focus(session, user.id, body.minutes, body.task_id, body.subject)
+    await svc.log_focus(session, user.id, body.minutes, body.task_id, body.subject,
+                        body.activity_type, body.note)
     return {"ok": True}
 
 

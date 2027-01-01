@@ -15,6 +15,8 @@ export type PlanRequest = {
   /** 0 = Sunday … 6 = Saturday. */
   mock: number | null;
   rest: number | null;
+  /** Further weekdays without study. */
+  off_days?: number[];
   tail: boolean;
   mix: number;
   ca: boolean;
@@ -112,7 +114,9 @@ export const completeTask = (id: number) => post(`/study-plan/tasks/${id}/comple
 export const reopenTask = (id: number) => post(`/planner/tasks/${id}/reopen`, {});
 export const skipTask = (id: number) => post(`/planner/tasks/${id}/skip`, {});
 export const catchUp = () => post<{ moved: number }>('/planner/catch-up', {});
-export const logFocus = (minutes: number, taskId?: number, subject?: string) => post('/planner/focus', { minutes, task_id: taskId, subject });
+export type Activity = 'NEW_TOPIC' | 'REVISION' | 'PYQ' | 'MOCK_TEST' | 'CURRENT_AFFAIRS' | 'ANSWER_WRITING';
+export const logFocus = (minutes: number, taskId?: number, subject?: string, more?: { activity_type?: Activity; note?: string }) =>
+  post('/planner/focus', { minutes, task_id: taskId, subject, ...more });
 export const tracker = (range: 'week' | 'month') => api<Tracker>(`/planner/tracker?range=${range}`);
 export const revisionPlan = () => api<RevisionPlan>('/planner/revision-plan');
 export const addRevisionPlan = () => post<{ added: number }>('/planner/revision-plan/add', {});
@@ -127,3 +131,17 @@ export const dayLabel = (day: string) => {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return `${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][weekday(day)]} ${d.getUTCDate()} ${months[d.getUTCMonth()]}`;
 };
+
+/** A week-long plan from the onboarding answers. `studyDays` count from 0 = Monday. */
+export async function buildFirstWeek(weeklyHours: number, studyDays: number[]) {
+  const { default_syllabus_id } = await plannerExams();
+  if (!default_syllabus_id || !studyDays.length) return;
+  // The server counts weekdays from Sunday
+  const off = [0, 1, 2, 3, 4, 5, 6].filter((d) => !studyDays.includes(d)).map((d) => (d + 1) % 7);
+  await generatePlan({
+    syllabus_id: default_syllabus_id, days: 7, exam_date: null, subjects: null, subject_days: {},
+    hours: Math.min(14, Math.max(1, Math.round((weeklyHours / studyDays.length) * 2) / 2)),
+    mock: null, rest: off[0] ?? null, off_days: off, tail: false, mix: 2, ca: true, pyq: true,
+    custom_title: '', weak_first: false, auto_catch: true,
+  });
+}

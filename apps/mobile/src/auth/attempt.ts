@@ -1,3 +1,4 @@
+import { doneFeedback } from '../ui/haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import {
@@ -97,6 +98,7 @@ export function useAttempt(examId: string, language: Language | undefined, onSub
       setSubmitting(true);
       try {
         await submitAttempt(attempt.id, Object.keys(all.current).map(toResponse), reason);
+        doneFeedback();
         onSubmitted(attempt.id);
       } catch (e) {
         done.current = false;

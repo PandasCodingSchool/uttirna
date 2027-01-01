@@ -1,9 +1,11 @@
 import { useFocusEffect } from 'expo-router';
 import { ReactNode, useCallback, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import type { PlanRequest, PlannerSettings } from '../api/planner';
 import { makeStyles, useTheme } from '../theme';
 import { Art_f524ca, Art_ff5d78 } from './art';
+import { tapFeedback } from './haptics';
 import { go, switchTab } from './nav';
 import { Press, Screen, T, V } from './primitives';
 import { TabBar } from './TabBar';
@@ -72,30 +74,27 @@ export function useLoad<R>(load: () => Promise<R>) {
   return { data, error, reload };
 }
 
+export { Bar } from './charts/bar';
+
 export function Card({ children }: { children: ReactNode }) {
   const s = useStyles();
-  return <V style={s.card}>{children}</V>;
-}
-
-export function Bar({ label, done, total, value }: { label: string; done: number; total: number; value?: string }) {
-  const s = useStyles();
   return (
-    <V style={s.barRow}>
-      <V style={s.barHead}>
-        <T style={s.barLabel}>{label}</T>
-        <T style={s.muted}>{value ?? `${done}/${total}`}</T>
-      </V>
-      <V style={s.track}>
-        <V style={[s.fill, { width: `${total ? Math.min(100, (done * 100) / total) : 0}%` }]} />
-      </V>
-    </V>
+    <Animated.View entering={FadeInDown.duration(260)} style={s.card}>
+      {children}
+    </Animated.View>
   );
 }
 
 export function Check({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const s = useStyles();
   return (
-    <Press style={s.checkTap} onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}>
+    <Press
+      style={s.checkTap}
+      onPress={() => {
+        tapFeedback();
+        onPress();
+      }}
+      accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}>
       <V style={[s.box, on && s.boxOn]}>{on ? <T style={s.tick}>✓</T> : null}</V>
     </Press>
   );
@@ -128,12 +127,6 @@ const useStyles = makeStyles((c) => ({
   body: { paddingVertical: 12, paddingHorizontal: 20, gap: 10, flexGrow: 1 },
   footer: { flexDirection: 'row', gap: 8, paddingVertical: 10, paddingHorizontal: 16 },
   card: { backgroundColor: c.sf, borderWidth: 1, borderColor: c.ln, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, gap: 8 },
-  barRow: { gap: 5, paddingVertical: 4 },
-  barHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  barLabel: { flex: 1, fontFamily: 'Manrope_700Bold', fontSize: 14, color: c.ink },
-  muted: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: c.mut },
-  track: { height: 8, borderRadius: 4, backgroundColor: c.sf2, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4, backgroundColor: c.pri },
   checkTap: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: c.faint, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: c.pri, borderColor: c.pri },
